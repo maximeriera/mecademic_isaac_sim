@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "checks")]
+sys.path[:0] = [str(HERE), str(HERE.parent / "checks"), str(HERE.parent / "connector")]
 
 OK_STATUSES = {"PASS", "INFO", "SKIPPED", "DRY"}
 
@@ -738,10 +738,10 @@ def task_render_poses(ctx: Ctx, tid, p):
             "notes": ["Check the PNGs by eye against the real robot's finish (MISSING M15)."]}
 
 
-def task_render_sweep(ctx: Ctx, tid, p):
-    from scene import image_stats, pose_error, pose_robot, set_robot_visible, sweep_configs, write_png
-    probe = ctx.chain(ctx.env.new_stage(ctx.asset_usd))
-    frames = sweep_configs(probe, p["fps"], p["seconds_per_joint"], p["amplitude_frac"])
+def _render_frames(ctx: Ctx, tid, p, frames, fps):
+    """Pose + render every frame (kinematic, physics disabled); PNGs for the MP4 the bootstrap encodes.
+    Returns (metrics, status, summary) common to the frame-sequence tasks."""
+    from scene import image_stats, pose_error, pose_robot, set_robot_visible, write_png
     stage, chain, cam = _render_stage(ctx, frames[:: max(1, len(frames) // 60)], p["resolution"])
     d = ctx.task_dir(tid)
     fdir = d / "frames"
@@ -772,15 +772,63 @@ def task_render_sweep(ctx: Ctx, tid, p):
         if rend:
             rend.close()
     (d / "camera.json").write_text(json.dumps(cam, indent=2) + "\n", encoding="utf-8")
-    metrics = {"frames": len(frames), "fps": p["fps"], "max_pose_err_m": worst, "camera": cam}
+    metrics = {"frames": len(frames), "fps": fps, "max_pose_err_m": worst, "camera": cam}
     if ctx.env.dry:
-        return {"status": "DRY" if worst < 1e-6 else "FAIL", "metrics": metrics,
-                "summary": f"{len(frames)} frames posed, max pose error {worst:.1e} m (no render in dry run)"}
-    (d / "video.json").write_text(json.dumps({"fps": p["fps"], "frames": "frames/%05d.png", "mp4": f"{tid}.mp4"}) + "\n")
-    ok = worst < 1e-6 and blank == 0
-    return {"status": "PASS" if ok else "FAIL", "metrics": metrics | {"blank_frames_of_checked": [blank, checked]},
-            "summary": f"{len(frames)} frames at {p['fps']} fps ({blank}/{checked} sampled frames blank); "
-                       f"bootstrap encodes {tid}.mp4"}
+        return (metrics, "DRY" if worst < 1e-6 else "FAIL",
+                f"{len(frames)} frames posed, max pose error {worst:.1e} m (no render in dry run)")
+    (d / "video.json").write_text(json.dumps({"fps": fps, "frames": "frames/%05d.png", "mp4": f"{tid}.mp4"}) + "\n")
+    metrics["blank_frames_of_checked"] = [blank, checked]
+    return (metrics, "PASS" if worst < 1e-6 and blank == 0 else "FAIL",
+            f"{len(frames)} frames at {fps} fps ({blank}/{checked} sampled frames blank); bootstrap encodes {tid}.mp4")
+
+
+def task_render_sweep(ctx: Ctx, tid, p):
+    from scene import sweep_configs
+    probe = ctx.chain(ctx.env.new_stage(ctx.asset_usd))
+    frames = sweep_configs(probe, p["fps"], p["seconds_per_joint"], p["amplitude_frac"])
+    metrics, status, summary = _render_frames(ctx, tid, p, frames, p["fps"])
+    return {"status": status, "metrics": metrics, "summary": summary}
+
+
+def task_replay_joint_states(ctx: Ctx, tid, p):
+    """Replay a connector recording (scripts/connector/bridge.py --record) on the asset, kinematically.
+
+    Checks the recording's joints are the asset's and every sample is inside the asset's joint limits, writes
+    the flange path (USD FK) per frame, and renders the replay to an MP4 like render_sweep.
+    """
+    from jointstate import Trajectory, read_recording
+    from scene import outside_limits
+    rec = read_recording(ctx.repo / p["recording"])
+    probe = ctx.chain(ctx.env.new_stage(ctx.asset_usd))
+    names = [j[0] for j in probe.movable]
+    got = rec.states[0].name
+    if sorted(got) != sorted(names):
+        return {"status": "FAIL", "summary": f"recording joints {got} are not the asset joints {names}",
+                "metrics": {"recording_info": rec.info}}
+    traj = Trajectory(rec.states, names)
+    bad = sorted({v for q in (dict(zip(names, x)) for x in traj.q) for v in outside_limits(probe, q)})
+    frames = traj.resample(p["fps"], p["speed"], p["max_seconds"])
+    d = ctx.task_dir(tid)
+    rows = []
+    for i, q in enumerate(frames):
+        xyz = probe.frame_pose(q)[:3, 3]
+        rows.append([round(i / p["fps"] * p["speed"], 4)]
+                    + [round(q[n] * 1e3 if n in probe.prismatic else math.degrees(q[n]), 4) for n in names]
+                    + [round(float(v) * 1e3, 4) for v in xyz])
+    write_csv(d / "flange_path.csv", ["t_s"] + [f"{n}_{'mm' if n in probe.prismatic else 'deg'}" for n in names]
+              + ["flange_x_mm", "flange_y_mm", "flange_z_mm"], rows)
+    metrics, status, summary = _render_frames(ctx, tid, p, frames, p["fps"])
+    dt = [b - a for a, b in zip(traj.t, traj.t[1:])]
+    metrics |= {"recording": p["recording"], "recording_info": rec.info, "samples": len(traj.t),
+                "duration_s": traj.duration, "median_dt_ms": sorted(dt)[len(dt) // 2] * 1e3 if dt else None,
+                "outside_limits": bad[:20], "outside_limits_count": len(bad)}
+    if bad:
+        status = "FAIL"
+        summary = f"{len(bad)} joint values outside the asset limits (first: {bad[0]}); " + summary
+    sim = rec.info.get("simulation_mode", "?")
+    return {"status": status, "metrics": metrics,
+            "summary": f"{traj.duration:.1f} s recording ({len(traj.t)} samples, robot simulation mode {sim}): "
+                       + summary}
 
 
 TASKS = {
@@ -791,6 +839,7 @@ TASKS = {
     "passive_drop": task_passive_drop,
     "render_poses": task_render_poses,
     "render_sweep": task_render_sweep,
+    "replay_joint_states": task_replay_joint_states,
 }
 
 

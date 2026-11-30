@@ -18,6 +18,7 @@ scripts/convert/  STEP->mesh, URDF->USD, materials and physics passes
 scripts/checks/   CPU checks (audit, mass, scale, kinematics)
 scripts/gpu/      GPU job runner, Brev bootstrap, job file schema (+ CPU tests with fakes)
 scripts/data/     data collection from the physical robots
+scripts/connector/ robot -> simulator connector (RT joint data as standard joint states)
 data/             joint/pose logs from the physical robots
 jobs/             session_XX.yaml + GPU runbook (jobs/README.md)
 results/          outputs (CPU check reports in results/checks/, GPU sessions in results/session_XX/)
@@ -66,7 +67,7 @@ usd/<asset>/
 
 ```powershell
 .venv\Scripts\python scripts\checks\run_all.py
-.venv\Scripts\python -m pytest -q scripts\checks\tests scripts\gpu\tests
+.venv\Scripts\python -m pytest -q scripts\checks\tests scripts\gpu\tests scripts\connector\tests
 ```
 
 `run_all.py` runs, per `sources/*/spec.yaml`: the USD audit (`audit.py`) and the FK checks (`fk.py`:
@@ -76,6 +77,42 @@ Datasheet comparisons and the real-robot FK check run only when sourced data exi
 they are reported as skipped and listed in `sources/MISSING.md`.
 
 Real-robot poses: `scripts/data/log_meca500_poses.py` (read-only, needs `mecademicpy`).
+
+## Robot → simulator connector
+
+`scripts/connector/bridge.py` streams a Mecademic robot's real-time joint data as standard joint states,
+so the simulator never depends on the robot's API. It is **read-only**: it connects in mecademicpy
+monitor mode (no control connection), so it never moves the robot or changes its settings, and it runs
+alongside MecaPortal or your own program. Put the robot in simulation mode (ActivateSim) from the
+controlling app; the connector records the mode but never sets it.
+
+- **Message:** ROS 2 `sensor_msgs/JointState` (rad, m; joints `joint_1..n` of the asset). On TCP and on
+  disk, each message is one JSON line framed as a rosbridge `publish` op; `/connector/info` carries robot
+  model, serial, firmware, simulation mode and the RT field used (`scripts/connector/jointstate.py`).
+- **Positions:** `rt_joint_pos` when the robot sends it, otherwise `rt_target_joint_pos`, which is sent by
+  default and is the simulated motion in simulation mode (`--field`).
+- **Sinks:** `--record` (`data/<asset>/rt/*.jsonl`), `--tcp [HOST:]PORT`, and `--ros2` (`/joint_states`,
+  needs a sourced ROS 2). Use any combination.
+
+```powershell
+.venv\Scripts\python -m pip install mecademicpy==3.0.3      # robot side only
+.venv\Scripts\python scripts\connector\bridge.py --ip 192.168.0.100 --record --tcp 7701
+```
+
+The asset is picked from the robot model; the bridge refuses a robot that doesn't match `--asset`.
+Two ways to bring the data into Isaac Sim, both using the same message:
+
+| Mode | How | Where it runs |
+|---|---|---|
+| Replay (batch) | Commit the recording, then add a `replay_joint_states` task to a job (`jobs/README.md`). Checks joint names and limits, writes the flange path, renders an MP4 | unattended Brev job |
+| Live | `scripts/gpu/follow_stream.py --source tcp://127.0.0.1:7701` (or `ros2`) inside Isaac Sim; bridge port forwarded with `ssh -R 7701:127.0.0.1:7701 <host>` | interactive Brev session |
+
+The sim poses the robot kinematically from the received joints, with physics off. The controller is the
+source of truth. Driving the articulation through PhysX drives, or through Isaac's ROS2 Subscribe Joint
+State → Articulation Controller graph, waits for drive tuning and masses (session 2, MISSING M4/M5).
+To test without a robot, replay a recording into the stream:
+`bridge.py --asset meca500 --replay <file> --tcp 7701 --loop`. To check the live loop on CPU, add
+`follow_stream.py --dry-run`.
 
 ## GPU sessions
 

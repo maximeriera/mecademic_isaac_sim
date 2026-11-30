@@ -36,6 +36,9 @@ KINDS = {
     "render_poses": {"resolution": [1280, 720], "warmup_frames": 30, "rt_subframes": 16, "poses_deg": REQUIRED},
     "render_sweep": {"resolution": [1280, 720], "warmup_frames": 30, "rt_subframes": 4, "fps": 30,
                      "seconds_per_joint": 2.0, "amplitude_frac": 0.5},
+    # recording: repo-relative .jsonl from scripts/connector/bridge.py --record (commit it: the instance clones)
+    "replay_joint_states": {"recording": REQUIRED, "fps": 30, "speed": 1.0, "max_seconds": 60.0,
+                            "resolution": [1280, 720], "warmup_frames": 30, "rt_subframes": 4},
 }
 TOP = {"session": int, "name": str, "budget_min": (int, float), "container": dict, "host": dict,
        "timeouts_s": dict, "startup_timeout_s": (int, float), "asset": dict, "tasks": list}
@@ -102,6 +105,8 @@ def validate(job: dict, repo: Path = REPO) -> list[str]:
         for p, default in KINDS[kind].items():
             if default is REQUIRED and p not in params:
                 err.append(f"{where} ({tid}): missing required param {p!r}")
+        if kind == "replay_joint_states" and "recording" in params and not (repo / str(params["recording"])).is_file():
+            err.append(f"{where} ({tid}): recording not found: {params['recording']}")
         extra = set(task) - {"id", "kind", "timeout_s", "params"}
         if extra:
             err.append(f"{where} ({tid}): unknown keys {sorted(extra)}")

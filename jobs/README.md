@@ -17,7 +17,7 @@ instance afterwards; don't stop it, because stopped instances still bill for sto
 .venv\Scripts\python scripts\checks\run_all.py
 .venv\Scripts\python scripts\gpu\jobfile.py check jobs\session_01.yaml
 .venv\Scripts\python scripts\gpu\run_job.py --job jobs\session_01.yaml --dry-run
-.venv\Scripts\python -m pytest -q scripts\checks\tests scripts\gpu\tests
+.venv\Scripts\python -m pytest -q scripts\checks\tests scripts\gpu\tests scripts\connector\tests
 ```
 
 The dry run executes every task against a pxr-only backend. It checks the asset, joint names,
@@ -71,6 +71,23 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | `passive_drop` | 2 s under gravity, no drives: finite, base fixed. Smoke test only | session 2 drive tuning |
 | `stills` | RTX PNGs at three display poses + background; robot-visibility check | materials review (MISSING M15) |
 | `sweep` | Each joint in turn, 30 fps → `sweep.mp4` (encoded on the host with ffmpeg) | demo / review |
+| `replay_joint_states` (optional) | Replays a connector recording (`params.recording`, committed `data/<asset>/rt/*.jsonl`): joint names = asset, every sample inside the limits, `flange_path.csv` (USD FK), MP4 at `fps` | robot ↔ asset agreement on real motion |
+
+A replay task, added to any session's `tasks:`:
+
+```yaml
+  - id: replay
+    kind: replay_joint_states
+    timeout_s: 600                # rendering is ~fps x min(duration, max_seconds) frames
+    params:
+      recording: data/meca500/rt/<file>.jsonl
+      fps: 30
+      max_seconds: 60
+```
+
+For a live mirror instead of a batch job, run `scripts/gpu/follow_stream.py` in an interactive container
+(see the README, "Robot → simulator connector"). Run the container with `--network host` so it can reach the
+SSH-forwarded bridge port. Its livestream and viewport calls are `TODO(verify)` against Isaac Sim 6.2.
 
 ## Exit codes
 
