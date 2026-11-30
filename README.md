@@ -19,6 +19,7 @@ scripts/checks/   CPU checks (audit, mass, scale, kinematics)
 scripts/gpu/      GPU job runner, Brev bootstrap, job file schema (+ CPU tests with fakes)
 scripts/data/     data collection from the physical robots
 scripts/connector/ robot -> simulator connector (RT joint data as standard joint states)
+scripts/sim/      MuJoCo mirror on CPU: live/replayed robot motion in a cell scene, contact report
 data/             joint/pose logs from the physical robots
 jobs/             session_XX.yaml + GPU runbook (jobs/README.md)
 results/          outputs (CPU check reports in results/checks/, GPU sessions in results/session_XX/)
@@ -67,7 +68,7 @@ usd/<asset>/
 
 ```powershell
 .venv\Scripts\python scripts\checks\run_all.py
-.venv\Scripts\python -m pytest -q scripts\checks\tests scripts\gpu\tests scripts\connector\tests
+.venv\Scripts\python -m pytest -q scripts\checks\tests scripts\gpu\tests scripts\connector\tests scripts\sim\tests
 ```
 
 `run_all.py` runs, per `sources/*/spec.yaml`: the USD audit (`audit.py`) and the FK checks (`fk.py`:
@@ -113,6 +114,54 @@ State → Articulation Controller graph, waits for drive tuning and masses (sess
 To test without a robot, replay a recording into the stream:
 `bridge.py --asset meca500 --replay <file> --tcp 7701 --loop`. To check the live loop on CPU, add
 `follow_stream.py --dry-run`.
+
+## Simulated cell on CPU (MuJoCo)
+
+Iterate on an application without the real cell: a **spare robot on a desk, in simulation mode**, runs
+the cell's own programs (moves, blending, checkpoints, variables, real cycle times) without moving the
+arm. The connector streams its joints, and `scripts/sim/mirror.py` shows them in a MuJoCo model of the
+cell on the workstation (no GPU) and reports links that touch, or come closer than a clearance to, the
+cell geometry. The robot controller stays the source of truth; nothing re-implements Mecademic motion.
+
+```
+app (unchanged, robot IP = desk robot) --control--> desk robot, simulation mode
+                                                       | RT joints (read-only monitoring link)
+                                       bridge.py --tcp 7701 --record
+                                                       |
+                                       mirror.py: MuJoCo viewer + contacts/limits report
+```
+
+1. Desk robot: load the cell's robot programs on it, then turn simulation mode on (MecaPortal, or
+   `ActivateSim` while deactivated). For a gripper the desk robot does not have, enable its external
+   tool simulation (`SetExtToolSim`). Nothing in this repo turns simulation mode on.
+2. Start the bridge (below) **before the app**: it prints the robot's simulation mode on connect. The
+   app does not check the mode, so if simulation mode is off the desk robot really moves.
+3. Point the app's `config.yaml` robot `ip_address` at the desk robot and run it as usual.
+4. Stream and watch:
+
+```powershell
+.venv\Scripts\python scripts\connector\bridge.py --ip 192.168.0.100 --tcp 7701 --record
+.venv\Scripts\python scripts\sim\mirror.py --asset meca500 --source tcp://127.0.0.1:7701 --scene scripts\sim\scenes\example_cell.xml --clearance-mm 5
+```
+
+Check a recorded run against the cell (every frame, no window; exit 1 on a collision or a joint outside
+its limits) or replay it in the viewer:
+
+```powershell
+.venv\Scripts\python scripts\sim\mirror.py --replay data\meca500\rt\<run>.jsonl --scene scripts\sim\scenes\example_cell.xml --check --clearance-mm 5 --report results\sim\<run>.json
+.venv\Scripts\python scripts\sim\mirror.py --replay data\meca500\rt\<run>.jsonl --scene scripts\sim\scenes\example_cell.xml --speed 2 --loop
+```
+
+- **Model:** built from `urdf/<asset>.urdf` and the generated meshes at load time, so it never drifts
+  from the asset. Flange site from `build.flange`; MCS500 spline filter from `build.filtered_pairs`.
+- **Scene:** `scripts/sim/scenes/example_cell.xml` is a **placeholder** template (table, two blocks, a
+  post), not the demo cell. Copy it, model the real cell (MJCF, metres; robot base on the `robot_base`
+  body; named geoms; concave parts as several primitives) before trusting a report.
+- **Limits of the check:** kinematic only (masses are missing, MISSING M2-M5/S2: never stepped). Collision
+  uses convex hulls of the link meshes, so it is conservative. Robot self-collision is not checked (the
+  controller does its own). The gripper and the parts it carries are not modelled yet.
+- **Viewer:** keys 0-5 toggle geom groups (0 robot collision hulls, 1 robot visual, 2 cell); contact
+  points are drawn. `--headless` runs the same loop with status lines only.
 
 ## GPU sessions
 

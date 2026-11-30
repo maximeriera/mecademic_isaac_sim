@@ -1,0 +1,38 @@
+<!--
+  TEMPLATE cell for scripts/sim/mirror.py. Placeholder geometry, NOT the demo cell: copy this file and
+  replace the bodies with the real cell (measured or from CAD) before trusting any collision report.
+
+  Conventions (scripts/sim/mj_scene.py):
+  - metres; angles in degrees (MJCF default)
+  - the robot base is attached to the body named `robot_base` (its frame = robot base frame)
+  - every geom here is "cell": contacts with moving robot links are reported. Give geoms names: the
+    report uses them. Model concave parts as several primitives (mesh geoms collide as convex hulls).
+  - group 2 = cell geometry (viewer keys 0-5 toggle geom groups; 0 = robot collision hulls)
+-->
+<mujoco model="example_cell">
+  <visual>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.5 0.5 0.5"/>
+  </visual>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.82 0.82 0.82" rgb2="0.74 0.74 0.74"
+             width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.05"/>
+    <material name="table" rgba="0.55 0.57 0.6 1"/>
+    <material name="part" rgba="0.95 0.6 0.15 1"/>
+  </asset>
+  <worldbody>
+    <light pos="0.6 -0.6 1.8" dir="-0.4 0.4 -1"/>
+    <geom name="floor" type="plane" size="1.5 1.5 0.01" material="grid" group="2"/>
+
+    <!-- table: top surface at z = 0.75 m -->
+    <geom name="table_top" type="box" size="0.4 0.3 0.015" pos="0.15 0 0.735" material="table" group="2"/>
+
+    <!-- robot base on the table top -->
+    <body name="robot_base" pos="0 0 0.75"/>
+
+    <!-- example fixtures (placeholders) -->
+    <geom name="fixture_block" type="box" size="0.04 0.04 0.03" pos="0.24 -0.12 0.78" material="part" group="2"/>
+    <geom name="feeder" type="box" size="0.06 0.08 0.02" pos="0.22 0.16 0.77" material="part" group="2"/>
+    <geom name="guard_post" type="cylinder" size="0.015 0.15" pos="0.42 0 0.9" material="table" group="2"/>
+  </worldbody>
+</mujoco>
