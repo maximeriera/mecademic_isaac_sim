@@ -1,0 +1,92 @@
+links:
+  base_link:
+    T_link_step:
+    - - 0.0
+      - 0.0
+      - -1.0
+      - 0.0
+    - - -1.0
+      - 0.0
+      - 0.0
+      - 1.0e-06
+    - - 0.0
+      - 1.0
+      - 0.0
+      - 1.0e-06
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.003
+    residual_p99_mm: 0.0396
+    reference: step/MCS500_assembled_in_zero_robot_position.stp, component 'Axis 1
+      drive assembly_simplified', then urdf/mcs500.urdf link frame at q = 0
+  link_1:
+    T_link_step:
+    - - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+    - - 0.0
+      - 0.0
+      - -1.0
+      - 0.0
+    - - 0.0
+      - 1.0
+      - 0.0
+      - 0.114
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0003
+    residual_p99_mm: 0.0005
+    reference: step/MCS500_assembled_in_zero_robot_position.stp, component 'Proximal
+      link assembly simplified', then urdf/mcs500.urdf link frame at q = 0
+  link_2:
+    T_link_step:
+    - - 0.0
+      - 0.0
+      - -1.0
+      - -0.0
+    - - -1.0
+      - 0.0
+      - 0.0
+      - -1.0e-06
+    - - 0.0
+      - 1.0
+      - 0.0
+      - 0.167001
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.004
+    residual_p99_mm: 0.0899
+    reference: step/MCS500_assembled_in_zero_robot_position.stp, component 'Distal
+      link assembly_simplified.ipt', then urdf/mcs500.urdf link frame at q = 0
+  link_4:
+    T_link_step:
+    - - 1.0
+      - 0.0
+      - 0.0
+      - -0.0
+    - - 0.0
+      - 1.0
+      - 0.0
+      - 0.0
+    - - 0.0
+      - 0.0
+      - 1.0
+      - 0.0
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0008
+    residual_p99_mm: 0.0331
+    reference: step/MCS500_assembled_in_zero_robot_position.stp, component 'Ballscrew
+      spline assembly simplified', then urdf/mcs500.urdf link frame at q = 0
+note: T_link_step maps STEP coordinates (scaled to metres) to the URDF link frame.
+  Found by scripts/convert/step_to_mesh.py --register against the reference named
+  per link.

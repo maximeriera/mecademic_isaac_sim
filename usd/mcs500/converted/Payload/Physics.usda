@@ -1,0 +1,145 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.4.0"
+    }
+    defaultPrim = "MCS500"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "MCS500"
+{
+    def Scope "Physics"
+    {
+        def PhysicsFixedJoint "root_joint"
+        {
+            rel physics:body0 = </MCS500>
+            rel physics:body1 = </MCS500/Geometry/base_link>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsRevoluteJoint "joint_1"
+        {
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </MCS500/Geometry/base_link>
+            rel physics:body1 = </MCS500/Geometry/base_link/link_1>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -140
+            float physics:upperLimit = 140
+            custom float urdf:limit:effort = 0
+        }
+
+        def PhysicsRevoluteJoint "joint_2"
+        {
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </MCS500/Geometry/base_link/link_1>
+            rel physics:body1 = </MCS500/Geometry/base_link/link_1/link_2>
+            point3f physics:localPos0 = (0.1, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -145
+            float physics:upperLimit = 145
+            custom float urdf:limit:effort = 0
+        }
+
+        def PhysicsPrismaticJoint "joint_3"
+        {
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </MCS500/Geometry/base_link/link_1/link_2>
+            rel physics:body1 = </MCS500/Geometry/base_link/link_1/link_2/link_3>
+            point3f physics:localPos0 = (0.125, 0, 0.109)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -0.102
+            float physics:upperLimit = 0
+            custom float urdf:limit:effort = 0
+        }
+
+        def PhysicsRevoluteJoint "joint_4"
+        {
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </MCS500/Geometry/base_link/link_1/link_2/link_3>
+            rel physics:body1 = </MCS500/Geometry/base_link/link_1/link_2/link_3/link_4>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -3600
+            float physics:upperLimit = 3600
+            custom float urdf:limit:effort = 0
+        }
+    }
+
+    over "Geometry"
+    {
+        over "base_link" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI"]
+        )
+        {
+            over "base_link_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+            )
+            {
+                uniform token physics:approximation = "convexHull"
+            }
+
+            over "link_1" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+            )
+            {
+                over "link_1_1" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+                )
+                {
+                    uniform token physics:approximation = "convexHull"
+                }
+
+                over "link_2" (
+                    prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+                )
+                {
+                    over "link_2_1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+                    )
+                    {
+                        uniform token physics:approximation = "convexHull"
+                    }
+
+                    over "link_3" (
+                        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+                    )
+                    {
+                        over "link_4" (
+                            prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+                        )
+                        {
+                            over "link_4_1" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+                            )
+                            {
+                                uniform token physics:approximation = "convexHull"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+def PhysicsScene "PhysicsScene" (
+    prepend apiSchemas = ["NewtonSceneAPI"]
+)
+{
+}
+

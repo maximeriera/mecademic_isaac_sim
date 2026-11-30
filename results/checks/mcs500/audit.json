@@ -1,0 +1,265 @@
+{
+  "asset": "mcs500",
+  "usd": "C:\\Users\\mriera\\dev_ws\\mecademic_isaac_sim\\usd\\mcs500\\mcs500.usda",
+  "findings": [
+    {
+      "severity": "ERROR",
+      "check": "mass",
+      "prim": "/MCS500/Geometry/base_link",
+      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
+    },
+    {
+      "severity": "ERROR",
+      "check": "mass",
+      "prim": "/MCS500/Geometry/base_link/link_1",
+      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
+    },
+    {
+      "severity": "ERROR",
+      "check": "mass",
+      "prim": "/MCS500/Geometry/base_link/link_1/link_2",
+      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
+    },
+    {
+      "severity": "ERROR",
+      "check": "mass",
+      "prim": "/MCS500/Geometry/base_link/link_1/link_2/link_3",
+      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
+    },
+    {
+      "severity": "ERROR",
+      "check": "mass",
+      "prim": "/MCS500/Geometry/base_link/link_1/link_2/link_3/link_4",
+      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
+    },
+    {
+      "severity": "INFO",
+      "check": "joint",
+      "prim": "/MCS500/Physics/root_joint",
+      "message": "body0 /MCS500 is not a rigid body (fixed to world)"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/MCS500/Physics/joint_1",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_1",
+      "message": "no velocity limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_1",
+      "message": "no effort limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/MCS500/Physics/joint_2",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_2",
+      "message": "no velocity limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_2",
+      "message": "no effort limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/MCS500/Physics/joint_3",
+      "message": "no PhysicsDriveAPI:linear (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_3",
+      "message": "no velocity limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_3",
+      "message": "no effort limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/MCS500/Physics/joint_4",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_4",
+      "message": "no velocity limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/MCS500/Physics/joint_4",
+      "message": "no effort limit authored"
+    },
+    {
+      "severity": "WARN",
+      "check": "collision",
+      "prim": "/MCS500/Geometry/base_link/link_1/link_2/link_3",
+      "message": "rigid body has no collider"
+    },
+    {
+      "severity": "WARN",
+      "check": "datasheet",
+      "prim": "total_mass_kg",
+      "message": "no sourced datasheet mass; skipped. TODO(source): total robot mass from MC-UM-MCS500 technical specifications."
+    },
+    {
+      "severity": "WARN",
+      "check": "datasheet",
+      "prim": "bbox_m",
+      "message": "no sourced datasheet size; skipped. TODO(source): overall dimensions at zero position from the MCS500 dimensional drawing (MC-UM-MCS500)."
+    }
+  ],
+  "bodies": [
+    {
+      "path": "/MCS500/Geometry/base_link",
+      "name": "base_link",
+      "mass": null
+    },
+    {
+      "path": "/MCS500/Geometry/base_link/link_1",
+      "name": "link_1",
+      "mass": null
+    },
+    {
+      "path": "/MCS500/Geometry/base_link/link_1/link_2",
+      "name": "link_2",
+      "mass": null
+    },
+    {
+      "path": "/MCS500/Geometry/base_link/link_1/link_2/link_3",
+      "name": "link_3",
+      "mass": null
+    },
+    {
+      "path": "/MCS500/Geometry/base_link/link_1/link_2/link_3/link_4",
+      "name": "link_4",
+      "mass": null
+    }
+  ],
+  "joints": [
+    {
+      "path": "/MCS500/Physics/root_joint",
+      "name": "root_joint",
+      "type": "PhysicsFixedJoint",
+      "body0": "/MCS500",
+      "body1": "/MCS500/Geometry/base_link"
+    },
+    {
+      "path": "/MCS500/Physics/joint_1",
+      "name": "joint_1",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/MCS500/Geometry/base_link",
+      "body1": "/MCS500/Geometry/base_link/link_1",
+      "axis": "Z",
+      "lower": -140.0,
+      "upper": 140.0,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": null,
+      "max_velocity_attr": null,
+      "max_effort": null,
+      "max_effort_attr": null
+    },
+    {
+      "path": "/MCS500/Physics/joint_2",
+      "name": "joint_2",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/MCS500/Geometry/base_link/link_1",
+      "body1": "/MCS500/Geometry/base_link/link_1/link_2",
+      "axis": "Z",
+      "lower": -145.0,
+      "upper": 145.0,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": null,
+      "max_velocity_attr": null,
+      "max_effort": null,
+      "max_effort_attr": null
+    },
+    {
+      "path": "/MCS500/Physics/joint_3",
+      "name": "joint_3",
+      "type": "PhysicsPrismaticJoint",
+      "body0": "/MCS500/Geometry/base_link/link_1/link_2",
+      "body1": "/MCS500/Geometry/base_link/link_1/link_2/link_3",
+      "axis": "Z",
+      "lower": -0.10199999809265137,
+      "upper": 0.0,
+      "unit": "m",
+      "drive": false,
+      "max_velocity": null,
+      "max_velocity_attr": null,
+      "max_effort": null,
+      "max_effort_attr": null
+    },
+    {
+      "path": "/MCS500/Physics/joint_4",
+      "name": "joint_4",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/MCS500/Geometry/base_link/link_1/link_2/link_3",
+      "body1": "/MCS500/Geometry/base_link/link_1/link_2/link_3/link_4",
+      "axis": "Z",
+      "lower": -3600.0,
+      "upper": 3600.0,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": null,
+      "max_velocity_attr": null,
+      "max_effort": null,
+      "max_effort_attr": null
+    }
+  ],
+  "summary": {
+    "layers": 12,
+    "external_assets": 0,
+    "metersPerUnit": 1.0,
+    "kilogramsPerUnit": 1.0,
+    "upAxis": "Z",
+    "rigid_bodies": 5,
+    "total_mass_kg": 0.0,
+    "mass_complete": false,
+    "joints": 5,
+    "articulation_roots": [
+      "/MCS500/Geometry/base_link"
+    ],
+    "colliders": 4,
+    "visual_meshes": 4,
+    "visual_points": 76210,
+    "unbound_visual_gprims": 0,
+    "bbox_min_m": [
+      -0.08281,
+      -0.046,
+      0.0
+    ],
+    "bbox_max_m": [
+      0.255,
+      0.046,
+      0.325
+    ],
+    "bbox_size_m": [
+      0.33781,
+      0.092,
+      0.325
+    ]
+  }
+}

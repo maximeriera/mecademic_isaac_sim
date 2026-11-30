@@ -8,6 +8,7 @@ __pycache__/
 
 # generated from sources/*/step by scripts/convert/step_to_mesh.py (~15 MB/asset); the USD is the committed product
 meshes/*/visual/
+meshes/*/collision/
 
 # CPU dry runs of GPU jobs (scripts/gpu/run_job.py --dry-run)
 results/*/dryrun/

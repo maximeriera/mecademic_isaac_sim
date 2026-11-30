@@ -1,4 +1,8 @@
 {
+  "cad_zero_pose": {
+    "status": "SKIPPED",
+    "reason": "no fk.expected_zero_pose_mm in spec"
+  },
   "consistency": {
     "status": "PASS",
     "max_pos_err_m": 1.6186246101076133e-08,
@@ -54,7 +58,7 @@
   },
   "logs": {
     "status": "SKIPPED",
-    "reason": "no CSV logs in data\\meca500 (MISSING M14)"
+    "reason": "no CSV logs in data\\meca500 (see sources/MISSING.md)"
   },
   "zero_pose": {
     "position_mm": [

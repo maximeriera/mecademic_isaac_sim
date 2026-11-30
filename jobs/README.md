@@ -13,7 +13,7 @@ instance afterwards; don't stop it, because stopped instances still bill for sto
 ## Before the session (CPU, on the workstation)
 
 ```powershell
-.venv\Scripts\python scripts\convert\build_meca500.py
+.venv\Scripts\python scripts\convert\build_asset.py --asset meca500
 .venv\Scripts\python scripts\checks\run_all.py
 .venv\Scripts\python scripts\gpu\jobfile.py check jobs\session_01.yaml
 .venv\Scripts\python scripts\gpu\run_job.py --job jobs\session_01.yaml --dry-run
@@ -66,7 +66,7 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 |---|---|---|
 | `env` | Isaac Sim / Kit / USD versions, GPU, which Python modules exist | job fixes if an API moved |
 | `load` | Asset opens; 6 DOFs named `joint_1..6`; PhysX limits = USD limits; masses PhysX picked for base_link/link_6 (defaults, not data) | audit, MISSING M4/M5 |
-| `velocity_probe` | Whether PhysX applies `newton:velocityLimit` (what the converter writes) or `physxJoint:maxJointVelocity`, and in which unit | which attribute `build_meca500.py` authors; audit warning |
+| `velocity_probe` | Whether PhysX applies `newton:velocityLimit` (what the converter writes) or `physxJoint:maxJointVelocity`, and in which unit | which attribute `build_asset.py` authors; audit warning |
 | `kinematics` | PhysX link poses vs CPU FK at 100 configs (tolerance 0.1 mm / 0.01°) | confidence in the asset's joint frames |
 | `passive_drop` | 2 s under gravity, no drives: finite, base fixed. Smoke test only | session 2 drive tuning |
 | `stills` | RTX PNGs at three display poses + background; robot-visibility check | materials review (MISSING M15) |

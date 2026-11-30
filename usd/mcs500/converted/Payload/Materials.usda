@@ -1,0 +1,502 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.4.0"
+    }
+    defaultPrim = "MCS500"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "MCS500"
+{
+    def Scope "Materials"
+    {
+        def Material "cad_000000" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_000000>
+        )
+        {
+        }
+
+        def Material "cad_003700" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_003700>
+        )
+        {
+        }
+
+        def Material "cad_00ff00" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_00ff00>
+        )
+        {
+        }
+
+        def Material "cad_060606" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_060606>
+        )
+        {
+        }
+
+        def Material "cad_0d0d0d" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_0d0d0d>
+        )
+        {
+        }
+
+        def Material "cad_121212" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_121212>
+        )
+        {
+        }
+
+        def Material "cad_131311" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_131311>
+        )
+        {
+        }
+
+        def Material "cad_3c900c" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_3c900c>
+        )
+        {
+        }
+
+        def Material "cad_606b70" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_606b70>
+        )
+        {
+        }
+
+        def Material "cad_6b3f02" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_6b3f02>
+        )
+        {
+        }
+
+        def Material "cad_734400" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_734400>
+        )
+        {
+        }
+
+        def Material "cad_83807d" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_83807d>
+        )
+        {
+        }
+
+        def Material "cad_858585" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_858585>
+        )
+        {
+        }
+
+        def Material "cad_97a3da" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_97a3da>
+        )
+        {
+        }
+
+        def Material "cad_98520b" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_98520b>
+        )
+        {
+        }
+
+        def Material "cad_9a0000" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_9a0000>
+        )
+        {
+        }
+
+        def Material "cad_9f1400" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_9f1400>
+        )
+        {
+        }
+
+        def Material "cad_d4d4d4" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_d4d4d4>
+        )
+        {
+        }
+
+        def Material "cad_e7e7e7" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_e7e7e7>
+        )
+        {
+        }
+
+        def Material "cad_ededc8" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_ededc8>
+        )
+        {
+        }
+
+        def Material "cad_ff0000" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_ff0000>
+        )
+        {
+        }
+
+        def Material "cad_ff9c35" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_ff9c35>
+        )
+        {
+        }
+
+        def Material "cad_ffe070" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_ffe070>
+        )
+        {
+        }
+
+        def Material "cad_0d0d0d_1" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_0d0d0d_1>
+        )
+        {
+        }
+
+        def Material "cad_727272" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_727272>
+        )
+        {
+        }
+
+        def Material "cad_83807d_1" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_83807d_1>
+        )
+        {
+        }
+
+        def Material "cad_858585_1" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_858585_1>
+        )
+        {
+        }
+
+        def Material "cad_000000_1" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_000000_1>
+        )
+        {
+        }
+
+        def Material "cad_010101" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_010101>
+        )
+        {
+        }
+
+        def Material "cad_060606_1" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_060606_1>
+        )
+        {
+        }
+
+        def Material "cad_434343" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_434343>
+        )
+        {
+        }
+
+        def Material "cad_83807d_2" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_83807d_2>
+        )
+        {
+        }
+
+        def Material "cad_858585_2" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_858585_2>
+        )
+        {
+        }
+
+        def Material "cad_060606_2" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_060606_2>
+        )
+        {
+        }
+
+        def Material "cad_858585_3" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/cad_858585_3>
+        )
+        {
+        }
+    }
+
+    over "Geometry"
+    {
+        over "base_link"
+        {
+            over "base_link"
+            {
+                over "GeomSubset_001" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_000000>
+                }
+
+                over "GeomSubset_002" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_003700>
+                }
+
+                over "GeomSubset_003" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_00ff00>
+                }
+
+                over "GeomSubset_004" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_060606>
+                }
+
+                over "GeomSubset_005" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_0d0d0d>
+                }
+
+                over "GeomSubset_006" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_121212>
+                }
+
+                over "GeomSubset_007" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_131311>
+                }
+
+                over "GeomSubset_008" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_3c900c>
+                }
+
+                over "GeomSubset_009" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_606b70>
+                }
+
+                over "GeomSubset_010" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_6b3f02>
+                }
+
+                over "GeomSubset_011" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_734400>
+                }
+
+                over "GeomSubset_012" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_83807d>
+                }
+
+                over "GeomSubset_013" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_858585>
+                }
+
+                over "GeomSubset_014" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_97a3da>
+                }
+
+                over "GeomSubset_015" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_98520b>
+                }
+
+                over "GeomSubset_016" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_9a0000>
+                }
+
+                over "GeomSubset_017" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_9f1400>
+                }
+
+                over "GeomSubset_018" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_d4d4d4>
+                }
+
+                over "GeomSubset_019" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_e7e7e7>
+                }
+
+                over "GeomSubset_020" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_ededc8>
+                }
+
+                over "GeomSubset_021" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_ff0000>
+                }
+
+                over "GeomSubset_022" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_ff9c35>
+                }
+
+                over "GeomSubset_023" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </MCS500/Materials/cad_ffe070>
+                }
+            }
+
+            over "link_1"
+            {
+                over "link_1"
+                {
+                    over "GeomSubset_001" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </MCS500/Materials/cad_0d0d0d_1>
+                    }
+
+                    over "GeomSubset_002" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </MCS500/Materials/cad_727272>
+                    }
+
+                    over "GeomSubset_003" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </MCS500/Materials/cad_83807d_1>
+                    }
+
+                    over "GeomSubset_004" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </MCS500/Materials/cad_858585_1>
+                    }
+                }
+
+                over "link_2"
+                {
+                    over "link_2"
+                    {
+                        over "GeomSubset_001" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </MCS500/Materials/cad_000000_1>
+                        }
+
+                        over "GeomSubset_002" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </MCS500/Materials/cad_010101>
+                        }
+
+                        over "GeomSubset_003" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </MCS500/Materials/cad_060606_1>
+                        }
+
+                        over "GeomSubset_004" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </MCS500/Materials/cad_434343>
+                        }
+
+                        over "GeomSubset_005" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </MCS500/Materials/cad_83807d_2>
+                        }
+
+                        over "GeomSubset_006" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </MCS500/Materials/cad_858585_2>
+                        }
+                    }
+
+                    over "link_3"
+                    {
+                        over "link_4"
+                        {
+                            over "link_4"
+                            {
+                                over "GeomSubset_001" (
+                                    prepend apiSchemas = ["MaterialBindingAPI"]
+                                )
+                                {
+                                    rel material:binding = </MCS500/Materials/cad_060606_2>
+                                }
+
+                                over "GeomSubset_002" (
+                                    prepend apiSchemas = ["MaterialBindingAPI"]
+                                )
+                                {
+                                    rel material:binding = </MCS500/Materials/cad_858585_3>
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

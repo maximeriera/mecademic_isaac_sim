@@ -296,17 +296,48 @@ class IsaacRenderer:
 
 
 class DryRenderer:
-    """CPU preview for --dry-run: projects the visual mesh points through the scene camera (depth-shaded).
-    Checks camera framing and the image path; says nothing about materials or RTX."""
+    """CPU preview for --dry-run: points sampled uniformly on the visual mesh surfaces, projected through
+    the scene camera with a depth buffer and Lambert shading. Checks camera framing, posing and the image
+    path; says nothing about materials or RTX."""
+
+    SAMPLES = 400_000
 
     def __init__(self, stage, resolution):
-        from pxr import UsdGeom
-        from scene import CAMERA, ROBOT, robot_prims
+        from pxr import UsdGeom, UsdPhysics
+        from scene import CAMERA, robot_prims
         self.stage, self.w, self.h = stage, int(resolution[0]), int(resolution[1])
-        self.meshes = [UsdGeom.Mesh(q) for q in robot_prims(stage) if q.IsA(UsdGeom.Mesh)
-                       and UsdGeom.Imageable(q).ComputePurpose() != UsdGeom.Tokens.guide
-                       and not q.HasAPI(__import__("pxr").UsdPhysics.CollisionAPI)]
+        meshes = [UsdGeom.Mesh(q) for q in robot_prims(stage) if q.IsA(UsdGeom.Mesh)
+                  and UsdGeom.Imageable(q).ComputePurpose() != UsdGeom.Tokens.guide
+                  and not q.HasAPI(UsdPhysics.CollisionAPI)]
+        tris = [self._triangles(m) for m in meshes]
+        total = sum(float(a.sum()) for _, _, a in tris) or 1.0
+        rng = np.random.default_rng(0)
+        self.samples = []                                        # (mesh, local points, local normals)
+        for m, (P, F, area) in zip(meshes, tris):
+            n = int(self.SAMPLES * area.sum() / total)
+            if n == 0:
+                continue
+            idx = rng.choice(len(F), n, p=area / area.sum())
+            r1, r2 = np.sqrt(rng.random(n)), rng.random(n)
+            a, b, c = P[F[idx, 0]], P[F[idx, 1]], P[F[idx, 2]]
+            pts = (1 - r1)[:, None] * a + (r1 * (1 - r2))[:, None] * b + (r1 * r2)[:, None] * c
+            nrm = np.cross(b - a, c - a)
+            nrm /= np.linalg.norm(nrm, axis=1, keepdims=True).clip(1e-12)
+            self.samples.append((m, pts, nrm))
         self.cam = UsdGeom.Camera(stage.GetPrimAtPath(CAMERA))
+
+    @staticmethod
+    def _triangles(mesh):
+        P = np.asarray(mesh.GetPointsAttr().Get(), float)
+        counts = np.asarray(mesh.GetFaceVertexCountsAttr().Get(), int)
+        idx = np.asarray(mesh.GetFaceVertexIndicesAttr().Get(), int)
+        F, start = [], 0
+        for c in counts:                                         # fan-triangulate polygons
+            F += [(idx[start], idx[start + k], idx[start + k + 1]) for k in range(1, c - 1)]
+            start += c
+        F = np.array(F, int).reshape(-1, 3)
+        area = 0.5 * np.linalg.norm(np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]), axis=1)
+        return P, F, area
 
     def warmup(self, n):
         pass
@@ -318,28 +349,30 @@ class DryRenderer:
         C = gf_to_np(cache.GetLocalToWorldTransform(self.cam.GetPrim()))
         f = self.cam.GetFocalLengthAttr().Get()
         ha, va = self.cam.GetHorizontalApertureAttr().Get(), self.cam.GetVerticalApertureAttr().Get()
-        pts = []
-        for m in self.meshes:
+        pts, nrms = [], []
+        for m, P, N in self.samples:
             if m.ComputeVisibility() == UsdGeom.Tokens.invisible:
                 continue
-            P = np.asarray(m.GetPointsAttr().Get(), float)
             M = gf_to_np(cache.GetLocalToWorldTransform(m.GetPrim()))
             pts.append(P @ M[:3, :3].T + M[:3, 3])
+            nrms.append(N @ M[:3, :3].T)
         img = np.full((self.h, self.w, 3), 40, np.uint8)
         if not pts:
             self.in_frame = 0.0
             return img
-        P = np.concatenate(pts)
+        P, N = np.concatenate(pts), np.concatenate(nrms)
         Pc = (P - C[:3, 3]) @ C[:3, :3]                       # world -> camera (camera looks down -Z)
         z = -Pc[:, 2]
         keep = z > 1e-3
         u = ((f * Pc[keep, 0] / z[keep]) / (ha / 2) + 1) / 2 * self.w
         v = (1 - (f * Pc[keep, 1] / z[keep]) / (va / 2)) / 2 * self.h
         inside = (u >= 0) & (u < self.w) & (v >= 0) & (v < self.h)
-        zz = z[keep][inside]
-        shade = (230 - 150 * (zz - zz.min()) / max(1e-9, np.ptp(zz))).astype(np.uint8) if zz.size else zz
-        img[v[inside].astype(int), u[inside].astype(int)] = shade[:, None]
         self.in_frame = float(inside.mean()) if inside.size else 0.0
+        view = C[:3, 3] - P[keep][inside]
+        view /= np.linalg.norm(view, axis=1, keepdims=True)
+        shade = (50 + 190 * np.abs((N[keep][inside] * view).sum(axis=1))).astype(np.uint8)
+        order = np.argsort(-z[keep][inside])                  # far to near: nearest sample wins the pixel
+        img[v[inside][order].astype(int), u[inside][order].astype(int)] = shade[order, None]
         return img
 
     def close(self):
@@ -544,7 +577,7 @@ def task_velocity_limit_probe(ctx: Ctx, tid, p):
     if ctx.env.dry:
         return {"status": "DRY", "summary": "authored values read; engine behaviour needs Isaac Sim", "metrics": phases}
     unambiguous = len(a) == 1 and len(b) == 1 and not any("unexplained" in x for x in b)
-    notes = [verdict, "Use this to decide which attribute build_meca500.py authors (audit warning, MISSING M9)."]
+    notes = [verdict, "Use this to decide which attribute build_asset.py authors (audit warning, MISSING M9)."]
     return {"status": "PASS" if unambiguous else "FAIL", "summary": verdict, "metrics": phases, "notes": notes}
 
 

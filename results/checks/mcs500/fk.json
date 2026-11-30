@@ -1,0 +1,88 @@
+{
+  "cad_zero_pose": {
+    "status": "PASS",
+    "err_mm": 3.0163719454201044e-06,
+    "expected_mm": [
+      225,
+      0,
+      109
+    ],
+    "source": "CAD assembly, spline bottom end face at x = 225, z = 109 (kinematics.yaml checks)"
+  },
+  "consistency": {
+    "status": "PASS",
+    "max_pos_err_m": 3.0163719454201042e-09,
+    "max_rot_err_deg": 0.0,
+    "bodies": [
+      {
+        "body": "MCS500",
+        "pos_err_m": 0.0,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "base_link",
+        "pos_err_m": 0.0,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_1",
+        "pos_err_m": 0.0,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_2",
+        "pos_err_m": 1.4901161138336505e-09,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_3",
+        "pos_err_m": 3.0163719454201042e-09,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_4",
+        "pos_err_m": 3.0163719454201042e-09,
+        "rot_err_deg": 0.0
+      }
+    ]
+  },
+  "urdf": {
+    "status": "PASS",
+    "configs": 200,
+    "max_pos_err_m": 3.016371963754587e-09,
+    "max_rot_err_deg": 2.091309789151873e-06
+  },
+  "logs": {
+    "status": "SKIPPED",
+    "reason": "no CSV logs in data\\mcs500 (see sources/MISSING.md)"
+  },
+  "zero_pose": {
+    "position_mm": [
+      225.0,
+      0.0,
+      109.0
+    ],
+    "R": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "euler_mobile_xyz_deg": [
+      -0.0,
+      0.0,
+      -0.0
+    ]
+  }
+}

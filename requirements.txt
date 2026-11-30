@@ -8,6 +8,7 @@ mujoco==4.0.1
 numpy==2.5.5
 trimesh==5.2.2
 rtree==1.4.1                # trimesh proximity queries (STEP->link frame registration)
+scipy==1.18.1               # KD-tree ICP for assembly-referenced registration (step_to_mesh.py)
 cadquery==2.8.0             # STEP -> mesh (OpenCascade via cadquery-ocp)
 PyYAML==6.0.4
 pytest==9.2.0

@@ -32,24 +32,34 @@ py -3.13 -m venv .venv
 
 `requirements.txt` pins direct dependencies; `requirements-lock.txt` is the full resolved set.
 
-## Build an asset (Meca500)
+## Build an asset
 
 ```powershell
-.venv\Scripts\python scripts\convert\build_meca500.py            # add --meshes to re-tessellate STEP
+.venv\Scripts\python scripts\convert\build_asset.py --asset meca500   # add --meshes to re-tessellate STEP
+.venv\Scripts\python scripts\convert\build_asset.py --asset mcs500
 ```
 
-Pipeline: `sources/meca500/ros2_description/meca500.urdf` → `urdf/meca500.urdf` (joint_N names) →
-STEP → coloured OBJ in `meshes/meca500/visual/` (gitignored, regenerated) → urdf-usd-converter →
-`usd/meca500/converted/` → generated override layers → entry `usd/meca500/meca500.usda`.
+Per-asset settings live in `build:` of `sources/<asset>/spec.yaml` (URDF generator, flange parent,
+limits table, collision filters).
+
+| Asset | URDF from | Meshes from | Status |
+|---|---|---|---|
+| Meca500 | vendor ROS URDF, joints renamed (`meca500_urdf.py`) | per-link STEP, registered to the vendor DAE | built; masses of base_link/link_6 missing |
+| MCS500 | `sources/mcs500/kinematics.yaml` (PM + CAD, `mcs500_urdf.py`) | per-link STEP, registered to the CAD assembly | built; no masses, speeds or efforts (MISSING S2, S3) |
+
+Pipeline: URDF → `urdf/<asset>.urdf` → STEP → coloured OBJ in `meshes/<asset>/visual/` (+ convex hulls
+in `collision/` for the MCS500; both gitignored, regenerated) → urdf-usd-converter →
+`usd/<asset>/converted/` → generated override layers → entry `usd/<asset>/<asset>.usda`.
 
 ```
-usd/meca500/
-  meca500.usda            entry: open/reference this one
-  overrides/manual.usda   hand edits (never written by scripts)
-  overrides/physics.usda  limits chosen in sources/meca500/joint_limits.yaml (`apply`)
-  overrides/materials.usda appearance from sources/meca500/materials.yaml
-  overrides/frames.usda   flange (FRF) Xform under link_6
-  converted/              urdf-usd-converter output, wiped on every build
+usd/<asset>/
+  <asset>.usda             entry: open/reference this one
+  overrides/manual.usda    hand edits (never written by scripts)
+  overrides/physics.usda   limits picked in joint_limits.yaml (`apply`, Meca500); MCS500: effort default
+                           blocked, spline/distal-link collision filter
+  overrides/materials.usda appearance from sources/<asset>/materials.yaml
+  overrides/frames.usda    flange (FRF) Xform (Meca500: under link_6; MCS500: under link_4)
+  converted/               urdf-usd-converter output, wiped on every build
 ```
 
 ## CPU checks

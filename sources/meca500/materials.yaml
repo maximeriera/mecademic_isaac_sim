@@ -1,7 +1,6 @@
 note: Visual-only overrides on the CAD colours, keyed by base material name (applies
   to the per-mesh duplicates cad_x_1, cad_x_2...). Colours are linear RGB. null =
-  keep the CAD value. Fill from an appearance reference (sources/MISSING.md M15);
-  record it in `reference`.
+  keep the CAD value. Fill from an appearance reference; record it in `reference`.
 reference: null
 materials:
   cad_002200:

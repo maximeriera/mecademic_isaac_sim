@@ -1,0 +1,14 @@
+# Mesh sources for scripts/convert/step_to_mesh.py --asset mcs500.
+# Per-link STEP files carry the CAD face colours but each is in its own frame. The assembly STEP is in
+# the BRF at the zero joint position (same B-reps, uncoloured). `--register` matches each per-link
+# STEP to its component in the assembly, then moves it into the link frame from urdf/mcs500.urdf at
+# q = 0. Result stored in step_frames.yaml.
+reference:
+  step: step/MCS500_assembled_in_zero_robot_position.stp
+  frame: BRF at the zero joint position (mm)
+collision: convex_hull          # one hull per link (brief: primitives or convex hulls only)
+links:
+  base_link: {step: step/Base.stp,          component: "Axis 1 drive assembly_simplified"}
+  link_1:    {step: step/Proximal_link.stp, component: "Proximal link assembly simplified"}
+  link_2:    {step: step/Distal_link.stp,   component: "Distal link assembly_simplified.ipt"}
+  link_4:    {step: step/Spline_shaft.stp,  component: "Ballscrew spline assembly simplified"}

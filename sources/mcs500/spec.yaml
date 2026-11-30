@@ -1,0 +1,58 @@
+# MCS500 (SCARA) asset spec: datasheet values and naming expectations used by scripts/checks.
+# Rule: every value carries a `source`. Unknown values stay null with a TODO(source) and
+# an entry in sources/MISSING.md. Never fill a value from memory or by guessing.
+
+asset: mcs500
+usd: usd/mcs500/mcs500.usda     # built by scripts/convert/build_asset.py --asset mcs500
+
+revision:
+  value: R1
+  source: "sources/mcs500/kinematics.yaml (robot sn 0041 files are named MCS500-R1). TODO(source): confirm the demo-cell unit."
+
+datasheet:
+  total_mass_kg:
+    value: null
+    tolerance_rel: 0.05
+    source: "TODO(source): total robot mass from MC-UM-MCS500 technical specifications."
+  bbox_m:
+    # Axis-aligned size (x, y, z) in metres of the robot at zero joint position, Z-up, BRF frame.
+    value: null
+    tolerance_abs_m: 0.005
+    source: "TODO(source): overall dimensions at zero position from the MCS500 dimensional drawing (MC-UM-MCS500)."
+
+expected:
+  # PM p.6: joints 1, 2 (revolute), 3 (prismatic d3), 4 (revolute, spline). base_link = BRF, flange = FRF.
+  joints: [joint_1, joint_2, joint_3, joint_4]
+  frames: [base_link, flange]
+
+fk:
+  frame: flange
+  source_urdf: urdf/mcs500.urdf        # generated from kinematics.yaml: this check validates the conversion only
+  urdf_frame_link: link_4              # flange = link_4 origin (kinematics.yaml)
+  urdf_joint_rename: {}
+  data_dir: data/mcs500
+  # Independent of the URDF: FRF origin at q = 0 measured on the CAD assembly (spline shaft bottom end).
+  expected_zero_pose_mm: [225, 0, 109]
+  expected_zero_pose_source: "CAD assembly, spline bottom end face at x = 225, z = 109 (kinematics.yaml checks)"
+
+visual_point_budget: 160000            # STEP tessellation at 0.1 mm chordal / 30 deg gives ~76k points
+
+build:                                 # scripts/convert/build_asset.py --asset mcs500
+  robot: MCS500
+  urdf_script: scripts/convert/mcs500_urdf.py
+  urdf: urdf/mcs500.urdf
+  flange:
+    parent_link: link_4
+    doc: >-
+      FRF (flange reference frame), PM p.7: origin at the end of the spline shaft closer to the base, z
+      along the shaft axis (up), x perpendicular to the Weldon flat. Placed at the link_4 origin
+      (= shaft bottom end at x 225, z 109 mm in the CAD assembly at q = 0); the Weldon flat normal is
+      +x there, so the axes equal the link_4 axes.
+    source: "CAD: sources/mcs500/step/MCS500_assembled_in_zero_robot_position.stp; PM 12.1 p.7"
+  joint_limits_table: null             # single source for every limit (PM p.8 = robot config); in the URDF
+  unknown_effort: true                 # block the converter's default urdf:limit:effort = 0 (MISSING S3)
+  filtered_pairs:
+    # The spline shaft (link_4) runs through the ball nut and spline nut in the distal link (link_2).
+    # The bodies are not adjacent in the articulation (massless link_3 between them), so their convex
+    # hulls would collide permanently without this filter.
+    - [link_2, link_4]

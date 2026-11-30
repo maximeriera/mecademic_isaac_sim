@@ -1,0 +1,84 @@
+# MCS500 kinematic model: the single input for urdf/mcs500.urdf (scripts/convert/mcs500_urdf.py).
+# Every value names its source. Nothing here is estimated; unknown values are null + TODO(source)
+# with a row in sources/MISSING.md.
+#
+# Sources:
+#   PM    = MC-PM-MCS500 Programming Manual, firmware 12.1, revision 12.1.85-master (2026-01-12)
+#           (local copy: ~/Downloads/mc-pm-mcs500_12.1.pdf; not redistributed in this repo)
+#   CAD   = sources/mcs500/step/MCS500_assembled_in_zero_robot_position.stp (Mecademic CAD model,
+#           assembly in the zero joint position, mm, assembly frame = BRF). Measured with OCP:
+#           cylindrical-face axes of the bearing bores, planar faces of the spline shaft.
+#   CFG   = sources/mcs500/robot_config_sn0041_RobotSV12.json (robot sn 0041 backup, FW 12.1.0)
+#
+# Frames (PM p.6-7): BRF origin on the bottom of the base, z = joint 1 axis pointing up, x normal to
+# the base front edge pointing forward. FRF origin at the end of the spline shaft closer to the base,
+# z along the shaft axis (up), x perpendicular to the Weldon flat. In the zero position joints 1, 2
+# and 4 are coplanar and the spline shaft is all the way up (PM p.6, Figure 1).
+#
+# Modelling choices (not physical data):
+#   * Joints 1 and 2 are vertical revolute axes; their frame height is arbitrary, set to z = 0 (BRF plane).
+#   * Joint 3 (translation) and joint 4 (rotation) act on the same ball-screw spline. PM p.6 calls them
+#     "independent degrees of freedom"; they are modelled as a prismatic joint followed by a revolute
+#     joint, which needs a massless intermediate body (link_3). The mechanical coupling is not modelled:
+#     user decision 2026-11-30 (MISSING S4, resolved).
+#   * link_3 and link_4 frames sit at the FRF (shaft bottom end), so `flange` = link_4 origin.
+
+revision:
+  value: R1
+  source: "Robot logs and backup of sn 0041 are named MCS500-R1 (FW 12.1.0). TODO(source): confirm the demo-cell unit is the same revision."
+
+directions:
+  value: "joints 1, 2, 4: positive = right-handed about +z (counter-clockwise seen from above); joint 3: positive = up"
+  source: "PM p.6 Figure 1 (engraved directions). To be confirmed by logged poses (MISSING S7)."
+
+joints:
+  joint_1:
+    type: revolute
+    parent: base_link
+    child: link_1
+    origin_mm: [0, 0, 0]
+    origin_source: "CAD: base and proximal-link bores coaxial at x = 0.00, y = 0.00 (BRF z axis)"
+    limits: [-140, 140]          # deg
+    limits_source: "PM p.8 mechanical limits; CFG USER_LIMITS.JOINTS"
+  joint_2:
+    type: revolute
+    parent: link_1
+    child: link_2
+    origin_mm: [100, 0, 0]
+    origin_source: "CAD: proximal and distal link bores coaxial at x = 100.00, y = 0.00"
+    limits: [-145, 145]          # deg
+    limits_source: "PM p.8 mechanical limits; CFG USER_LIMITS.JOINTS"
+  joint_3:
+    type: prismatic
+    parent: link_2
+    child: link_3
+    origin_mm: [125, 0, 109]
+    origin_source: "CAD: spline shaft and distal-link nut axis at x = 225.00, y = 0.00; shaft bottom end at z = 109.00 with the shaft all the way up (d3 = 0). 225 mm = reach of PM Figure 5 (R225)."
+    limits: [-102, 0]            # mm
+    limits_source: "PM p.8 mechanical limits (stroke 102 mm, PM Figure 5); CFG USER_LIMITS.JOINTS. CAD workspace solid for the FRF origin spans z 7..109."
+  joint_4:
+    type: revolute
+    parent: link_3
+    child: link_4
+    origin_mm: [0, 0, 0]
+    origin_source: "same axis as joint 3 (ball-screw spline)"
+    limits: [-3600, 3600]        # deg
+    limits_source: "PM p.8: no mechanical limit, software limits +-10 turns (absolute encoder range); CFG USER_LIMITS.JOINTS"
+
+velocity:
+  value: null
+  source: "TODO(source): maximum joint velocities, MC-UM-MCS500 'Technical specifications' (PM p.160 refers there). Not in the PM."
+effort:
+  value: null
+  source: "TODO(source): joint torque/force limits. Not in the PM."
+
+flange:
+  parent: link_4
+  origin_mm: [0, 0, 0]
+  rotation: identity
+  source: "CAD: spline shaft bottom end face at z = 109.00 (FRF origin, PM p.7); the Weldon flat at the bottom end (z 109..121) has outward normal +x at the zero position, so FRF x = BRF x (PM p.7: FRF x perpendicular to the Weldon flat)."
+
+checks:
+  # Independent CAD/PM facts the built asset must reproduce (scripts/checks/fk.py).
+  flange_zero_pose_mm: [225, 0, 109]
+  flange_zero_pose_source: "CAD spline bottom end; PM Figure 5 reach 225 mm"

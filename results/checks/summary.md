@@ -1,10 +1,16 @@
-# CPU checks summary (2026-11-24 16:56)
+# CPU checks summary (2026-11-30 16:19)
 
 **Overall: FAIL** (SKIPPED checks need input data; see sources/MISSING.md)
 
 | Asset | Check | Status | Detail |
 |---|---|---|---|
+| mcs500 | audit | FAIL | 5 errors, 15 warnings |
+| mcs500 | fk:cad_zero_pose | PASS |  |
+| mcs500 | fk:consistency | PASS |  |
+| mcs500 | fk:urdf | PASS |  |
+| mcs500 | fk:logs | SKIPPED | no CSV logs in data\mcs500 (see sources/MISSING.md) |
 | meca500 | audit | FAIL | 2 errors, 20 warnings |
+| meca500 | fk:cad_zero_pose | SKIPPED | no fk.expected_zero_pose_mm in spec |
 | meca500 | fk:consistency | PASS |  |
 | meca500 | fk:urdf | PASS |  |
-| meca500 | fk:logs | SKIPPED | no CSV logs in data\meca500 (MISSING M14) |
+| meca500 | fk:logs | SKIPPED | no CSV logs in data\meca500 (see sources/MISSING.md) |

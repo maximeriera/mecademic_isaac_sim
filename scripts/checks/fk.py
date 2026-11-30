@@ -2,6 +2,8 @@
 
   1. consistency  USD joint frames vs authored body transforms at q = 0. A mismatch makes PhysX
                   snap the bodies at the first step. Tolerance 1 um / 0.001 deg.
+  0. cad_zero_pose FK frame position at q = 0 vs an independent measurement (spec fk.expected_zero_pose_mm,
+                  e.g. from the CAD assembly). Tolerance 0.01 mm. SKIPPED when the spec has none.
   2. urdf         USD joint-chain FK vs an independent FK of the source URDF at random joint
                   configurations within limits (validates conversion + this FK). Tolerance 1 um.
   3. logs         USD FK of the flange vs poses logged on the real robot (data/<asset>/*.csv,
@@ -31,6 +33,7 @@ REPO = Path(__file__).resolve().parents[2]
 POS_TOL_MODEL = 1e-6      # m, model-vs-model
 ROT_TOL_MODEL = 1e-3      # deg
 POS_TOL_REAL = 1e-3       # m, model-vs-robot (brief: < 1 mm)
+POS_TOL_ZERO = 1e-5       # m, model-vs-CAD measurement of the zero pose
 # Mecademic poses: [x, y, z] mm + [alpha, beta, gamma] deg, "mobile XYZ" Euler angles,
 # R = Rx(alpha) @ Ry(beta) @ Rz(gamma). TODO(source): confirm convention in the Meca500 manual.
 EULER = "mobile XYZ"
@@ -70,6 +73,14 @@ def T(R=None, p=None):
     return M
 
 
+def joint_motion(axis, q, prismatic):
+    """Transform of a 1-DOF joint at position q (rad, or m if prismatic) about/along `axis`."""
+    if prismatic:
+        a = np.asarray(axis, float)
+        return T(p=q * a / np.linalg.norm(a))
+    return T(rot_axis(axis, q))
+
+
 def gf_to_np(m):
     """Gf.Matrix4d (row-vector convention) -> 4x4 column-vector numpy."""
     return np.array(m, dtype=float).T
@@ -91,7 +102,8 @@ class UsdChain:
         if self.stage is None:
             raise RuntimeError(f"cannot open {usd_path}")
         self.cache = UsdGeom.XformCache()
-        self.joints = []      # (name, body0, body1, T0, T1, axis or None, lo, hi)
+        self.joints = []      # (name, body0, body1, T0, T1, axis or None, lo, hi); lo/hi in rad or m
+        self.prismatic = set()
         for p in self.stage.Traverse():
             if not p.IsA(UsdPhysics.Joint):
                 continue
@@ -107,6 +119,11 @@ class UsdChain:
                 rj = UsdPhysics.RevoluteJoint(p)
                 axis = self.AXES[rj.GetAxisAttr().Get()]
                 lo, hi = math.radians(rj.GetLowerLimitAttr().Get()), math.radians(rj.GetUpperLimitAttr().Get())
+            elif p.IsA(UsdPhysics.PrismaticJoint):
+                pj = UsdPhysics.PrismaticJoint(p)
+                axis = self.AXES[pj.GetAxisAttr().Get()]
+                lo, hi = pj.GetLowerLimitAttr().Get(), pj.GetUpperLimitAttr().Get()
+                self.prismatic.add(p.GetName())
             elif not p.IsA(UsdPhysics.FixedJoint):
                 raise RuntimeError(f"unsupported joint type {p.GetTypeName()} at {p.GetPath()}")
             self.joints.append((p.GetName(), b0[0] if b0 else None, b1[0], T0, T1, axis, lo, hi))
@@ -140,7 +157,7 @@ class UsdChain:
                         continue
                     W[b0] = self.authored(b0)
                 parent = W[b0] if b0 is not None else np.eye(4)
-                Rq = T(rot_axis(axis, q.get(name, 0.0))) if axis is not None else np.eye(4)
+                Rq = joint_motion(axis, q.get(name, 0.0), name in self.prismatic) if axis is not None else np.eye(4)
                 W[b1] = parent @ T0 @ Rq @ np.linalg.inv(T1)
                 pending.remove(jt)
                 progressed = True
@@ -171,7 +188,8 @@ class UrdfChain:
         M = np.eye(4)
         while link != base:
             j = self.joints[link]
-            Rq = T(rot_axis(j["axis"], q.get(j["name"], 0.0))) if j["type"] in ("revolute", "continuous") else np.eye(4)
+            Rq = (joint_motion(j["axis"], q.get(j["name"], 0.0), j["type"] == "prismatic")
+                  if j["type"] in ("revolute", "continuous", "prismatic") else np.eye(4))
             M = j["T"] @ Rq @ M
             link = j["parent"]
         return M
@@ -207,6 +225,17 @@ def check_urdf(chain: UsdChain, urdf: UrdfChain, frame_link: str, n: int, seed=0
     return {"status": "PASS" if ok else "FAIL", "configs": n, "max_pos_err_m": worst_p, "max_rot_err_deg": worst_r}
 
 
+def check_zero_pose(chain: UsdChain, expected_mm, source):
+    if expected_mm is None:
+        return {"status": "SKIPPED", "reason": "no fk.expected_zero_pose_mm in spec"}
+    W = chain.body_poses({})
+    base_link = next(b for b in W if str(b).endswith("/base_link"))
+    M = np.linalg.inv(W[base_link]) @ chain.frame_pose({})
+    err = float(np.linalg.norm(M[:3, 3] - np.asarray(expected_mm, float) * 1e-3))
+    return {"status": "PASS" if err <= POS_TOL_ZERO else "FAIL", "err_mm": err * 1e3,
+            "expected_mm": list(expected_mm), "source": source}
+
+
 def read_logs(data_dir: Path):
     rows = []
     for f in sorted(data_dir.glob("*.csv")):
@@ -219,11 +248,12 @@ def read_logs(data_dir: Path):
 def check_logs(chain: UsdChain, data_dir: Path):
     rows = read_logs(data_dir) if data_dir.exists() else []
     if not rows:
-        return {"status": "SKIPPED", "reason": f"no CSV logs in {data_dir.relative_to(REPO)} (MISSING M14)"}
+        return {"status": "SKIPPED", "reason": f"no CSV logs in {data_dir.relative_to(REPO)} (see sources/MISSING.md)"}
     names = [j[0] for j in chain.movable]
     out, worst_p, worst_r = [], 0.0, 0.0
     for fname, r in rows:
-        q = {n: math.radians(float(r[f"j{i + 1}_deg"])) for i, n in enumerate(names)}
+        q = {n: (float(r[f"j{i + 1}_mm"]) * 1e-3 if n in chain.prismatic else math.radians(float(r[f"j{i + 1}_deg"])))
+             for i, n in enumerate(names)}
         W = chain.body_poses(q)
         base_link = next(b for b in W if str(b).endswith("/base_link"))
         M = np.linalg.inv(W[base_link]) @ chain.frame_pose(q)
@@ -240,7 +270,9 @@ def write(out: Path, asset, res, zero_pose):
     out.mkdir(parents=True, exist_ok=True)
     (out / "fk.json").write_text(json.dumps(res | {"zero_pose": zero_pose}, indent=2))
     L = [f"# FK checks: {asset}", "", "| Check | Status | Detail |", "|---|---|---|"]
-    c, u, g = res["consistency"], res["urdf"], res["logs"]
+    c, u, g, z = res["consistency"], res["urdf"], res["logs"], res["cad_zero_pose"]
+    L.append(f"| Zero pose vs independent measurement | {z['status']} | " + (
+        z.get("reason") or f"error {z['err_mm']:.4f} mm vs {z['expected_mm']} mm ({z['source']})") + " |")
     L.append(f"| USD joints vs body xforms (q=0) | {c['status']} | max {c['max_pos_err_m'] * 1e6:.3f} um, "
              f"{c['max_rot_err_deg']:.2e} deg |")
     L.append(f"| USD vs source URDF ({u['configs']} configs) | {u['status']} | max {u['max_pos_err_m'] * 1e6:.3f} um, "
@@ -277,7 +309,8 @@ def main(argv=None):
     chain = UsdChain(REPO / spec["usd"], fk["frame"])
     rename = {k: v for k, v in (fk.get("urdf_joint_rename") or {}).items()}
     urdf = UrdfChain(REPO / fk["source_urdf"], lambda n: rename.get(n, n))
-    res = {"consistency": check_consistency(chain),
+    res = {"cad_zero_pose": check_zero_pose(chain, fk.get("expected_zero_pose_mm"), fk.get("expected_zero_pose_source")),
+           "consistency": check_consistency(chain),
            "urdf": check_urdf(chain, urdf, fk["urdf_frame_link"], a.configs),
            "logs": check_logs(chain, REPO / fk["data_dir"])}
     W = chain.body_poses({})

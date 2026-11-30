@@ -3,7 +3,7 @@
 # an entry in sources/MISSING.md. Never fill a value from memory or by guessing.
 
 asset: meca500
-usd: usd/meca500/meca500.usda   # built by scripts/convert/build_meca500.py
+usd: usd/meca500/meca500.usda   # built by scripts/convert/build_asset.py --asset meca500
 preliminary_usd: sources/meca500/preliminary_usd/Meca500_R4.usda   # audited 2026-11-23, kept for reference
 
 revision:
@@ -35,3 +35,16 @@ fk:
   data_dir: data/meca500               # CSV from scripts/data/log_meca500_poses.py
 
 visual_point_budget: 160000            # STEP tessellation at 0.1 mm chordal / 30 deg gives ~150k points
+
+build:                                 # scripts/convert/build_asset.py --asset meca500
+  robot: Meca500
+  urdf_script: scripts/convert/meca500_urdf.py
+  urdf: urdf/meca500.urdf
+  flange:
+    parent_link: link_6
+    doc: >-
+      FRF (flange reference frame). Placed at the link_6 origin: the link_6 CAD flange face is a planar
+      annulus at z=0 (r 5-10 mm) in this frame, z along joint_6. Position measured from CAD; FRF axis
+      convention to confirm against the Meca500 manual (sources/MISSING.md M13).
+    source: "CAD: sources/meca500/step/Link_6.stp via step_frames.yaml"
+  joint_limits_table: sources/meca500/joint_limits.yaml   # `apply` picks the source per quantity

@@ -1,0 +1,120 @@
+{
+	"ETHERCAT":	{
+		"BOOT_ETHERCAT":	false,
+		"PORT1_ETHERCAT":	false,
+		"STATION_ALIAS":	0
+	},
+	"ETHERNETIP":	{
+		"ENABLED":	true,
+		"MONITORING_MODE":	false
+	},
+	"PROFINET":	{
+		"ENABLED":	false,
+		"MONITORING_MODE":	false
+	},
+	"USER_LIMITS":	{
+		"JOINTS":	{
+			"ENABLED":	false,
+			"LOWER":	[-140, -145, -102, -3600],
+			"UPPER":	[140, 145, 0, 3600]
+		},
+		"WORK_ZONE":	{
+			"MODE":	3,
+			"SEVERITY":	4,
+			"LOWER":	[-10000, -10000, -10000],
+			"UPPER":	[10000, 10000, 10000]
+		},
+		"COLLISION":	{
+			"SELF_COLLISION":	{
+				"SEVERITY":	4
+			},
+			"TOOL_SPHERE":	[0, 0, 0, 0]
+		}
+	},
+	"NETWORK_OPTIONS":	{
+		"TCP_PACKET_LOST_THRESHOLD":	3
+	},
+	"MOTION_OPTIONS":	{
+		"180_DEG_PROTECTION":	1
+	},
+	"ACC":	{
+	},
+	"AUTOMATION":	{
+		"BOOT_TIME":	{
+			"ACTIVATION_AND_HOMING":	false,
+			"START_PROGRAM_ID":	""
+		}
+	},
+	"APPLICATION":	{
+		"KEY":	""
+	},
+	"SAFETY":	{
+		"PSTOP2_SEVERITY":	3
+	},
+	"SIMULATION":	{
+		"DEFAULT_SIM_MODE":	1
+	},
+	"CALIBRATION":	{
+		"CALIBRATION_ENABLED":	true
+	},
+	"SIDECAR":	{
+		"LOADED_PROGRAMS":	[{
+				"FILE_PATH":	"ATS_prog.mxprog",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"break_test.mxpy",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"case2/case2_var_init.mxpy",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"case2/case_2.mxpy",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"case3/points_move.mxpy",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"concurency/async_test.mxpy",
+				"LOADED":	false
+			}, {
+				"FILE_PATH":	"concurency/process_test.mxpy",
+				"LOADED":	false
+			}, {
+				"FILE_PATH":	"mecademic/programs/vacuum/VacuumPurge.py",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"my_prog.mxprog",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"packing_test.py",
+				"LOADED":	false
+			}, {
+				"FILE_PATH":	"pallet_app_init.mxpy",
+				"LOADED":	false
+			}, {
+				"FILE_PATH":	"pallet_app_init_var.mxpy",
+				"LOADED":	false
+			}, {
+				"FILE_PATH":	"process_test.mxpy",
+				"LOADED":	false
+			}, {
+				"FILE_PATH":	"test_PLC_ctrl.mxpy",
+				"LOADED":	false
+			}, {
+				"FILE_PATH":	"var/var_clear.mxpy",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"var/var_export.mxpy",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"var/var_import.mxpy",
+				"LOADED":	true
+			}, {
+				"FILE_PATH":	"var/var_init.mxpy",
+				"LOADED":	true
+			}],
+		"PYTHON_MECASCRIPT":	{
+			"ENABLED":	true
+		}
+	}
+}

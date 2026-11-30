@@ -30,13 +30,19 @@ Status: `open` / `asked` (request sent, waiting) / `resolved`.
 
 ## MCS500 (SCARA)
 
+PM = MC-PM-MCS500 programming manual FW 12.1; UM = MC-UM-MCS500 user manual (not available).
+
 | # | Item | Why | Current state | Status | Source |
 |---|---|---|---|---|---|
-| S1 | STEP: base, inner arm, outer arm, quill | Build asset | None in repo | open | |
-| S2 | Mass + inertia per link | Audit | None | open | |
-| S3 | Joint limits (position, velocity, accel, torque/force) | Limits table | None | open | |
-| S4 | Z / rotation coupling of the quill (ball-screw spline) | Joint model | Modelled as independent joints; **decision needed from user** | open | |
-| S5 | Datasheet total mass + dimensions | CPU checks | None | open | |
+| S1 | STEP: base, inner arm, outer arm, quill | Build asset | Per-link STEP (coloured) + assembly in the zero position | resolved | Mecademic CAD model zip, see `mcs500/README.md` |
+| S2 | Mass + inertia per link | Audit; any dynamics | None. All 5 bodies have no MassAPI (audit errors) | open | |
+| S3 | Joint velocity, acceleration, torque/force limits | Limits; drive tuning | Position limits resolved (PM p.8 = robot config sn 0041). Velocity/effort not in the PM (UM "Technical specifications") | open | |
+| S4 | Z / rotation coupling of the quill (ball-screw spline) | Joint model | Independent prismatic `joint_3` + revolute `joint_4`, as the controller exposes them (PM p.6: "independent degrees of freedom"). The mechanical coupling is handled by the robot's firmware below the joint level, so it is not modelled. Decided by the user on 2026-11-30 | resolved | PM p.6; user decision 2026-11-30 |
+| S5 | Datasheet total mass + dimensions | CPU checks | `spec.yaml` null. Model visual bbox at q = 0: 0.338 × 0.092 × 0.325 m | open | |
+| S6 | Hardware revision of the demo-cell unit | Revision-specific data | Logs/backup of sn 0041 say MCS500-R1, FW 12.1.0 | open | |
+| S7 | Joint directions confirmed on the robot | FK sign convention | Taken from PM Fig. 1 (right-handed about +z; joint 3 up). Needs logged joint + pose pairs (no MCS500 logger yet; Meca500 logger is 6-axis only) | open | PM p.6 |
+| S8 | Appearance reference | Materials layer | CAD face colours used (26 colours; 23 of them on the base STEP, which includes internal parts). The real arm is two-tone (PM Fig. 2); overrides in `mcs500/materials.yaml` all null | open | |
+| S9 | Mass of the intermediate body `link_3` (joint 3 → joint 4) | PhysX needs a positive mass per link | Modelling convention, tied to S2 (e.g. how the spline-shaft mass is split) | open | |
 
 ## MEGP 25E / MEGP 25LS grippers
 

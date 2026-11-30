@@ -1,4 +1,4 @@
-"""FK check tests: Euler convention round trip and the log-comparison path on the built Meca500."""
+"""FK check tests: Euler round trip, the log-comparison path (Meca500), MCS500 SCARA kinematics."""
 
 import csv
 import math
@@ -56,3 +56,32 @@ def test_logs_pass_and_fail(tmp_path):
 
 def fk_cols():
     return [f"j{i}_deg" for i in range(1, 7)] + ["x_mm", "y_mm", "z_mm", "alpha_deg", "beta_deg", "gamma_deg"]
+
+
+MCS500 = REPO / "usd/mcs500/mcs500.usda"
+
+
+def flange_in_base(chain, q):
+    W = chain.body_poses(q)
+    base = next(b for b in W if str(b).endswith("/base_link"))
+    return np.linalg.inv(W[base]) @ chain.frame_pose(q)
+
+
+@pytest.mark.skipif(not MCS500.exists(), reason="build usd/mcs500 first")
+def test_mcs500_kinematics():
+    """Prismatic joint_3 and the SCARA geometry: L1 = 100 mm, L2 = 125 mm, FRF at z = 109 mm at q = 0,
+    positive joint_1 counter-clockwise from above, positive joint_3 up (kinematics.yaml, PM p.6-8)."""
+    chain = fk.UsdChain(MCS500, "flange")
+    assert chain.prismatic == {"joint_3"}
+    assert fk.check_zero_pose(chain, [225, 0, 109], "test")["status"] == "PASS"
+    M = flange_in_base(chain, {"joint_1": math.radians(90)})
+    assert np.allclose(M[:3, 3], [0, 0.225, 0.109], atol=1e-9)              # +90 deg: +x arm swings to +y
+    M = flange_in_base(chain, {"joint_3": -0.102})
+    assert np.allclose(M[:3, 3], [0.225, 0, 0.007], atol=1e-9)              # bottom of the 102 mm stroke
+    th1, th2 = math.radians(30), math.radians(-75)
+    M = flange_in_base(chain, {"joint_1": th1, "joint_2": th2, "joint_4": math.radians(40)})
+    xy = [0.1 * math.cos(th1) + 0.125 * math.cos(th1 + th2), 0.1 * math.sin(th1) + 0.125 * math.sin(th1 + th2)]
+    assert np.allclose(M[:2, 3], xy, atol=1e-9)
+    assert math.isclose(math.atan2(M[1, 0], M[0, 0]), th1 + th2 + math.radians(40), abs_tol=1e-9)
+    lo, hi = next((lo, hi) for n, *_, lo, hi in chain.movable if n == "joint_3")
+    assert (lo, hi) == (pytest.approx(-0.102), pytest.approx(0.0))

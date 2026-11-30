@@ -273,6 +273,23 @@ def check_collisions(stage, rep: Report):
     rep.summary["colliders"] = n
 
 
+def subset_materials(prim) -> list:
+    """Materials of a mesh bound only through materialBind GeomSubsets, if those subsets cover every
+    face and each has a binding; else []. (A multi-material OBJ without a whole-mesh fallback.)"""
+    if not prim.IsA(UsdGeom.Mesh):
+        return []
+    subsets = UsdShade.MaterialBindingAPI(prim).GetMaterialBindSubsets()
+    n_faces = len(UsdGeom.Mesh(prim).GetFaceVertexCountsAttr().Get() or [])
+    covered, mats = set(), []
+    for s in subsets:
+        m, _ = UsdShade.MaterialBindingAPI(s.GetPrim()).ComputeBoundMaterial()
+        if not m:
+            return []
+        mats.append(m)
+        covered.update(s.GetIndicesAttr().Get() or [])
+    return mats if mats and len(covered) == n_faces else []
+
+
 def check_materials(stage, rep: Report):
     unbound, non_preview, meshes, points = [], set(), 0, 0
     for prim in all_prims(stage):
@@ -285,13 +302,15 @@ def check_materials(stage, rep: Report):
             meshes += 1
             points += len(UsdGeom.Mesh(prim).GetPointsAttr().Get() or [])
         mat, _ = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()
-        if not mat:
+        mats = [mat] if mat else subset_materials(prim)
+        if not mats:
             unbound.append(str(prim.GetPath()))
             continue
-        shader, _, _ = mat.ComputeSurfaceSource()
-        sid = shader.GetIdAttr().Get() if shader else None
-        if sid != "UsdPreviewSurface":
-            non_preview.add(f"{mat.GetPath()} ({sid or 'no surface shader'})")
+        for mat in mats:
+            shader, _, _ = mat.ComputeSurfaceSource()
+            sid = shader.GetIdAttr().Get() if shader else None
+            if sid != "UsdPreviewSurface":
+                non_preview.add(f"{mat.GetPath()} ({sid or 'no surface shader'})")
     for p in unbound:
         rep.add(WARN, "material", p, "visual gprim has no bound material")
     for m in sorted(non_preview):

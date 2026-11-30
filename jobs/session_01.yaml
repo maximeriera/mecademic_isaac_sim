@@ -6,7 +6,7 @@
 # Questions this session answers:
 #   1. Does the asset load headless in Isaac Sim 6.2, with the expected articulation, DOFs and limits?
 #   2. Which velocity-limit attribute does PhysX apply: newton:velocityLimit (what the converter
-#      writes) or physxJoint:maxJointVelocity? (decides what build_meca500.py authors; audit warnings)
+#      writes) or physxJoint:maxJointVelocity? (decides what build_asset.py authors; audit warnings)
 #   3. Do PhysX link poses match the CPU forward kinematics?
 #   4. Does the articulation step stably under gravity (no drives yet; smoke test only)?
 #   5. Do the CAD materials render under RTX? (PNG stills + an MP4 joint sweep)

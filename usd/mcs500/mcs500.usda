@@ -1,0 +1,16 @@
+#usda 1.0
+(
+    defaultPrim = "MCS500"
+    doc = "MCS500 asset entry point. Strongest first: manual, physics, materials, frames, converted (urdf-usd-converter output)."
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    subLayers = [
+        @./overrides/manual.usda@,
+        @./overrides/physics.usda@,
+        @./overrides/materials.usda@,
+        @./overrides/frames.usda@,
+        @./converted/MCS500.usda@
+    ]
+    upAxis = "Z"
+)
+

@@ -15,7 +15,7 @@
 |---|---|---|
 | `spec.yaml` | Datasheet values (sourced or null), expected names, FK check config | hand |
 | `joint_limits.yaml` / `.md` | Every limit value per source; `apply` picks the source the USD uses | `scripts/convert/meca500_limits.py` (values), hand (`apply`, `values.manual`) |
-| `materials.yaml` | Appearance overrides per CAD colour (all null until MISSING M15) | `build_meca500.py` (derived fields), hand (overrides) |
+| `materials.yaml` | Appearance overrides per CAD colour (all null until MISSING M15) | `build_asset.py` (derived fields), hand (overrides) |
 | `step_frames.yaml` | STEP → link-frame transform per link, found by registering the STEP tessellation to the upstream DAE (mean residual ≈ 0.01 mm) | `step_to_mesh.py --register` |
 
 Neither URDF states where its inertial values or limits come from. See `../MISSING.md`.

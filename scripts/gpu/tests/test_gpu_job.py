@@ -130,7 +130,9 @@ def run_bootstrap(remote, *extra, env_extra=None):
                PATH=os.pathsep.join([str(fakebin), env["PATH"]]) if os.name != "nt" else env["PATH"])
     env.update(env_extra or {})
     url = (remote / "remote.git").as_uri()
-    cmd = [BASH, "-c", 'export PATH="$(cygpath -u "$FAKEBIN" 2>/dev/null || echo "$FAKEBIN"):$PATH"; exec bash "$@"',
+    # Re-exec this same bash ($BASH) with its own bin dir on PATH: on Windows a bare `bash` can resolve to
+    # the WSL launcher in System32, and Git's coreutils are not on the Windows PATH.
+    cmd =[BASH, "-c", 'export PATH="$(cygpath -u "$FAKEBIN" 2>/dev/null || echo "$FAKEBIN"):${BASH%/*}:$PATH"; exec "$BASH" "$@"',
            "_", str(REPO / "scripts/gpu/bootstrap.sh"), "--repo", url, "--job", "jobs/session_01.yaml",
            "--workdir", str(work), *extra]
     env["FAKEBIN"] = str(fakebin)

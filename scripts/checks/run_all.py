@@ -37,7 +37,7 @@ def main(argv):
         if "fk" in spec:
             rc = fk.main(["--spec", str(spec_path)])
             r = json.loads((REPO / "results/checks" / asset / "fk.json").read_text())
-            for k in ("consistency", "urdf", "logs"):
+            for k in ("cad_zero_pose", "consistency", "urdf", "logs"):
                 rows.append((asset, f"fk:{k}", r[k]["status"], r[k].get("reason", "")))
             failed |= bool(rc)
         else:
