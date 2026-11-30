@@ -1,0 +1,150 @@
+links:
+  link_0:
+    T_link_step:
+    - - 0.0
+      - 0.0
+      - 1.0
+      - -1.0e-06
+    - - 1.0
+      - 0.0
+      - 0.0
+      - 0.01554
+    - - 0.0
+      - 1.0
+      - 0.0
+      - 0.085622
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0088
+    residual_p99_mm: 0.0851
+    reference: link_0.dae (mecademic-ros meca500_description/meshes)
+  link_1:
+    T_link_step:
+    - - 1.0
+      - 0.0
+      - 0.0
+      - -2.4e-05
+    - - 0.0
+      - 1.0
+      - 0.0
+      - 0.0
+    - - 0.0
+      - 0.0
+      - 1.0
+      - -3.0e-06
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0175
+    residual_p99_mm: 0.1071
+    reference: link_1.dae (mecademic-ros meca500_description/meshes)
+  link_2:
+    T_link_step:
+    - - 0.0
+      - 1.0
+      - 0.0
+      - -3.0e-06
+    - - 0.0
+      - 0.0
+      - 1.0
+      - 0.0
+    - - 1.0
+      - 0.0
+      - 0.0
+      - 3.0e-06
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0089
+    residual_p99_mm: 0.0759
+    reference: link_2.dae (mecademic-ros meca500_description/meshes)
+  link_3:
+    T_link_step:
+    - - 0.0
+      - 0.0
+      - 1.0
+      - -0.0
+    - - 1.0
+      - 0.0
+      - 0.0
+      - 0.015543
+    - - 0.0
+      - 1.0
+      - 0.0
+      - -0.184362
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0079
+    residual_p99_mm: 0.0646
+    reference: link_3.dae (mecademic-ros meca500_description/meshes)
+  link_4:
+    T_link_step:
+    - - 1.0
+      - 0.0
+      - 0.0
+      - -1.0e-06
+    - - 0.0
+      - 1.0
+      - 0.0
+      - 0.0
+    - - 0.0
+      - 0.0
+      - 1.0
+      - -2.0e-06
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0092
+    residual_p99_mm: 0.0846
+    reference: link_4.dae (mecademic-ros meca500_description/meshes)
+  link_5:
+    T_link_step:
+    - - 0.0
+      - 1.0
+      - 0.0
+      - -0.222363
+    - - -1.0
+      - 0.0
+      - 0.0
+      - -0.015531
+    - - 0.0
+      - 0.0
+      - 1.0
+      - -0.119996
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0112
+    residual_p99_mm: 0.1343
+    reference: link_5.dae (mecademic-ros meca500_description/meshes)
+  link_6:
+    T_link_step:
+    - - -0.000120077
+      - 1.0
+      - 0.0
+      - 0.051562
+    - - -1.0
+      - -0.000120077
+      - 0.0
+      - 0.076346
+    - - 0.0
+      - 0.0
+      - 1.0
+      - -0.169587
+    - - 0.0
+      - 0.0
+      - 0.0
+      - 1.0
+    residual_mean_mm: 0.0092
+    residual_p99_mm: 0.0742
+    reference: link_6.dae (mecademic-ros meca500_description/meshes)
+note: T_link_step maps STEP coordinates (scaled to metres) to the URDF link frame.
+  Found by scripts/convert/step_to_mesh.py --register against the reference DAE.

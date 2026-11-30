@@ -1,0 +1,97 @@
+# GPU session 1: pipeline check on the Meca500 asset.
+# Run on a fresh Brev instance with scripts/gpu/bootstrap.sh (runbook: jobs/README.md).
+# Validate on CPU before the session:  python scripts/gpu/jobfile.py check jobs/session_01.yaml
+#                         and dry-run:  python scripts/gpu/run_job.py --job jobs/session_01.yaml --dry-run
+#
+# Questions this session answers:
+#   1. Does the asset load headless in Isaac Sim 6.2, with the expected articulation, DOFs and limits?
+#   2. Which velocity-limit attribute does PhysX apply: newton:velocityLimit (what the converter
+#      writes) or physxJoint:maxJointVelocity? (decides what build_meca500.py authors; audit warnings)
+#   3. Do PhysX link poses match the CPU forward kinematics?
+#   4. Does the articulation step stably under gravity (no drives yet; smoke test only)?
+#   5. Do the CAD materials render under RTX? (PNG stills + an MP4 joint sweep)
+# Nothing here tunes drives or relies on masses: base_link and link_6 have no sourced mass
+# (MISSING M4, M5), so dynamic results are not meaningful until those exist.
+
+session: 1
+name: pipeline-check
+budget_min: 65                    # worst case: 300 s clone (fixed in bootstrap) + the timeouts below.
+                                  # Expected: ~15 min pull + ~10 min first start + ~10 min tasks.
+
+container:
+  image: nvcr.io/nvidia/isaac-sim
+  tag: "6.2.0"                    # verify on the NGC catalog at session time; bootstrap checks the tag exists before pulling
+  python: /isaac-sim/python.sh    # bootstrap fails loudly if this is not in the image
+
+host:
+  min_free_disk_gb: 60            # the Isaac Sim image is tens of GB unpacked
+  reject_gpus: [A100, H100, H200, B200, GB200]   # no RT cores: Isaac Sim RTX rendering is not supported on them
+  min_driver: null                # TODO(verify): minimum Linux driver from the Isaac Sim 6.2 release notes
+
+timeouts_s:
+  pull: 1500
+  run: 1800                       # whole container run; must cover startup_timeout_s + every task timeout_s
+  push: 180
+
+startup_timeout_s: 720            # first Kit start compiles shaders; nothing is cached on a fresh instance
+
+asset:
+  name: meca500
+  spec: sources/meca500/spec.yaml
+
+tasks:
+  - id: env
+    kind: env_report
+    timeout_s: 60
+
+  - id: load
+    kind: load_asset
+    timeout_s: 120
+
+  - id: velocity_probe
+    kind: velocity_limit_probe
+    timeout_s: 120
+    params:
+      probe_scale: 0.5            # probe value = 0.5 x newton:velocityLimit, only to tell the attributes apart; not a limit
+
+  - id: kinematics
+    kind: kinematics_compare
+    timeout_s: 90
+    params:
+      samples: 100
+      seed: 1
+      limit_margin: 0.05          # sample within the inner 90% of each joint range
+      physics_hz: 240
+      pos_tol_m: 1.0e-4           # PhysX float32 vs CPU float64; well under the 1 mm real-robot target
+      rot_tol_deg: 0.01
+
+  - id: passive_drop
+    kind: passive_drop
+    timeout_s: 90
+    params:
+      duration_s: 2.0
+      physics_hz: 240
+      record_every: 4
+
+  - id: stills
+    kind: render_poses
+    timeout_s: 180
+    params:
+      resolution: [1280, 720]
+      warmup_frames: 30
+      rt_subframes: 16
+      poses_deg:                  # display poses only (checked against the joint limits before rendering)
+        zero:  [0, 0, 0, 0, 0, 0]
+        ready: [0, -20, 20, 0, 30, 0]
+        reach: [45, 30, -10, 60, -45, 90]
+
+  - id: sweep
+    kind: render_sweep
+    timeout_s: 360
+    params:
+      resolution: [1280, 720]
+      warmup_frames: 30
+      rt_subframes: 4
+      fps: 30
+      seconds_per_joint: 2.0
+      amplitude_frac: 0.5         # each joint in turn: 0 -> +a -> -a -> 0, a = 0.5 x the smaller of |lower|, |upper|

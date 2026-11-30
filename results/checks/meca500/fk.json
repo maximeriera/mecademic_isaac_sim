@@ -1,0 +1,88 @@
+{
+  "consistency": {
+    "status": "PASS",
+    "max_pos_err_m": 1.6186246101076133e-08,
+    "max_rot_err_deg": 1.7075472925031877e-06,
+    "bodies": [
+      {
+        "body": "Meca500",
+        "pos_err_m": 0.0,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "base_link",
+        "pos_err_m": 0.0,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_1",
+        "pos_err_m": 5.364418020903372e-09,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_2",
+        "pos_err_m": 5.364418020903372e-09,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_3",
+        "pos_err_m": 1.0728836041806744e-08,
+        "rot_err_deg": 0.0
+      },
+      {
+        "body": "link_4",
+        "pos_err_m": 9.506940845671608e-09,
+        "rot_err_deg": 1.7075472925031877e-06
+      },
+      {
+        "body": "link_5",
+        "pos_err_m": 1.3875652759023684e-08,
+        "rot_err_deg": 1.7075472925031877e-06
+      },
+      {
+        "body": "link_6",
+        "pos_err_m": 1.6186246101076133e-08,
+        "rot_err_deg": 1.7075472925031877e-06
+      }
+    ]
+  },
+  "urdf": {
+    "status": "PASS",
+    "configs": 200,
+    "max_pos_err_m": 1.6195274829842554e-08,
+    "max_rot_err_deg": 2.699869328381916e-06
+  },
+  "logs": {
+    "status": "SKIPPED",
+    "reason": "no CSV logs in data\\meca500 (MISSING M14)"
+  },
+  "zero_pose": {
+    "position_mm": [
+      190.0,
+      0.0,
+      307.9993
+    ],
+    "R": [
+      [
+        -4e-06,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        -4e-06
+      ]
+    ],
+    "euler_mobile_xyz_deg": [
+      0.0,
+      89.9998,
+      0.0
+    ]
+  }
+}

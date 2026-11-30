@@ -1,0 +1,59 @@
+# Missing source data
+
+Every `TODO(source): ...` in the repo has a row here. Nothing in this list may be filled from
+memory or by estimation; each needs a document, a CAD file, or a measurement, named in the
+`Source` column once resolved.
+
+Status: `open` / `asked` (request sent, waiting) / `resolved`.
+
+## Meca500
+
+| # | Item | Why it is needed | Current state | Status | Source |
+|---|---|---|---|---|---|
+| M1 | Hardware revision of the demo-cell robot (R3 or R4) | All other values are revision-specific | Brief says R3; preliminary USD/URDF are named `Meca500_R4` | open | |
+| M2 | Total robot mass | CPU check: total mass within 5% | `spec.yaml` value null. Model sums 3.348 kg without base_link and link_6 | open | |
+| M3 | Overall dimensions at zero joint position | CPU check: bounding box | `spec.yaml` value null. Model visual bbox 0.277 × 0.106 × 0.331 m (same in preliminary and rebuilt USD) | open | |
+| M4 | base_link mass + inertia | Audit (every link has mass + inertia) | No `<inertial>` in any URDF | open | |
+| M5 | link_6 (flange) mass + inertia | Audit; payload dynamics | URDF has mass 0, inertia 0 | open | |
+| M6 | Provenance of link_1..link_5 inertials | Brief open question: are they real? | Values look CAD-exported (10 significant digits) but no source is stated; upstream README says "not yet identified or validated" | open | |
+| M7 | Exact inertial frame rotations for link_2..link_5 | Principal axes | URDF uses rounded `rpy` (1.57, 3.1415) on top of full tensors. Need the CAD tensor in the link frame instead | open | |
+| M8 | Joint position limits (manual table, degrees) | Limits table; PhysX limits | All sources in `meca500/joint_limits.md`. URDF rad values appear rounded from degrees (3.05 rad = 174.75°). Asset carries them provisionally | open | |
+| M9 | Joint velocity limits | `physxJoint:maxJointVelocity` / `newton:velocityLimit` | Conflicting sets, see `meca500/joint_limits.md`. In degrees they are round: ros URDF 225/225/225/350/350/500 °/s, ros2_control 150/150/180/300/300/500 °/s; possibly two revisions' specs (ties to M1). Asset carries ros URDF values as `newton:velocityLimit` provisionally. Which attribute PhysX applies is measured by GPU session 1 (`velocity_probe`); that decides the attribute, not the value | open | |
+| M10 | Joint acceleration limits | Drive tuning (session 2) | MoveIt `joint_limits.yaml` has 16.78/26.11/37.30 rad/s², no source | open | |
+| M11 | Joint torque limits | Drive `maxForce` | URDF 8.4/8.4/8.4/1.25/1.25/0.75 N·m, no source; dev_ws URDF has 10.0 placeholder | open | |
+| M12 | Kinematic parameters from the manual (DH or equivalent) | Cross-check URDF joint origins | URDF origins: 135, 0, 135, 38(+90° about Y), 120, 70 mm | open | |
+| M13 | FRF pose relative to joint_6 | `flange` frame | Position measured from CAD: Link_6 flange face is a plane at z = 0 of the link_6 frame (annulus r 5–10 mm), `flange` Xform authored there. Model zero pose: flange at (190, 0, 308) mm, axes = Ry(90°). Need the manual's FRF definition (axis directions) to close | partial | CAD (Link_6.stp) |
+| M14 | Logged joint positions + matching poses from the physical robot | CPU check: FK < 1 mm | `data/` is empty. Logger ready: `scripts/data/log_meca500_poses.py` (read-only; also records model/revision → M1) | open | |
+| M16 | Mecademic Euler angle convention for poses | FK orientation report | Assumed mobile XYZ, R = Rx(α)·Ry(β)·Rz(γ). Position check does not depend on it | open | |
+| M17 | Exact joint_4 origin rotation | Kinematics | Source URDF uses `rpy="0 1.5708 0"` (rounded π/2): moves the zero-pose flange 0.7 µm, rotation 4e-6 rad. Negligible, but fix once M12 gives the manual's values | open | |
+| M15 | Appearance reference (finish, roughness, which CAD colours are real) | Materials layer | Visual meshes now come from STEP with CAD face colours (19 colours, `meca500/materials.yaml`); all overrides null. Base STEP has small pure-green (00ff00), dark-red and orange (ff4300) faces. The old DAE's green/red on link_6 were not in the CAD | open | |
+
+## MCS500 (SCARA)
+
+| # | Item | Why | Current state | Status | Source |
+|---|---|---|---|---|---|
+| S1 | STEP: base, inner arm, outer arm, quill | Build asset | None in repo | open | |
+| S2 | Mass + inertia per link | Audit | None | open | |
+| S3 | Joint limits (position, velocity, accel, torque/force) | Limits table | None | open | |
+| S4 | Z / rotation coupling of the quill (ball-screw spline) | Joint model | Modelled as independent joints; **decision needed from user** | open | |
+| S5 | Datasheet total mass + dimensions | CPU checks | None | open | |
+
+## MEGP 25E / MEGP 25LS grippers
+
+| # | Item | Why | Current state | Status | Source |
+|---|---|---|---|---|---|
+| G1 | STEP for each gripper + fingers | Build asset | None in repo. `~/Downloads/MEGP25.usdz` exists locally, origin unknown | open | |
+| G2 | Body and finger masses | Audit | None | open | |
+| G3 | Stroke and grip force | Joint limits, force-limited close | Brief: 25E 3 mm/jaw, 25LS 24 mm/jaw, both 40 N max. Needs datasheet reference | open | brief (to confirm) |
+| G4 | Finger speed / closing time | Drive tuning | None | open | |
+| G5 | Fingertips used in the demo cell | Geometry, collisions | **Decision needed from user** | open | |
+| G6 | Mounting offset gripper base → Meca500 flange, and TCP | `tcp` frame | None | open | |
+
+## MCS500 suction cups
+
+| # | Item | Why | Current state | Status | Source |
+|---|---|---|---|---|---|
+| C1 | Which cup sizes are used in the demo cell | One variant per cup | **Decision needed from user** | open | |
+| C2 | Cup geometry (STEP or drawing) per size | Surface gripper | None | open | |
+| C3 | Vacuum level / holding force per cup | Surface gripper force limits | None | open | |
+| C4 | Vacuum supply: through the robot or external | Scene wiring, I/O | **Decision needed from user** | open | |

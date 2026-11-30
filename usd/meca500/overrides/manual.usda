@@ -1,0 +1,5 @@
+#usda 1.0
+(
+    doc = "Hand edits for the Meca500 asset. Never written by build scripts. Every physical value added here needs a source (see sources/MISSING.md)."
+)
+

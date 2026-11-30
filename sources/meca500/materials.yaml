@@ -1,0 +1,228 @@
+note: Visual-only overrides on the CAD colours, keyed by base material name (applies
+  to the per-mesh duplicates cad_x_1, cad_x_2...). Colours are linear RGB. null =
+  keep the CAD value. Fill from an appearance reference (sources/MISSING.md M15);
+  record it in `reference`.
+reference: null
+materials:
+  cad_002200:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0
+    - 0.0159
+    - 0.0
+    used_on:
+    - link_0
+  cad_00ff00:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0
+    - 1.0
+    - 0.0
+    used_on:
+    - link_0
+  cad_0d0d0d:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0041
+    - 0.0041
+    - 0.0041
+    used_on:
+    - link_0
+  cad_10100f:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.005
+    - 0.005
+    - 0.0047
+    used_on:
+    - link_0
+  cad_220000:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0159
+    - 0.0
+    - 0.0
+    used_on:
+    - link_0
+  cad_292929:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0225
+    - 0.0225
+    - 0.0225
+    used_on:
+    - link_0
+  cad_373700:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0383
+    - 0.0383
+    - 0.0
+    used_on:
+    - link_0
+  cad_3c900c:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0449
+    - 0.2789
+    - 0.0038
+    used_on:
+    - link_0
+  cad_606b70:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.1169
+    - 0.1458
+    - 0.1624
+    used_on:
+    - link_0
+  cad_6b3f02:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.1458
+    - 0.0494
+    - 0.0007
+    used_on:
+    - link_0
+  cad_747474:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.1759
+    - 0.1759
+    - 0.1759
+    used_on:
+    - link_0
+  cad_83807d:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.2281
+    - 0.2167
+    - 0.2058
+    used_on:
+    - link_1
+    - link_2
+    - link_3
+    - link_4
+    - link_5
+    - link_6
+  cad_858585:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.234
+    - 0.234
+    - 0.234
+    used_on:
+    - link_0
+    - link_2
+    - link_4
+    - link_5
+    - link_6
+  cad_d4d4d4:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.6574
+    - 0.6574
+    - 0.6574
+    used_on:
+    - link_0
+  cad_e7e7e7:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.7967
+    - 0.7967
+    - 0.7967
+    used_on:
+    - link_4
+  cad_e9e9e9:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.8136
+    - 0.8136
+    - 0.8136
+    used_on:
+    - link_0
+  cad_fdfdff:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.9799
+    - 0.9799
+    - 1.0
+    used_on:
+    - link_0
+    - link_1
+    - link_2
+    - link_3
+    - link_4
+    - link_5
+  cad_ff4300:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 1.0
+    - 0.0559
+    - 0.0
+    used_on:
+    - link_0
+  grey:
+    label: null
+    diffuseColor: null
+    roughness: null
+    metallic: null
+    cad_rgb_linear:
+    - 0.0331
+    - 0.0331
+    - 0.0331
+    used_on: []

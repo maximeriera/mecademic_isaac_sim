@@ -1,0 +1,14 @@
+# CPU toolchain (Python 3.13). Direct dependencies, pinned.
+# Full resolved set: requirements-lock.txt (regenerate with: pip freeze > requirements-lock.txt)
+# OpenUSD (pxr) comes from usd-exchange (bundled OpenUSD 26.08).
+# Do NOT also install usd-core: its pxr overrides usdex's and the converter fails to import.
+urdf-usd-converter==0.4.0   # same pipeline as Isaac Sim 6 URDF importer; pulls usd-exchange, newton-usd-schemas
+usd-exchange==3.0.1
+mujoco==4.0.1
+numpy==2.5.5
+trimesh==5.2.2
+rtree==1.4.1                # trimesh proximity queries (STEP->link frame registration)
+cadquery==2.8.0             # STEP -> mesh (OpenCascade via cadquery-ocp)
+PyYAML==6.0.4
+pytest==9.2.0
+# Robot-side only (pose logging on the physical Meca500): mecademicpy==3.0.3

@@ -1,0 +1,11 @@
+# Shell scripts run on Linux (Brev): always LF, whatever core.autocrlf says on Windows.
+*.sh text eol=lf
+scripts/gpu/tests/fakebin/* text eol=lf
+# Vendor sources and binary products: keep bytes exact.
+*.stp -text
+*.step -text
+*.dae -text
+*.usdc binary
+*.usdz binary
+*.png binary
+*.mp4 binary

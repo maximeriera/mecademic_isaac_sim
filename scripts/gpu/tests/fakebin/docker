@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Fake docker for bootstrap tests (CPU only): pull/inspect succeed, `run` executes the job runner as a
+# --dry-run with the -v mounts mapped back to host paths. FAKE_PULL_FAIL=1 simulates a missing tag;
+# FAKE_FRAMES=1 adds a frames dir + video.json so the MP4 encode path runs.
+cmd="$1"; shift
+case "$cmd" in
+  info)
+    case "$*" in
+      *Runtimes*) echo '{"nvidia":{}}' ;;
+      *DockerRootDir*) echo "${FAKE_DOCKER_ROOT:-/tmp}" ;;
+      *) echo ok ;;
+    esac ;;
+  pull) if [ -n "${FAKE_PULL_FAIL:-}" ]; then echo "Error response from daemon: manifest unknown"; exit 1; fi
+        echo "sha256:fake" ;;
+  image) echo "fake/isaac-sim@sha256:0000" ;;
+  rm|kill|login) cat >/dev/null 2>&1 || true; exit 0 ;;
+  run)
+    work="" out="" after=()
+    seen=0
+    while [ $# -gt 0 ]; do
+      if [ "$seen" = 1 ]; then after+=("$1"); shift; continue; fi
+      case "$1" in
+        -v) m="$2"; host="${m%%:*}"; rest="${m#*:}"; tgt="${rest%%:*}"
+            [ "$tgt" = /work ] && work="$host"; [ "$tgt" = /out ] && out="$host"; shift 2 ;;
+        */run_job.py) seen=1; shift ;;
+        *) shift ;;
+      esac
+    done
+    args=()
+    for a in "${after[@]}"; do a="${a/#\/out/$out}"; a="${a/#\/work/$work}"; args+=("$a"); done
+    if [ -n "${FAKE_FRAMES:-}" ]; then
+      mkdir -p "$out/tasks/sweep/frames" && : > "$out/tasks/sweep/frames/00000.png"
+      echo '{"fps": 30, "frames": "frames/%05d.png", "mp4": "sweep.mp4"}' > "$out/tasks/sweep/video.json"
+    fi
+    "$FAKE_PYTHON" "$work/scripts/gpu/run_job.py" --dry-run "${args[@]}" --only "${FAKE_ONLY:-env,load,stills}"
+    ;;
+  *) echo "fake docker: unsupported $cmd" >&2; exit 99 ;;
+esac

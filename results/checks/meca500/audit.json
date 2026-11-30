@@ -1,0 +1,374 @@
+{
+  "asset": "meca500",
+  "usd": "C:\\Users\\mriera\\dev_ws\\mecademic_isaac_sim\\usd\\meca500\\meca500.usda",
+  "findings": [
+    {
+      "severity": "ERROR",
+      "check": "mass",
+      "prim": "/Meca500/Geometry/world/base_link",
+      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
+    },
+    {
+      "severity": "ERROR",
+      "check": "mass",
+      "prim": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
+      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
+    },
+    {
+      "severity": "INFO",
+      "check": "joint",
+      "prim": "/Meca500/Physics/world_to_base_link",
+      "message": "body0 /Meca500 is not a rigid body (fixed to world)"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/Meca500/Physics/joint_1",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_1",
+      "message": "velocity limit only as newton:velocityLimit = 224.9 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_1",
+      "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/Meca500/Physics/joint_2",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_2",
+      "message": "velocity limit only as newton:velocityLimit = 224.9 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_2",
+      "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/Meca500/Physics/joint_3",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_3",
+      "message": "velocity limit only as newton:velocityLimit = 224.9 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_3",
+      "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/Meca500/Physics/joint_4",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_4",
+      "message": "velocity limit only as newton:velocityLimit = 350 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_4",
+      "message": "effort limit only as urdf:limit:effort = 1.25; not applied until a drive maxForce is set"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/Meca500/Physics/joint_5",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_5",
+      "message": "velocity limit only as newton:velocityLimit = 350 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_5",
+      "message": "effort limit only as urdf:limit:effort = 1.25; not applied until a drive maxForce is set"
+    },
+    {
+      "severity": "WARN",
+      "check": "drive",
+      "prim": "/Meca500/Physics/joint_6",
+      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_6",
+      "message": "velocity limit only as newton:velocityLimit = 500 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
+    },
+    {
+      "severity": "WARN",
+      "check": "limits",
+      "prim": "/Meca500/Physics/joint_6",
+      "message": "effort limit only as urdf:limit:effort = 0.75; not applied until a drive maxForce is set"
+    },
+    {
+      "severity": "WARN",
+      "check": "datasheet",
+      "prim": "total_mass_kg",
+      "message": "no sourced datasheet mass; skipped. TODO(source): total robot mass from the Meca500 datasheet/user manual (revision-specific)."
+    },
+    {
+      "severity": "WARN",
+      "check": "datasheet",
+      "prim": "bbox_m",
+      "message": "no sourced datasheet size; skipped. TODO(source): overall dimensions at zero position from the Meca500 dimensional drawing."
+    }
+  ],
+  "bodies": [
+    {
+      "path": "/Meca500/Geometry/world/base_link",
+      "name": "base_link",
+      "mass": null
+    },
+    {
+      "path": "/Meca500/Geometry/world/base_link/link_1",
+      "name": "link_1",
+      "mass": 0.543102502822876,
+      "density": null,
+      "diagonal_inertia": [
+        0.0005001031095162034,
+        0.0008354405872523785,
+        0.0009156886371783912
+      ],
+      "center_of_mass": [
+        -2.0374318410176784e-05,
+        0.0020130041521042585,
+        -0.02297639101743698
+      ]
+    },
+    {
+      "path": "/Meca500/Geometry/world/base_link/link_1/link_2",
+      "name": "link_2",
+      "mass": 1.2093634605407715,
+      "density": null,
+      "diagonal_inertia": [
+        0.0014536697417497635,
+        0.0033323303796350956,
+        0.003992136102169752
+      ],
+      "center_of_mass": [
+        -0.005076026543974876,
+        0.0063347541727125645,
+        0.046917542815208435
+      ]
+    },
+    {
+      "path": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3",
+      "name": "link_3",
+      "mass": 0.8980717658996582,
+      "density": null,
+      "diagonal_inertia": [
+        0.0005688829114660621,
+        0.0009812909411266446,
+        0.0010400464525446296
+      ],
+      "center_of_mass": [
+        0.009862787090241909,
+        0.0034326231107115746,
+        0.015086516737937927
+      ]
+    },
+    {
+      "path": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4",
+      "name": "link_4",
+      "mass": 0.20935654640197754,
+      "density": null,
+      "diagonal_inertia": [
+        0.00013657950330525637,
+        0.0001735553814796731,
+        0.00023074970522429794
+      ],
+      "center_of_mass": [
+        6.0987102187937126e-05,
+        0.0022497682366520166,
+        0.08976460993289948
+      ]
+    },
+    {
+      "path": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5",
+      "name": "link_5",
+      "mass": 0.4881954789161682,
+      "density": null,
+      "diagonal_inertia": [
+        0.00015539451851509511,
+        0.0004101306258235127,
+        0.00043687366996891797
+      ],
+      "center_of_mass": [
+        3.5533070331439376e-05,
+        0.003727390430867672,
+        0.022166691720485687
+      ]
+    },
+    {
+      "path": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
+      "name": "link_6",
+      "mass": null
+    }
+  ],
+  "joints": [
+    {
+      "path": "/Meca500/Physics/world_to_base_link",
+      "name": "world_to_base_link",
+      "type": "PhysicsFixedJoint",
+      "body0": "/Meca500",
+      "body1": "/Meca500/Geometry/world/base_link"
+    },
+    {
+      "path": "/Meca500/Physics/joint_1",
+      "name": "joint_1",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/Meca500/Geometry/world/base_link",
+      "body1": "/Meca500/Geometry/world/base_link/link_1",
+      "axis": "Z",
+      "lower": -174.7521209716797,
+      "upper": 174.7521209716797,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": 224.9432373046875,
+      "max_velocity_attr": "newton:velocityLimit",
+      "max_effort": 8.399999618530273,
+      "max_effort_attr": "urdf:limit:effort"
+    },
+    {
+      "path": "/Meca500/Physics/joint_2",
+      "name": "joint_2",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/Meca500/Geometry/world/base_link/link_1",
+      "body1": "/Meca500/Geometry/world/base_link/link_1/link_2",
+      "axis": "Y",
+      "lower": -69.90084838867188,
+      "upper": 89.95437622070312,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": 224.9432373046875,
+      "max_velocity_attr": "newton:velocityLimit",
+      "max_effort": 8.399999618530273,
+      "max_effort_attr": "urdf:limit:effort"
+    },
+    {
+      "path": "/Meca500/Physics/joint_3",
+      "name": "joint_3",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/Meca500/Geometry/world/base_link/link_1/link_2",
+      "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3",
+      "axis": "Y",
+      "lower": -134.64508056640625,
+      "upper": 69.90084838867188,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": 224.9432373046875,
+      "max_velocity_attr": "newton:velocityLimit",
+      "max_effort": 8.399999618530273,
+      "max_effort_attr": "urdf:limit:effort"
+    },
+    {
+      "path": "/Meca500/Physics/joint_4",
+      "name": "joint_4",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3",
+      "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4",
+      "axis": "Z",
+      "lower": -169.5955047607422,
+      "upper": 169.5955047607422,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": 349.9626159667969,
+      "max_velocity_attr": "newton:velocityLimit",
+      "max_effort": 1.25,
+      "max_effort_attr": "urdf:limit:effort"
+    },
+    {
+      "path": "/Meca500/Physics/joint_5",
+      "name": "joint_5",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4",
+      "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5",
+      "axis": "Y",
+      "lower": -114.59156036376953,
+      "upper": 114.59156036376953,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": 349.9626159667969,
+      "max_velocity_attr": "newton:velocityLimit",
+      "max_effort": 1.25,
+      "max_effort_attr": "urdf:limit:effort"
+    },
+    {
+      "path": "/Meca500/Physics/joint_6",
+      "name": "joint_6",
+      "type": "PhysicsRevoluteJoint",
+      "body0": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5",
+      "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
+      "axis": "Z",
+      "lower": -359.8175048828125,
+      "upper": 359.8175048828125,
+      "unit": "deg",
+      "drive": false,
+      "max_velocity": 499.9629821777344,
+      "max_velocity_attr": "newton:velocityLimit",
+      "max_effort": 0.75,
+      "max_effort_attr": "urdf:limit:effort"
+    }
+  ],
+  "summary": {
+    "layers": 12,
+    "external_assets": 0,
+    "metersPerUnit": 1.0,
+    "kilogramsPerUnit": 1.0,
+    "upAxis": "Z",
+    "rigid_bodies": 7,
+    "total_mass_kg": 3.3480897545814514,
+    "mass_complete": false,
+    "joints": 7,
+    "articulation_roots": [
+      "/Meca500/Geometry/world/base_link"
+    ],
+    "colliders": 10,
+    "visual_meshes": 7,
+    "visual_points": 150490,
+    "unbound_visual_gprims": 0,
+    "bbox_min_m": [
+      -0.087,
+      -0.05138,
+      -1e-05
+    ],
+    "bbox_max_m": [
+      0.19019,
+      0.055,
+      0.33051
+    ],
+    "bbox_size_m": [
+      0.27719,
+      0.10638,
+      0.33052
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+# Meca500 asset spec: datasheet values and naming expectations used by scripts/checks.
+# Rule: every value carries a `source`. Unknown values stay null with a TODO(source) and
+# an entry in sources/MISSING.md. Never fill a value from memory or by guessing.
+
+asset: meca500
+usd: usd/meca500/meca500.usda   # built by scripts/convert/build_meca500.py
+preliminary_usd: sources/meca500/preliminary_usd/Meca500_R4.usda   # audited 2026-11-23, kept for reference
+
+revision:
+  value: null
+  source: "TODO(source): confirm hardware revision. Brief says Meca500 R3; preliminary USD/URDF are named Meca500_R4."
+
+datasheet:
+  total_mass_kg:
+    value: null
+    tolerance_rel: 0.05
+    source: "TODO(source): total robot mass from the Meca500 datasheet/user manual (revision-specific)."
+  bbox_m:
+    # Axis-aligned size (x, y, z) in metres of the robot at zero joint position, Z-up, BRF frame.
+    value: null
+    tolerance_abs_m: 0.005
+    source: "TODO(source): overall dimensions at zero position from the Meca500 dimensional drawing."
+
+expected:
+  # Brief conventions: joints joint_1..joint_n as in Mecademic manuals; base_link = BRF; flange = FRF.
+  joints: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+  frames: [base_link, flange]
+
+fk:
+  frame: flange                        # USD Xform checked against the real robot (FRF)
+  source_urdf: sources/meca500/ros2_description/meca500.urdf
+  urdf_frame_link: link_6              # flange sits at the link_6 origin (CAD-measured, see frames override)
+  urdf_joint_rename: {meca_axis_1: joint_1, meca_axis_2: joint_2, meca_axis_3: joint_3,
+                      meca_axis_4: joint_4, meca_axis_5: joint_5, meca_axis_6: joint_6}
+  data_dir: data/meca500               # CSV from scripts/data/log_meca500_poses.py
+
+visual_point_budget: 160000            # STEP tessellation at 0.1 mm chordal / 30 deg gives ~150k points
