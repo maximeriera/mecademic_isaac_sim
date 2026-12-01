@@ -145,12 +145,48 @@ class IsaacPhysics:
     def __init__(self, app, root_path: str, hz: float):
         import omni.physics.tensors as tensors
         import omni.timeline
+        import omni.usd
         self.app, self.dt, self.t = app, 1.0 / hz, 0.0
+        self.setup = []                    # how the simulation view was obtained; differs between Isaac Sim versions
         self.timeline = omni.timeline.get_timeline_interface()
         self.timeline.play()
         app.update()
         app.update()
-        self.view = tensors.create_simulation_view("numpy")
+        # Isaac Sim 6.2: playing the timeline does not attach the stage to PhysX ("Failed to get a valid attached
+        # USD stage id from PhysX simulation"), so attach, load and start it explicitly, as SimulationManager does.
+        self.stage_id = omni.usd.get_context().get_stage_id()
+        self._sim = self._try("physx simulation interface", lambda: __import__(
+            "omni.physx", fromlist=["x"]).get_physx_simulation_interface())
+        self._attached = False
+        if self._sim is not None:
+            was = self._try("get_attached_stage", lambda: self._sim.get_attached_stage())
+            if was != self.stage_id:
+                self._try(f"attach_stage({self.stage_id})", lambda: self._sim.attach_stage(self.stage_id))
+                self._attached = self._ok
+        try:
+            from omni.physx import get_physx_interface
+            self._physx = get_physx_interface()
+        except Exception as e:
+            self._physx = None
+            self.setup.append(f"get_physx_interface: {e!r}")
+        if self._physx is not None:
+            self._try("force_load_physics_from_usd", self._physx.force_load_physics_from_usd)
+            self._try("start_simulation", self._physx.start_simulation)
+            self._try("update_simulation(dt, 0)", lambda: self._physx.update_simulation(self.dt, 0.0))
+            if self._ok:
+                self.t = self.dt
+        self.view = self._try("create_simulation_view(numpy, stage_id)",
+                              lambda: tensors.create_simulation_view("numpy", stage_id=self.stage_id))
+        if self.view is None:
+            self.view = self._try("create_simulation_view(numpy)", lambda: tensors.create_simulation_view("numpy"))
+        if self.view is None:
+            def via_manager():
+                from isaacsim.core.simulation_manager import SimulationManager
+                SimulationManager.initialize_physics()
+                return SimulationManager.get_physics_sim_view()
+            self.view = self._try("SimulationManager.initialize_physics", via_manager)
+        if self.view is None:
+            raise RuntimeError("no physics simulation view; setup: " + "; ".join(self.setup))
         try:
             self.view.set_subspace_roots("/")
         except Exception:
@@ -170,6 +206,18 @@ class IsaacPhysics:
             self._physx = None
             self.step_method = "app.update() (timeline-driven; dt not controlled)"
         self._idx = np.array([0], dtype=np.int32)
+
+    def _try(self, label, fn):
+        """Run one setup step; record its outcome in self.setup, set self._ok, return its result (None on error)."""
+        try:
+            out = fn()
+            self._ok = True
+            self.setup.append(f"{label}: ok" + ("" if out is None else f" -> {out!r}"[:80]))
+            return out
+        except Exception as e:
+            self._ok = False
+            self.setup.append(f"{label}: {e!r}"[:200])
+            return None
 
     def _set(self, fn, arr):
         data = np.asarray(arr, dtype=np.float32).reshape(1, -1)
@@ -204,6 +252,11 @@ class IsaacPhysics:
             self.view.invalidate()
         except Exception:
             pass
+        if self._attached:                 # the next task opens a new stage and attaches that one
+            try:
+                self._sim.detach_stage()
+            except Exception:
+                pass
         self.timeline.stop()
         self.app.update()
 
@@ -212,6 +265,7 @@ class DryPhysics:
     """CPU stand-in: the articulation is the USD joint chain itself (exact FK, no dynamics)."""
 
     step_method = "dry run (no simulation)"
+    setup = ["dry run"]
 
     def __init__(self, stage, chain):
         from fk import UsdPhysics
@@ -515,7 +569,7 @@ def task_load_asset(ctx: Ctx, tid, p):
             notes.append(f"{len(comp_errors)} composition error(s)")
         metrics = {"dof_names": dofs, "link_names": phys.link_names, "usd_joints": usd_joints,
                    "max_limit_err_rad": lim_err, "composition_errors": comp_errors, "physx_masses_kg": masses,
-                   "drives": drive_count(stage), "step_method": phys.step_method}
+                   "drives": drive_count(stage), "step_method": phys.step_method, "physics_setup": phys.setup}
         status = "PASS" if ok_names and ok_lim and not comp_errors else "FAIL"
         if ctx.env.dry:
             status = "DRY" if status == "PASS" else status
@@ -618,7 +672,7 @@ def task_kinematics_compare(ctx: Ctx, tid, p):
                   + ["max_link_pos_err_m", "max_link_rot_err_deg", "max_q_drift_deg"], rows)
         ok = worst_p <= p["pos_tol_m"] and worst_r <= p["rot_tol_deg"]
         metrics = {"samples": len(rows), "max_link_pos_err_m": worst_p, "max_link_rot_err_deg": worst_r,
-                   "max_q_drift_deg": math.degrees(worst_dq), "step_method": phys.step_method,
+                   "max_q_drift_deg": math.degrees(worst_dq), "step_method": phys.step_method, "physics_setup": phys.setup,
                    "matched_links": [ln for ln in phys.link_names if ln in body_by_name]}
         status = ("DRY" if ok else "FAIL") if ctx.env.dry else ("PASS" if ok else "FAIL")
         return {"status": status, "metrics": metrics,
@@ -662,7 +716,7 @@ def task_passive_drop(ctx: Ctx, tid, p):
         ok = finite and base_drift < 1e-6
         metrics = {"steps": steps, "finite": finite, "base_drift_m": base_drift,
                    "max_limit_overshoot_deg": math.degrees(overshoot), "final_q_deg": rows[-1][1:1 + len(names)],
-                   "step_method": phys.step_method}
+                   "step_method": phys.step_method, "physics_setup": phys.setup}
         if ctx.env.dry:
             return {"status": "DRY", "metrics": metrics, "summary": "no dynamics in a dry run"}
         return {"status": "PASS" if ok else "FAIL", "metrics": metrics,
