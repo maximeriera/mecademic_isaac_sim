@@ -8,8 +8,8 @@ instance afterwards; don't stop it, because stopped instances still bill for sto
 |---|---|---|
 | `session_01.yaml` | Pipeline check: load, velocity-limit attribute, PhysX vs CPU kinematics, gravity smoke test, RTX stills + sweep MP4 | 75 min / ~35 min |
 | `session_02.yaml` | Dynamics vs CPU model, joint_6 range, drive gains, trajectory tracking (run 2026-12-01) | 80 min / ~30 min |
-| `session_03.yaml` | Validate the shipped asset (its own drives, J6 range); tracking with the rated 0.5 kg payload; payload gains (draft, not run) | 85 min / ~35 min |
-| `session_04.yaml` | Visual feedback: MP4s of the arm as PhysX moves it with the asset's drives (feedforward; ×20 deviation; no feedforward; 0.5 kg payload at half speed). `render_replay` renders a tracking task's recorded joints in a separate RTX process (draft, not run) | 115 min / ~40 min |
+| `session_03.yaml` | Validate the shipped asset (its own drives, J6 range); tracking with the rated 0.5 kg payload; payload gains (run 2026-12-01: drives switched to the payload gains) | 85 min / ~35 min |
+| `session_04.yaml` | Visual feedback + check of the payload-tuned drives: MP4s of the arm as PhysX moves it (full feedforward incl. acceleration; ×20 deviation; no feedforward; 0.5 kg payload at half speed); flange 1 mm / 0.5° checks. `render_replay` renders a tracking task's recorded joints in a separate RTX process (draft, not run) | 115 min / ~40 min |
 
 ## Before the session (CPU, on the workstation)
 

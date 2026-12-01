@@ -248,9 +248,12 @@ def test_session_03_payload_and_asset_drives_on_fake_physx(tmp_path):
     # the asset's drives are zeroed: the arm falls freely instead of holding q = 0
     assert max(abs(v) for v in rows["passive_drop"]["metrics"]["final_q_deg"]) > 1.0
     assert rows["tracking"]["metrics"]["payload"] == {}
+    assert rows["tracking"]["metrics"]["acceleration_feedforward"] is True
+    run = rows["tracking"]["metrics"]["runs"]["1"]
+    assert "max_flange_rot_err_deg" in run and run["max_flange_err_mm"] < 1.0   # full feedforward, fake dynamics
     pl = rows["tracking_payload"]["metrics"]["payload"]
     assert pl["payload_kg"] == 0.5 and pl["mass_kg"] > 0.5
-    assert rows["tracking_payload"]["status"] == "INFO"
+    assert rows["tracking_payload"]["status"] in ("PASS", "FAIL")              # a pass/fail check now
     assert rows["step_payload"]["metrics"]["payload"]["payload_kg"] == 0.5
 
 

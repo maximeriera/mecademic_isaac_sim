@@ -51,8 +51,9 @@ KINDS = {
                             "payload_radius_m": 0.0, "payload_height_m": 0.0},
     "trajectory_tracking": {"poses_deg": REQUIRED, "sequence": REQUIRED, "gains_from": None,
                             "natural_freq_hz": 10.0, "speed_frac": [0.25, 0.5, 1.0], "physics_hz": 1000,
-                            "gravity_feedforward": True, "velocity_feedforward": True, "pause_s": 0.3,
-                            "flange_every": 10, "flange_tol_mm": 1.0,
+                            "gravity_feedforward": True, "velocity_feedforward": True,
+                            "acceleration_feedforward": False, "pause_s": 0.3,
+                            "flange_every": 10, "flange_tol_mm": 1.0, "flange_rot_tol_deg": 0.5,
                             "payload_kg": 0.0, "payload_offset_m": [0.0, 0.0, 0.0],
                             "payload_radius_m": 0.0, "payload_height_m": 0.0},
 }

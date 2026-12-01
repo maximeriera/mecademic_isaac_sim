@@ -1438,7 +1438,9 @@ def task_drive_step_response(ctx: Ctx, tid, p):
 def task_trajectory_tracking(ctx: Ctx, tid, p):
     """Rest-to-rest quintic moves through a pose sequence at fractions of the joint speed limits, with the gains
     from an earlier drive_step_response task (or a fixed natural frequency). Gravity on; optional gravity and
-    velocity feedforward, as a real controller would have. Reports joint and flange tracking error and torque."""
+    velocity feedforward and acceleration (inverse-dynamics) feedforward, as a real controller would have. Reports joint and flange tracking error (position and
+    orientation: joint_6 turns the tool about the flange axis without moving the flange point) and torque."""
+    from fk import rot_err_deg
     from scene import joint_attr, quintic
     hz = p["physics_hz"]
     stage, chain, phys, maxf = _drive_stage(ctx, hz, True, p=p)
@@ -1467,6 +1469,7 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
         ff = bool(p["gravity_feedforward"]) and not ctx.env.dry
         sign = _gravity_sign(phys, hold0)[0] if ff else 1.0
         vff = bool(p["velocity_feedforward"])
+        aff = bool(p["acceleration_feedforward"]) and not ctx.env.dry
         pause = int(round(float(p["pause_s"]) * hz))
         runs, rows = {}, []
         for frac in p["speed_frac"]:
@@ -1476,16 +1479,20 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
                 if ff:                                   # feedforward here the arm sagged before the first move)
                     phys.set_efforts(sign * phys.gravity_forces())
                 phys.step(1)
-            t_run, n_s, flange_err = 0.0, 0, 0.0
+            t_run, n_s, flange_err, flange_rot = 0.0, 0, 0.0, 0.0
             err_max, err_sq, peak = (np.zeros(len(names)) for _ in range(3))
             for a, b in zip(seq[:-1], seq[1:]):
                 T = max(float(np.max(1.875 * np.abs(b - a) / (frac * vmax))), 0.05)
                 steps = int(math.ceil(T * hz)) + pause
                 for i in range(1, steps + 1):
-                    qt, qdt = quintic(a, b, T, i / hz)
+                    qt, qdt, qddt = quintic(a, b, T, i / hz)
                     phys.set_targets(qt, qdt if vff else None)
-                    if ff:
-                        phys.set_efforts(sign * phys.gravity_forces())
+                    if ff or aff:
+                        tau = sign * phys.gravity_forces() if ff else np.zeros(len(names))
+                        if aff:                          # inverse dynamics: the torque the target acceleration needs
+                            M = phys.mass_matrix()
+                            tau = tau + (M @ qddt if M.ndim == 2 else M * qddt)
+                        phys.set_efforts(tau)
                     phys.step(1)
                     q, qd = phys.get_q(), phys.get_qd()
                     e = q - qt
@@ -1497,22 +1504,26 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
                         Ft = chain.frame_pose(dict(zip(names, qt)))
                         Fa = chain.frame_pose(dict(zip(names, q)))
                         flange_err = max(flange_err, float(np.linalg.norm(Fa[:3, 3] - Ft[:3, 3])))
+                        flange_rot = max(flange_rot, rot_err_deg(Fa[:3, :3], Ft[:3, :3]))
                         rows.append([frac, round(t_run + i / hz, 4)] + _deg(qt) + _deg(q)
-                                    + [round(flange_err * 1000, 4)])
+                                    + [round(flange_err * 1000, 4), round(flange_rot, 4)])
                 t_run += steps / hz
             runs[f"{float(frac):g}"] = {
                 "duration_s": round(t_run, 3), "max_err_deg": _deg(err_max),
                 "rms_err_deg": _deg(np.sqrt(err_sq / max(n_s, 1))), "max_flange_err_mm": round(flange_err * 1000, 4),
+                "max_flange_rot_err_deg": round(flange_rot, 4),
                 "peak_drive_torque_Nm": dict(zip(names, np.round(peak, 4).tolist()))}
         write_csv(ctx.task_dir(tid) / "tracking.csv",
                   ["speed_frac", "t_s"] + [f"{n}_target_deg" for n in names] + [f"{n}_deg" for n in names]
-                  + ["flange_err_mm_running_max"], rows)
+                  + ["flange_err_mm_running_max", "flange_rot_err_deg_running_max"], rows)
         worst_mm = max(r["max_flange_err_mm"] for r in runs.values())
+        worst_deg = max(r["max_flange_rot_err_deg"] for r in runs.values())
         over = sorted({n for r in runs.values() for n, v in r["peak_drive_torque_Nm"].items()
                        if n in maxf and v > maxf[n]})
         metrics = {"gains_source": gains_source, "K_per_rad": K.tolist(), "D_per_rad": D.tolist(),
                    "payload": ctx.payload,
                    "gravity_feedforward": bool(p["gravity_feedforward"]), "velocity_feedforward": vff,
+                   "acceleration_feedforward": bool(p["acceleration_feedforward"]),
                    "gravity_forces_sign": sign, "runs": runs, "gain_units": getattr(phys, "gain_units", None)}
         if ctx.env.dry:
             return {"status": "DRY", "metrics": metrics, "summary": "trajectories and FK only (ideal tracking): "
@@ -1521,10 +1532,12 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
         if p["flange_tol_mm"] is None:                   # a comparison run (e.g. without feedforward), not a test
             status = "INFO"
         else:
-            status = "PASS" if worst_mm <= float(p["flange_tol_mm"]) and not over else "FAIL"
+            rot_ok = p["flange_rot_tol_deg"] is None or worst_deg <= float(p["flange_rot_tol_deg"])
+            status = "PASS" if worst_mm <= float(p["flange_tol_mm"]) and rot_ok and not over else "FAIL"
         return {"status": status, "metrics": metrics, "notes": notes,
-                "summary": f"max flange error {worst_mm:.3f} mm over speed fractions {p['speed_frac']}; gains "
-                           f"from {gains_source}; gravity ff {bool(p['gravity_feedforward'])}"}
+                "summary": f"max flange error {worst_mm:.3f} mm, {worst_deg:.3f} deg over speed fractions "
+                           f"{p['speed_frac']}; gains "
+                           f"from {gains_source}; gravity ff {bool(p['gravity_feedforward'])}, acceleration ff {bool(p['acceleration_feedforward'])}"}
     finally:
         ctx.release(phys)
 

@@ -1,4 +1,4 @@
-# CPU checks summary (2026-12-01 15:43)
+# CPU checks summary (2026-12-01 16:06)
 
 **Overall: FAIL** (SKIPPED checks need input data; see sources/MISSING.md)
 

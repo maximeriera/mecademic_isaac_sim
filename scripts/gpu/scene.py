@@ -163,12 +163,13 @@ def outside_limits(chain: UsdChain, q: dict, tol=1e-9) -> list[str]:
             for n, lo, hi in limits(chain) if not (lo - tol <= q.get(n, 0.0) <= hi + tol)]
 
 
-def quintic(q0: np.ndarray, q1: np.ndarray, duration: float, t: float) -> tuple[np.ndarray, np.ndarray]:
-    """Rest-to-rest quintic: position and velocity at t. Peak velocity = 1.875 * |q1 - q0| / duration."""
+def quintic(q0: np.ndarray, q1: np.ndarray, duration: float, t: float):
+    """Rest-to-rest quintic: position, velocity and acceleration at t. Peak velocity = 1.875 * |q1 - q0| / duration."""
     s = min(max(t / duration, 0.0), 1.0)
     p = 10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5
     v = (30 * s ** 2 - 60 * s ** 3 + 30 * s ** 4) / duration
-    return q0 + (q1 - q0) * p, (q1 - q0) * v
+    a = (60 * s - 180 * s ** 2 + 120 * s ** 3) / duration ** 2
+    return q0 + (q1 - q0) * p, (q1 - q0) * v, (q1 - q0) * a
 
 
 # ------------------------------------------------------------------ rigid-body model (CPU reference for PhysX)

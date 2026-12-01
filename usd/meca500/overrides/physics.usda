@@ -21,7 +21,7 @@ over "Meca500" (
             customData = {
                 dictionary drive = {
                     dictionary gains = {
-                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                        string source = "sources/meca500/drives.yaml (results/session_03-20261201T205003Z (task step_payload, recommended))"
                     }
                     dictionary maxForce = {
                         string source = "manual"
@@ -38,9 +38,9 @@ over "Meca500" (
             }
         )
         {
-            float drive:angular:physics:damping = 0.09231919
+            float drive:angular:physics:damping = 0.09751486
             float drive:angular:physics:maxForce = 16.6
-            float drive:angular:physics:stiffness = 11.601169
+            float drive:angular:physics:stiffness = 6.127031
             float drive:angular:physics:targetPosition = 0
             uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 225
@@ -54,7 +54,7 @@ over "Meca500" (
             customData = {
                 dictionary drive = {
                     dictionary gains = {
-                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                        string source = "sources/meca500/drives.yaml (results/session_03-20261201T205003Z (task step_payload, recommended))"
                     }
                     dictionary maxForce = {
                         string source = "manual"
@@ -71,9 +71,9 @@ over "Meca500" (
             }
         )
         {
-            float drive:angular:physics:damping = 0.21509962
+            float drive:angular:physics:damping = 0.148956
             float drive:angular:physics:maxForce = 16.6
-            float drive:angular:physics:stiffness = 13.515061
+            float drive:angular:physics:stiffness = 4.679594
             float drive:angular:physics:targetPosition = 0
             uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 225
@@ -87,7 +87,7 @@ over "Meca500" (
             customData = {
                 dictionary drive = {
                     dictionary gains = {
-                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                        string source = "sources/meca500/drives.yaml (results/session_03-20261201T205003Z (task step_payload, recommended))"
                     }
                     dictionary maxForce = {
                         string source = "manual"
@@ -104,9 +104,9 @@ over "Meca500" (
             }
         )
         {
-            float drive:angular:physics:damping = 0.12234531
+            float drive:angular:physics:damping = 0.14799973
             float drive:angular:physics:maxForce = 16.6
-            float drive:angular:physics:stiffness = 15.374361
+            float drive:angular:physics:stiffness = 9.299097
             float drive:angular:physics:targetPosition = 0
             uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 225
@@ -120,7 +120,7 @@ over "Meca500" (
             customData = {
                 dictionary drive = {
                     dictionary gains = {
-                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                        string source = "sources/meca500/drives.yaml (results/session_03-20261201T205003Z (task step_payload, recommended))"
                     }
                     dictionary maxForce = {
                         string source = "manual"
@@ -137,9 +137,9 @@ over "Meca500" (
             }
         )
         {
-            float drive:angular:physics:damping = 0.00813868
+            float drive:angular:physics:damping = 0.014825385
             float drive:angular:physics:maxForce = 2.5
-            float drive:angular:physics:stiffness = 2.0454736
+            float drive:angular:physics:stiffness = 1.8630168
             float drive:angular:physics:targetPosition = 0
             uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 350
@@ -153,7 +153,7 @@ over "Meca500" (
             customData = {
                 dictionary drive = {
                     dictionary gains = {
-                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                        string source = "sources/meca500/drives.yaml (results/session_03-20261201T205003Z (task step_payload, recommended))"
                     }
                     dictionary maxForce = {
                         string source = "manual"
@@ -170,9 +170,9 @@ over "Meca500" (
             }
         )
         {
-            float drive:angular:physics:damping = 0.0059848214
+            float drive:angular:physics:damping = 0.021543646
             float drive:angular:physics:maxForce = 2.5
-            float drive:angular:physics:stiffness = 0.7520763
+            float drive:angular:physics:stiffness = 1.353625
             float drive:angular:physics:targetPosition = 0
             uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 350
@@ -186,7 +186,7 @@ over "Meca500" (
             customData = {
                 dictionary drive = {
                     dictionary gains = {
-                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                        string source = "sources/meca500/drives.yaml (results/session_03-20261201T205003Z (task step_payload, recommended))"
                     }
                     dictionary maxForce = {
                         string source = "manual"
@@ -203,9 +203,9 @@ over "Meca500" (
             }
         )
         {
-            float drive:angular:physics:damping = 0.000007736225
+            float drive:angular:physics:damping = 0.0039555794
             float drive:angular:physics:maxForce = 1.5
-            float drive:angular:physics:stiffness = 0.0019443317
+            float drive:angular:physics:stiffness = 0.9941448
             float drive:angular:physics:targetPosition = 0
             uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 500

@@ -1,18 +1,23 @@
-# GPU session 4: visual feedback. DRAFT, not run yet.
+# GPU session 4: visual feedback and validation of the payload-tuned drives. DRAFT, not run yet.
+#
+# The asset's drives are now tuned for the rated 0.5 kg payload (sources/meca500/drives.yaml, from session 3
+# step_payload): the bare-flange gains let joint_6 lag 20 deg with a payload (session 3 tracking_payload). The
+# softer arm gains need acceleration (inverse-dynamics) feedforward to keep fast moves under 1 mm.
 #
 # MP4s of the arm as PhysX actually moves it, with the drives authored in the asset:
-#   video_tracking      gravity + velocity feedforward (the controller model; sub-mm error, so the deviation from
-#                       the command is also shown x20 in video_tracking_x20)
-#   video_noff          plain PD, no feedforward: the arm sags and lags (several degrees)
-#   video_payload       rated 0.5 kg payload (dark cylinder on the flange) with the bare-flange gains: expected to
-#                       ring on the wrist; at half speed so the oscillation is visible
+#   video_tracking      full controller model: gravity + velocity + acceleration feedforward (sub-mm error, so
+#                       the deviation from the command is also shown x20 in video_tracking_x20)
+#   video_noff          plain PD, no feedforward: the arm sags and lags (degrees)
+#   video_payload       rated 0.5 kg payload (dark cylinder on the flange), full controller, at half speed
 # Each video_* task replays the joint angles a tracking_* task recorded in this run (tasks/<source>/tracking.csv):
-# physics runs in its own process without rendering, RTX in another. The tracking tasks report INFO only.
+# physics runs in its own process without rendering, RTX in another.
+# tracking and tracking_payload are also pass/fail checks (flange 1 mm / 0.5 deg); tracking_noacc (no video)
+# measures what the acceleration feedforward buys.
 
 session: 4
 name: visual-tracking
 budget_min: 115                   # worst case: 300 s clone + pull 1500 + run 4800 + push 180 = 113 min.
-                                  # Expected: ~15 min pull + ~8 x 35 s starts + ~3 min tracking + ~20 min renders.
+                                  # Expected: ~15 min pull + ~9 x 35 s starts + ~4 min tracking + ~20 min renders.
 
 container:
   image: nvcr.io/nvidia/isaac-sim
@@ -54,7 +59,17 @@ tasks:
       speed_frac: [1.0]
       gravity_feedforward: true
       velocity_feedforward: true
-      flange_tol_mm: null         # visual run: report only
+      acceleration_feedforward: true
+      flange_tol_mm: 1.0          # acceptance targets for the sim, not robot specs
+      flange_rot_tol_deg: 0.5
+
+  - id: tracking_noacc
+    kind: trajectory_tracking
+    timeout_s: 240
+    params:
+      <<: *moves
+      acceleration_feedforward: false   # gravity + velocity only, as in sessions 2-3
+      flange_tol_mm: null               # comparison (INFO)
 
   - id: tracking_noff
     kind: trajectory_tracking
@@ -63,6 +78,8 @@ tasks:
       <<: *moves
       gravity_feedforward: false
       velocity_feedforward: false
+      acceleration_feedforward: false
+      flange_tol_mm: null
 
   - id: tracking_payload
     kind: trajectory_tracking
@@ -95,7 +112,7 @@ tasks:
 
   - id: video_payload
     kind: render_replay
-    timeout_s: 900
+    timeout_s: 660
     params:
       source: tracking_payload
-      slow_motion: 2.0            # half speed: the wrist oscillation is a few Hz
+      slow_motion: 2.0            # half speed

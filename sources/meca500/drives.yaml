@@ -1,20 +1,24 @@
 # Meca500 joint drives (PhysicsDriveAPI:angular, force type) authored by scripts/convert/build_asset.py.
-# A modelling choice for a commanded robot, not data about the Meca500 controller: the gains make each joint a
-# critically damped PD loop at the natural frequency below, at the inertia the joint sees in the step pose.
+# A modelling choice for a commanded robot, not data about the Meca500 controller: each joint is a critically
+# damped PD loop at the natural frequency below, at the inertia the joint sees in the step pose WITH the rated
+# payload. With a lighter payload (down to the bare flange) the loops are overdamped, not unstable.
 # maxForce comes from the joint-limits table (effort_Nm, manual acceleration torque), not from here.
 #
-# Source: GPU session 2, results/session_02-20261201T203432Z, task `step` (drive_step_response):
-#   1 deg steps at 5/10/20/40/80 Hz from the ready pose [0, -20, 20, 0, 30, 0] deg, gravity off; per joint the
-#   fastest frequency with overshoot <= 5 % that does not saturate maxForce. joint_4 and joint_6 were at the grid
-#   maximum (could go higher). With gravity + velocity feedforward these gains tracked quintic moves at the R4
-#   joint speeds within 0.74 mm at the flange (task tracking_ff); without feedforward 11.3 mm (tracking_noff).
+# Source: GPU session 3, results/session_03-20261201T205003Z, task `step_payload` (drive_step_response):
+#   1 deg steps at 5/10/20/40/80 Hz from the ready pose [0, -20, 20, 0, 30, 0] deg, gravity off, with a 0.5 kg
+#   payload (manual rated payload; test shape: solid cylinder r 30 mm, h 40 mm, centred 20 mm out on the flange
+#   axis); per joint the fastest frequency with overshoot <= 5 % that does not saturate maxForce. joint_6 was at
+#   the grid maximum.
+# Why not the bare-flange gains (session 2, results/session_02-20261201T203432Z, task step): tuned for joint_6's
+#   4.4e-7 kg m2, they let joint_6 lag 20 deg with the payload at full speed (session 3 tracking_payload).
 # Units: per rad as measured (tensor API); build_asset converts to USD's per-degree stiffness and damping.
-source: results/session_02-20261201T203432Z (task step, recommended)
+source: results/session_03-20261201T205003Z (task step_payload, recommended)
 pose_deg: [0, -20, 20, 0, 30, 0]
+payload: {kg: 0.5, offset_m: [0.0, 0.0, 0.02], radius_m: 0.03, height_m: 0.04}
 joints:
-  joint_1: {natural_freq_hz: 40, damping_ratio: 1, stiffness_Nm_per_rad: 664.698, damping_Nms_per_rad: 5.2895, inertia_kgm2: 0.0105231}
-  joint_2: {natural_freq_hz: 20, damping_ratio: 1, stiffness_Nm_per_rad: 774.356, damping_Nms_per_rad: 12.3243, inertia_kgm2: 0.0490367}
-  joint_3: {natural_freq_hz: 40, damping_ratio: 1, stiffness_Nm_per_rad: 880.886, damping_Nms_per_rad: 7.00987, inertia_kgm2: 0.0139457}
-  joint_4: {natural_freq_hz: 80, damping_ratio: 1, stiffness_Nm_per_rad: 117.197, damping_Nms_per_rad: 0.466312, inertia_kgm2: 0.000463849, at_grid_max: true}
-  joint_5: {natural_freq_hz: 40, damping_ratio: 1, stiffness_Nm_per_rad: 43.0908, damping_Nms_per_rad: 0.342905, inertia_kgm2: 0.000682189}
-  joint_6: {natural_freq_hz: 80, damping_ratio: 1, stiffness_Nm_per_rad: 0.111402, damping_Nms_per_rad: 0.000443253, inertia_kgm2: 4.40911e-07, at_grid_max: true}
+  joint_1: {natural_freq_hz: 20, damping_ratio: 1, stiffness_Nm_per_rad: 351.053, damping_Nms_per_rad: 5.58719, inertia_kgm2: 0.0222307}
+  joint_2: {natural_freq_hz: 10, damping_ratio: 1, stiffness_Nm_per_rad: 268.121, damping_Nms_per_rad: 8.53455, inertia_kgm2: 0.0679158}
+  joint_3: {natural_freq_hz: 20, damping_ratio: 1, stiffness_Nm_per_rad: 532.799, damping_Nms_per_rad: 8.47976, inertia_kgm2: 0.0337399}
+  joint_4: {natural_freq_hz: 40, damping_ratio: 1, stiffness_Nm_per_rad: 106.743, damping_Nms_per_rad: 0.849432, inertia_kgm2: 0.00168989}
+  joint_5: {natural_freq_hz: 20, damping_ratio: 1, stiffness_Nm_per_rad: 77.557, damping_Nms_per_rad: 1.23436, inertia_kgm2: 0.00491136}
+  joint_6: {natural_freq_hz: 80, damping_ratio: 1, stiffness_Nm_per_rad: 56.9603, damping_Nms_per_rad: 0.226638, inertia_kgm2: 0.000225441, at_grid_max: true}
