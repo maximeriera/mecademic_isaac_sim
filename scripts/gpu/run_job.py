@@ -862,8 +862,8 @@ def task_passive_drop(ctx: Ctx, tid, p):
         return {"status": "PASS" if ok else "FAIL", "metrics": metrics,
                 "summary": f"{p['duration_s']} s under gravity, no drives: finite={finite}, base drift "
                            f"{base_drift:.2e} m, limit overshoot {math.degrees(overshoot):.3f} deg",
-                "notes": ["Stability smoke test only: base_link/link_6 masses are PhysX defaults (MISSING M4/M5); "
-                          "the motion itself is not meaningful yet."]}
+                "notes": ["Stability smoke test only: no drives, so the arm falls to its limits; the motion is not a "
+                          "result. base_link/link_6 inertials are derived (MISSING M4/M5), not measured."]}
     finally:
         ctx.release(phys)
 

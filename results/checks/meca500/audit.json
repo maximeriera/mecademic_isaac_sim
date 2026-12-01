@@ -3,18 +3,6 @@
   "usd": "C:\\Users\\mriera\\dev_ws\\mecademic_isaac_sim\\usd\\meca500\\meca500.usda",
   "findings": [
     {
-      "severity": "ERROR",
-      "check": "mass",
-      "prim": "/Meca500/Geometry/world/base_link",
-      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
-    },
-    {
-      "severity": "ERROR",
-      "check": "mass",
-      "prim": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
-      "message": "rigid body has no MassAPI (mass/inertia left to PhysX density default)"
-    },
-    {
       "severity": "INFO",
       "check": "joint",
       "prim": "/Meca500/Physics/world_to_base_link",
@@ -129,10 +117,10 @@
       "message": "effort limit only as urdf:limit:effort = 0.75; not applied until a drive maxForce is set"
     },
     {
-      "severity": "WARN",
+      "severity": "INFO",
       "check": "datasheet",
       "prim": "total_mass_kg",
-      "message": "no sourced datasheet mass; skipped. TODO(source): total robot mass from the Meca500 datasheet/user manual (revision-specific)."
+      "message": "model 4.6000 kg vs datasheet 4.6 kg: 0.0% (tolerance 5%)"
     },
     {
       "severity": "WARN",
@@ -145,7 +133,18 @@
     {
       "path": "/Meca500/Geometry/world/base_link",
       "name": "base_link",
-      "mass": null
+      "mass": 1.2433199882507324,
+      "density": null,
+      "diagonal_inertia": [
+        0.0013863762142136693,
+        0.001813391805626452,
+        0.001859672018326819
+      ],
+      "center_of_mass": [
+        -0.010497000068426132,
+        -3.400000059627928e-05,
+        0.03974900022149086
+      ]
     },
     {
       "path": "/Meca500/Geometry/world/base_link/link_1",
@@ -230,7 +229,18 @@
     {
       "path": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
       "name": "link_6",
-      "mass": null
+      "mass": 0.008590330369770527,
+      "density": null,
+      "diagonal_inertia": [
+        2.970938908219978e-07,
+        3.044580125788343e-07,
+        4.4091109430155484e-07
+      ],
+      "center_of_mass": [
+        7.000000096013537e-06,
+        -9.999999974752427e-07,
+        -0.005840000230818987
+      ]
     }
   ],
   "joints": [
@@ -345,8 +355,8 @@
     "kilogramsPerUnit": 1.0,
     "upAxis": "Z",
     "rigid_bodies": 7,
-    "total_mass_kg": 3.3480897545814514,
-    "mass_complete": false,
+    "total_mass_kg": 4.600000073201954,
+    "mass_complete": true,
     "joints": 7,
     "articulation_roots": {
       "/Meca500": [

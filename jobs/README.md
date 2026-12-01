@@ -66,7 +66,7 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | Task | Answers | Feeds |
 |---|---|---|
 | `env` | Isaac Sim / Kit / USD versions, GPU, which Python modules exist | job fixes if an API moved |
-| `load` | Asset opens; 6 DOFs named `joint_1..6`; PhysX limits = USD limits; masses PhysX picked for base_link/link_6 (defaults, not data) | audit, MISSING M4/M5 |
+| `load` | Asset opens; 6 DOFs named `joint_1..6`; PhysX limits = USD limits; PhysX masses per link vs authored (`links.csv`; base_link/link_6 derived, MISSING M4/M5) | audit |
 | `velocity_probe` | Whether PhysX applies `newton:velocityLimit` (what the converter writes) or `physxJoint:maxJointVelocity`, and in which unit | which attribute `build_asset.py` authors; audit warning |
 | `kinematics` | PhysX link poses vs CPU FK at 100 configs (tolerance 0.1 mm / 0.01°) | confidence in the asset's joint frames |
 | `passive_drop` | 2 s under gravity, no drives: finite, base fixed. Smoke test only | session 2 drive tuning |

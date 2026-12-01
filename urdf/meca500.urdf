@@ -7,7 +7,7 @@
   Provenance of values (see sources/meca500/joint_limits.md and sources/MISSING.md):
     joint origins, axes, link_1..link_5 inertials, limits: copied unchanged from the source URDF;
     none are confirmed against Mecademic documentation yet (M6..M12).
-    base_link inertial: TODO(source): M4.  link_6 inertial: TODO(source): M5.
+    base_link, link_6 inertials: sources/meca500/inertials.yaml (manual total mass, CAD geometry).
 -->
   <link name="world" />
   <material name="grey">
@@ -19,7 +19,12 @@
     <child link="base_link" />
   </joint>
   <link name="base_link">
-    <!-- TODO(source): M4 base_link mass + inertia (absent in every source) -->
+    <!-- inertial: sources/meca500/inertials.yaml (remainder); CoM and inertia from the CAD solid -->
+    <inertial>
+      <origin xyz="-0.010497 -3.4e-05 0.039749" rpy="0 0 0" />
+      <mass value="1.24332" />
+      <inertia ixx="0.00146378" ixy="-2.51242e-06" ixz="-0.000164496" iyy="0.00185964" iyz="-9.97439e-08" izz="0.00173602" />
+    </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
@@ -195,7 +200,12 @@
     <limit effort="0.75" lower="-6.28" upper="6.28" velocity="8.726" />
   </joint>
   <link name="link_6">
-    <!-- TODO(source): M5 link_6 mass + inertia (source URDF had placeholder zeros) -->
+    <!-- inertial: sources/meca500/inertials.yaml (cad_density); CoM and inertia from the CAD solid -->
+    <inertial>
+      <origin xyz="7e-06 -1e-06 -0.00584" rpy="0 0 0" />
+      <mass value="0.00859033" />
+      <inertia ixx="2.97094e-07" ixy="1.217e-12" ixz="-1.21025e-10" iyy="3.04458e-07" iyz="-1.80661e-13" izz="4.40911e-07" />
+    </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>

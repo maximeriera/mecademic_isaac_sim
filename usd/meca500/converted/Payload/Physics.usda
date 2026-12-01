@@ -131,9 +131,15 @@ def Xform "Meca500"
         over "world"
         {
             over "base_link" (
-                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI"]
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI", "PhysicsMassAPI", "NewtonMassAPI"]
             )
             {
+                double[] newton:inertia = [0.00146378, 0.00185964, 0.00173602, -0.00000251242, -0.000164496, -9.97439e-8]
+                point3f physics:centerOfMass = (-0.010497, -0.000034, 0.039749)
+                float3 physics:diagonalInertia = (0.0013863762, 0.0018133918, 0.001859672)
+                float physics:mass = 1.24332
+                quatf physics:principalAxes = (0.68312067, 0.69697267, -0.15087616, 0.15751714)
+
                 over "cylinder" (
                     prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI"]
                 )
@@ -239,9 +245,15 @@ def Xform "Meca500"
                                     }
 
                                     over "link_6" (
-                                        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+                                        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
                                     )
                                     {
+                                        double[] newton:inertia = [2.97094e-7, 3.04458e-7, 4.40911e-7, 1.217e-12, -1.21025e-10, -1.80661e-13]
+                                        point3f physics:centerOfMass = (0.000007, -0.000001, -0.00584)
+                                        float3 physics:diagonalInertia = (2.970939e-7, 3.04458e-7, 4.409111e-7)
+                                        float physics:mass = 0.00859033
+                                        quatf physics:principalAxes = (0.9999999, 7.0050504e-7, -0.00042075996, -0.00008261994)
+
                                         over "cylinder" (
                                             prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI"]
                                         )

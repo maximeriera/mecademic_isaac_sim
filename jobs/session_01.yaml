@@ -10,8 +10,8 @@
 #   3. Do PhysX link poses match the CPU forward kinematics?
 #   4. Does the articulation step stably under gravity (no drives yet; smoke test only)?
 #   5. Do the CAD materials render under RTX? (PNG stills + an MP4 joint sweep)
-# Nothing here tunes drives or relies on masses: base_link and link_6 have no sourced mass
-# (MISSING M4, M5), so dynamic results are not meaningful until those exist.
+# Nothing here tunes drives or relies on masses: base_link and link_6 inertials are derived from the
+# manual's total mass and the CAD (MISSING M4, M5); drives come in session 2.
 
 session: 1
 name: pipeline-check

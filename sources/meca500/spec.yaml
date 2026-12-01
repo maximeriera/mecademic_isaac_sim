@@ -12,9 +12,12 @@ revision:
 
 datasheet:
   total_mass_kg:
-    value: null
+    value: 4.6
     tolerance_rel: 0.05
-    source: "TODO(source): total robot mass from the Meca500 datasheet/user manual (revision-specific)."
+    source: >-
+      Meca500 user manual MC-UM-MECA500 (latest, accessed 2026-12-01), section 3 Table 7 (R3 and R4):
+      "Weight (without the cables) 4.6 kg". base_link's mass is derived from it (sources/meca500/inertials.yaml),
+      so for this asset the check confirms the build, not the link masses.
   bbox_m:
     # Axis-aligned size (x, y, z) in metres of the robot at zero joint position, Z-up, BRF frame.
     value: null

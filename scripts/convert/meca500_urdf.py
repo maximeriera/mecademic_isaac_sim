@@ -5,9 +5,8 @@ Changes vs source (nothing numeric is altered):
   - mesh paths -> decimated visual meshes in meshes/meca500/visual/
   - robot renamed Meca500_R4 -> Meca500 (revision unconfirmed, MISSING M1)
   - ros2_control block removed (sim asset, not a ROS driver)
-  - link_6 placeholder inertial (mass 0, inertia 0) removed: unknown is not zero.
-    TODO(source): M5 in sources/MISSING.md
-  - base_link has no inertial in the source. TODO(source): M4
+  - link_6 placeholder inertial (mass 0, inertia 0) replaced, and base_link (no inertial in the source)
+    given one, from sources/meca500/inertials.yaml + cad_mass_props.yaml (MISSING M4, M5)
 
 The `flange` frame is not a URDF link (it would become a massless rigid body); it is authored as an
 Xform under link_6 by scripts/convert/meca500_usd.py.
@@ -18,6 +17,9 @@ Usage: python scripts/convert/meca500_urdf.py
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import numpy as np
+import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "sources/meca500/ros2_description/meca500.urdf"
@@ -31,8 +33,48 @@ HEADER = """
   Provenance of values (see sources/meca500/joint_limits.md and sources/MISSING.md):
     joint origins, axes, link_1..link_5 inertials, limits: copied unchanged from the source URDF;
     none are confirmed against Mecademic documentation yet (M6..M12).
-    base_link inertial: TODO(source): M4.  link_6 inertial: TODO(source): M5.
+    base_link, link_6 inertials: sources/meca500/inertials.yaml (manual total mass, CAD geometry).
 """
+INERTIALS = REPO / "sources/meca500/inertials.yaml"
+CAD = REPO / "sources/meca500/cad_mass_props.yaml"
+
+
+def missing_inertials(robot) -> dict:
+    """{link: (mass, com xyz, 3x3 inertia about the CoM, link axes)} for the links inertials.yaml covers."""
+    spec = yaml.safe_load(INERTIALS.read_text(encoding="utf-8"))
+    cad = yaml.safe_load(CAD.read_text(encoding="utf-8"))["links"]
+    known = {}
+    for link in robot.iter("link"):
+        i = link.find("inertial")
+        if i is not None and float(i.find("mass").get("value")) > 0 and link.get("name") not in spec["links"]:
+            known[link.get("name")] = float(i.find("mass").get("value"))
+    out = {}
+    for name in sorted(spec["links"], key=lambda n: spec["links"][n]["method"] == "remainder"):
+        s, c = spec["links"][name], cad[name]
+        if s["method"] == "cad_density":
+            mass = c["volume_m3"] * float(s["density_kg_m3"])
+        elif s["method"] == "remainder":
+            mass = float(spec["total_mass_kg"]["value"]) - sum(known.values()) - sum(m for m, *_ in out.values())
+            if mass <= 0:
+                raise SystemExit(f"{name}: remainder mass {mass:.4f} kg <= 0")
+        else:
+            raise SystemExit(f"{name}: unknown method {s['method']!r}")
+        I = np.array(c["inertia_per_density_m5"], float) * (mass / c["volume_m3"])
+        out[name] = (mass, c["com_m"], I, s["method"])
+    return out
+
+
+def set_inertial(link, mass, com, I, note):
+    for old in link.findall("inertial"):
+        link.remove(old)
+    el = ET.Element("inertial")
+    ET.SubElement(el, "origin", xyz=" ".join(f"{x:.6g}" for x in com), rpy="0 0 0")
+    ET.SubElement(el, "mass", value=f"{mass:.6g}")
+    ET.SubElement(el, "inertia", **{k: f"{I[i, j]:.6g}" for k, (i, j) in
+                                    {"ixx": (0, 0), "ixy": (0, 1), "ixz": (0, 2),
+                                     "iyy": (1, 1), "iyz": (1, 2), "izz": (2, 2)}.items()})
+    link.insert(0, el)
+    link.insert(0, ET.Comment(f" {note} "))
 
 
 def main():
@@ -54,16 +96,18 @@ def main():
         fn = mesh.get("filename")
         mesh.set("filename", f"{MESH_DIR}/{Path(fn).stem}.obj")
 
+    for link in robot.iter("link"):                 # link_6's source inertial is placeholder zeros
+        i = link.find("inertial")
+        if i is not None and float(i.find("mass").get("value")) == 0.0:
+            link.remove(i)
+    filled = missing_inertials(robot)
     for link in robot.iter("link"):
         name = link.get("name")
-        inertial = link.find("inertial")
-        if name == "link_6" and inertial is not None:
-            mass = float(inertial.find("mass").get("value"))
-            if mass == 0.0:
-                link.remove(inertial)
-                link.insert(0, ET.Comment(" TODO(source): M5 link_6 mass + inertia (source URDF had placeholder zeros) "))
-        if name == "base_link" and inertial is None:
-            link.insert(0, ET.Comment(" TODO(source): M4 base_link mass + inertia (absent in every source) "))
+        if name in filled:
+            mass, com, I, method = filled[name]
+            set_inertial(link, mass, com, I, f"inertial: sources/meca500/inertials.yaml ({method}); "
+                                             "CoM and inertia from the CAD solid")
+            print(f"{name}: {mass:.4f} kg ({method}), CoM {np.round(np.array(com) * 1000, 2)} mm")
 
     robot.insert(0, ET.Comment(HEADER))
     ET.indent(tree, space="  ")
