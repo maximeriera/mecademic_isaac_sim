@@ -50,10 +50,21 @@ def robot_prims(stage: Usd.Stage):
     return [p for p in Usd.PrimRange(stage.GetPrimAtPath(ROBOT))]
 
 
+def root_schemas(prim: Usd.Prim) -> list[str]:
+    """Articulation-root API names on the prim, read from the composed apiSchemas list itself.
+
+    Prim.GetAppliedSchemas()/HasAPI only know schemas registered in this process: plain pxr drops
+    NewtonArticulationRootAPI, while Isaac Sim 6.2 registers it and counts the prim as an articulation root
+    (GPU session 1: two roots, every physics task failed). Reading the raw names makes both agree."""
+    op = prim.GetMetadata("apiSchemas")
+    return [n for n in (op.ApplyOperations([]) if op else []) if n.endswith("ArticulationRootAPI")]
+
+
 def articulation_root(stage: Usd.Stage) -> Usd.Prim:
-    roots = [p for p in robot_prims(stage) if p.HasAPI(UsdPhysics.ArticulationRootAPI)]
+    roots = [p for p in robot_prims(stage) if root_schemas(p)]
     if len(roots) != 1:
-        raise RuntimeError(f"expected one ArticulationRootAPI prim under {ROBOT}, found {len(roots)}")
+        found = {str(p.GetPath()): root_schemas(p) for p in roots}
+        raise RuntimeError(f"expected one articulation root under {ROBOT}, found {len(roots)}: {found}")
     return roots[0]
 
 
@@ -85,8 +96,8 @@ def disable_physics(stage: Usd.Stage):
     for p in robot_prims(stage):
         if p.HasAPI(UsdPhysics.RigidBodyAPI):
             UsdPhysics.RigidBodyAPI(p).CreateRigidBodyEnabledAttr(False)
-        if p.HasAPI(UsdPhysics.ArticulationRootAPI):
-            p.RemoveAPI(UsdPhysics.ArticulationRootAPI)
+        for name in root_schemas(p):
+            p.RemoveAppliedSchema(name)
         if p.IsA(UsdPhysics.Joint):
             UsdPhysics.Joint(p).CreateJointEnabledAttr(False)
 

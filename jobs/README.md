@@ -6,7 +6,7 @@ instance afterwards; don't stop it, because stopped instances still bill for sto
 
 | Job | Purpose | Worst case / expected |
 |---|---|---|
-| `session_01.yaml` | Pipeline check: load, velocity-limit attribute, PhysX vs CPU kinematics, gravity smoke test, RTX stills + sweep MP4 | 65 min / ~35 min |
+| `session_01.yaml` | Pipeline check: load, velocity-limit attribute, PhysX vs CPU kinematics, gravity smoke test, RTX stills + sweep MP4 | 75 min / ~35 min |
 | `session_02.yaml` | Drive tuning and sweeps (not written yet) | |
 | `session_03.yaml` | Final validation (not written yet) | |
 
@@ -75,7 +75,7 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 
 ## One process per task
 
-`bootstrap.sh` starts a fresh Isaac Sim container for each task (`run_job.py --resume --one-task`), about 35 s of startup each. In session 1 on Isaac Sim 6.2, the first `app.update()` after a physics task's teardown hung repeatedly whatever the teardown did; each task passed when it ran first in its process. The loop stops when nothing is pending, at the `timeouts_s.run` deadline, or when a process records no task (startup failure).
+`bootstrap.sh` starts a fresh Isaac Sim container for each task (`run_job.py --resume --one-task`), about 35 s of startup each. In session 1 on Isaac Sim 6.2, the first `app.update()` after a physics task's teardown hung repeatedly whatever the teardown did; each task passed when it ran first in its process. The loop stops when nothing is pending, at the `timeouts_s.run` deadline, or when a process records no task (startup failure). Each process copies its Kit log to `kit-<task>[-<attempt>].log`, also when the watchdog ends it. Render tasks read the joints from a pxr-only stage, so each process opens exactly one Kit stage.
 
 ## Exit codes
 

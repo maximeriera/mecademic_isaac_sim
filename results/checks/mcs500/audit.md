@@ -1,6 +1,6 @@
 # Audit: mcs500
 
-USD: `C:\Users\mriera\AppData\Local\Temp\claude\350760ee2fdc74de\8e1e6f6c-93dd-4394-9204-95381c29de1d\scratchpad\main-wt\usd\mcs500\mcs500.usda`
+USD: `C:\Users\mriera\dev_ws\mecademic_isaac_sim\usd\mcs500\mcs500.usda`
 
 **5 errors, 15 warnings, 1 info**
 
@@ -17,7 +17,7 @@ USD: `C:\Users\mriera\AppData\Local\Temp\claude\350760ee2fdc74de\8e1e6f6c-93dd-4
 | total_mass_kg | 0.0 |
 | mass_complete | False |
 | joints | 5 |
-| articulation_roots | ['/MCS500'] |
+| articulation_roots | {'/MCS500': ['PhysicsArticulationRootAPI', 'NewtonArticulationRootAPI']} |
 | colliders | 4 |
 | visual_meshes | 4 |
 | visual_points | 76210 |

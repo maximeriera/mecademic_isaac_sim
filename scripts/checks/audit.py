@@ -5,7 +5,7 @@ Checks
   2. Units: metersPerUnit == 1, kilogramsPerUnit == 1, upAxis == Z.
   3. Rigid bodies: mass > 0, diagonal inertia > 0 and physically valid, CoM authored.
   4. Joints: bodies resolve, axis authored, limits authored/finite/ordered, drive present.
-  5. Articulation: exactly one articulation root.
+  5. Articulation: exactly one articulation root (Physics, Newton or any other *ArticulationRootAPI).
   6. Collisions: every body has a collider; no mesh collider without approximation.
   7. Visual materials: every rendered gprim has a bound material, shader is UsdPreviewSurface.
   8. Total mass and bounding box vs datasheet (only when the spec provides sourced values).
@@ -175,10 +175,17 @@ def check_bodies(stage, rep: Report):
     rep.summary["mass_complete"] = mass_complete
 
 
+def root_schemas(prim) -> list[str]:
+    """Articulation-root API names from the composed apiSchemas list. HasAPI misses unregistered ones
+    (NewtonArticulationRootAPI here), which Isaac Sim registers and counts as a second root."""
+    op = prim.GetMetadata("apiSchemas")
+    return [n for n in (op.ApplyOperations([]) if op else []) if n.endswith("ArticulationRootAPI")]
+
+
 def check_joints(stage, rep: Report):
     roots = []
     for prim in all_prims(stage):
-        if prim.HasAPI(UsdPhysics.ArticulationRootAPI):
+        if root_schemas(prim):
             roots.append(prim.GetPath())
         if not prim.IsA(UsdPhysics.Joint):
             continue
@@ -242,9 +249,10 @@ def check_joints(stage, rep: Report):
                 rep.add(WARN, "limits", path, f"effort limit only as {n} = {e:.4g}; not applied until a drive maxForce is set")
         rep.joints.append(info)
     rep.summary["joints"] = len(rep.joints)
-    rep.summary["articulation_roots"] = [str(r) for r in roots]
+    rep.summary["articulation_roots"] = {str(r): root_schemas(stage.GetPrimAtPath(r)) for r in roots}
     if any(j["type"] != "PhysicsFixedJoint" for j in rep.joints) and len(roots) != 1:
-        rep.add(ERROR, "articulation", "/", f"expected 1 articulation root, found {len(roots)}")
+        rep.add(ERROR, "articulation", "/", f"expected 1 articulation root (any *ArticulationRootAPI), found "
+                f"{len(roots)}: {rep.summary['articulation_roots']}")
     for r in roots:                                # see build_asset.fix_base_articulation
         root = stage.GetPrimAtPath(r)
         if root.HasAPI(UsdPhysics.RigidBodyAPI) and any(

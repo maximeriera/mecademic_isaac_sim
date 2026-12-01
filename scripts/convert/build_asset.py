@@ -205,6 +205,12 @@ def world_anchor_joint(stage, body_path):
     return None
 
 
+def root_schemas(prim) -> list[str]:
+    """Articulation-root API names from the composed apiSchemas list (HasAPI misses unregistered ones)."""
+    op = prim.GetMetadata("apiSchemas")
+    return [n for n in (op.ApplyOperations([]) if op else []) if n.endswith("ArticulationRootAPI")]
+
+
 def fix_base_articulation(a: Asset, stage) -> int:
     """Make the articulation fixed-base in PhysX.
 
@@ -212,16 +218,19 @@ def fix_base_articulation(a: Asset, stage) -> int:
     with a separate FixedJoint. PhysX then builds a floating-base articulation held by a maximal-coordinate
     joint, which yields under load (GPU session 1: base_link drifted ~1 mm in 2 s under gravity). With the
     root API on a common ancestor of the base body and that joint, PhysX includes the joint in the
-    articulation as a fixed base. NewtonArticulationRootAPI is left where the converter put it."""
+    articulation as a fixed base. Every *ArticulationRootAPI moves (the converter also writes
+    NewtonArticulationRootAPI, which Isaac Sim 6.2 counts as a root: leaving it made two roots)."""
     top = stage.GetPrimAtPath(f"/{a.robot}")
-    roots = [p for p in stage.Traverse() if p.HasAPI(UsdPhysics.ArticulationRootAPI)]
+    roots = [p for p in stage.Traverse() if root_schemas(p)]
     if len(roots) != 1 or roots[0] == top or not roots[0].HasAPI(UsdPhysics.RigidBodyAPI):
         return 0
     anchor = world_anchor_joint(stage, roots[0].GetPath())
     if anchor is None:
         return 0                                   # floating-base robot by design: leave it
-    roots[0].RemoveAppliedSchema("PhysicsArticulationRootAPI")
-    top.AddAppliedSchema("PhysicsArticulationRootAPI")
+    names = root_schemas(roots[0])
+    for name in names:
+        roots[0].RemoveAppliedSchema(name)
+        top.AddAppliedSchema(name)
     top.SetCustomDataByKey("physics:articulationRoot:note",
                            f"moved from {roots[0].GetPath()} so {anchor.GetPath()} makes it fixed-base")
     return 1

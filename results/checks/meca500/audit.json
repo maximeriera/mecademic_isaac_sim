@@ -1,6 +1,6 @@
 {
   "asset": "meca500",
-  "usd": "C:\\Users\\mriera\\AppData\\Local\\Temp\\claude\\350760ee2fdc74de\\8e1e6f6c-93dd-4394-9204-95381c29de1d\\scratchpad\\main-wt\\usd\\meca500\\meca500.usda",
+  "usd": "C:\\Users\\mriera\\dev_ws\\mecademic_isaac_sim\\usd\\meca500\\meca500.usda",
   "findings": [
     {
       "severity": "ERROR",
@@ -348,9 +348,12 @@
     "total_mass_kg": 3.3480897545814514,
     "mass_complete": false,
     "joints": 7,
-    "articulation_roots": [
-      "/Meca500"
-    ],
+    "articulation_roots": {
+      "/Meca500": [
+        "PhysicsArticulationRootAPI",
+        "NewtonArticulationRootAPI"
+      ]
+    },
     "colliders": 10,
     "visual_meshes": 7,
     "visual_points": 150490,

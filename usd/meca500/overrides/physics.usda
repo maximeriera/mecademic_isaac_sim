@@ -4,7 +4,7 @@
 )
 
 over "Meca500" (
-    prepend apiSchemas = ["PhysicsArticulationRootAPI"]
+    prepend apiSchemas = ["PhysicsArticulationRootAPI", "NewtonArticulationRootAPI"]
     customData = {
         dictionary physics = {
             dictionary articulationRoot = {
@@ -19,7 +19,7 @@ over "Meca500" (
         over "world"
         {
             over "base_link" (
-                delete apiSchemas = ["PhysicsArticulationRootAPI"]
+                delete apiSchemas = ["PhysicsArticulationRootAPI", "NewtonArticulationRootAPI"]
             )
             {
             }

@@ -15,7 +15,7 @@
 
 session: 1
 name: pipeline-check
-budget_min: 65                    # worst case: 300 s clone (fixed in bootstrap) + the timeouts below.
+budget_min: 75                    # worst case: 300 s clone (fixed in bootstrap) + the timeouts below.
                                   # Expected: ~15 min pull + ~10 min first start + ~10 min tasks.
 
 container:
@@ -30,7 +30,7 @@ host:
 
 timeouts_s:
   pull: 1500
-  run: 1800                       # whole container run; must cover startup_timeout_s + every task timeout_s
+  run: 2400                       # all task processes together; must cover startup_timeout_s + every task timeout_s
   push: 180
 
 startup_timeout_s: 720            # first Kit start compiles shaders; nothing is cached on a fresh instance
@@ -75,7 +75,7 @@ tasks:
 
   - id: stills
     kind: render_poses
-    timeout_s: 180
+    timeout_s: 300                # first RTX frames compile the asset's material shaders
     params:
       resolution: [1280, 720]
       warmup_frames: 30
@@ -87,7 +87,7 @@ tasks:
 
   - id: sweep
     kind: render_sweep
-    timeout_s: 360
+    timeout_s: 600                # session 1 took 301 s, then 356 s with the metal materials
     params:
       resolution: [1280, 720]
       warmup_frames: 30

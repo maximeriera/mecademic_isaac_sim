@@ -13,7 +13,7 @@ results are written after each task so a hard kill still leaves a report. A TIME
 thread's stack; --resume continues an existing run.json with the tasks it does not list yet (bootstrap.sh
 restarts the container that way after a task timeout).
 
-Outputs in --out: run.json, summary.md, kit.log (tail), tasks/<id>/... (CSV, PNG, frames for the MP4).
+Outputs in --out: run.json, summary.md, kit.log (tail; kit-<task>[-<attempt>].log per process with --one-task, also on a watchdog timeout), tasks/<id>/... (CSV, PNG, frames for the MP4).
 Exit: 0 all tasks PASS/INFO/SKIPPED/DRY, 1 any FAIL/ERROR, 2 startup failed, 3 watchdog timeout.
 """
 
@@ -139,6 +139,7 @@ class Watchdog:
         self.label = None
         self.started = None
         self.shutdown_code = None
+        self.on_timeout = None             # e.g. copy the Kit log before the process exits
         threading.Thread(target=self._loop, daemon=True).start()
 
     def arm(self, label, seconds, kind="?", extra=None):
@@ -172,6 +173,8 @@ class Watchdog:
                     self.report.data["finished_utc"] = utc()
                     self.report.data["exit_code"] = 3
                     self.report.write()
+                    if self.on_timeout:
+                        self.on_timeout()
                 finally:
                     os._exit(3)
 
@@ -560,6 +563,16 @@ class Env:
         self.settle(2)
         return stage
 
+    def probe_stage(self, asset_usd: str):
+        """pxr-only stage with the asset, for reading joints before building the real scene. Never opened in Kit:
+        in GPU session 1 the render tasks opened a Kit stage for this, and replacing it with the render stage
+        hung app.update() (stills, twice) once RTX had started loading the asset's materials."""
+        from pxr import Usd
+        from scene import setup_stage
+        stage = Usd.Stage.CreateInMemory()
+        setup_stage(stage, asset_usd)
+        return stage
+
     def settle(self, n=1):
         if not self.dry:
             for _ in range(n):
@@ -868,7 +881,7 @@ def _render_stage(ctx: Ctx, configs, resolution):
 
 def task_render_poses(ctx: Ctx, tid, p):
     from scene import image_stats, outside_limits, pose_error, pose_robot, set_robot_visible, write_png
-    probe = ctx.chain(ctx.env.new_stage(ctx.asset_usd))
+    probe = ctx.chain(ctx.env.probe_stage(ctx.asset_usd))
     names = [j[0] for j in probe.movable]
     poses = {k: {n: math.radians(v) for n, v in zip(names, vals)} for k, vals in p["poses_deg"].items()}
     bad = {k: (f"{len(p['poses_deg'][k])} values for {len(names)} joints" if len(p["poses_deg"][k]) != len(names)
@@ -921,7 +934,7 @@ def task_render_poses(ctx: Ctx, tid, p):
 
 def task_render_sweep(ctx: Ctx, tid, p):
     from scene import image_stats, pose_error, pose_robot, set_robot_visible, sweep_configs, write_png
-    probe = ctx.chain(ctx.env.new_stage(ctx.asset_usd))
+    probe = ctx.chain(ctx.env.probe_stage(ctx.asset_usd))
     frames = sweep_configs(probe, p["fps"], p["seconds_per_joint"], p["amplitude_frac"])
     stage, chain, cam = _render_stage(ctx, frames[:: max(1, len(frames) // 60)], p["resolution"])
     d = ctx.task_dir(tid)
@@ -989,15 +1002,15 @@ def load_job(path: Path, repo: Path) -> dict:
     return jobfile.resolve(job, repo)
 
 
-def copy_kit_log(out: Path, limit=5_000_000):
+def copy_kit_log(out: Path, name="kit.log", limit=5_000_000):
     try:
         import carb.settings
         src = carb.settings.get_settings().get("/log/file")
         if src and Path(src).is_file():
             data = Path(src).read_bytes()
-            (out / "kit.log").write_bytes(data[-limit:])
+            (out / name).write_bytes(data[-limit:])
     except Exception as e:
-        (out / "kit.log").write_text(f"could not copy Kit log: {e}\n")
+        (out / name).write_text(f"could not copy Kit log: {e}\n")
 
 
 def main(argv=None):
@@ -1036,6 +1049,13 @@ def main(argv=None):
         os._exit(code)
     report.begin_process()
     dog = Watchdog(report)
+    kit_log = "kit.log"
+    if a.one_task:                         # one Kit log per process: kit-<task>[-<attempt>].log
+        prev = report.row(tasks[0]["id"])
+        attempt = prev.get("attempt", 1) + 1 if prev else 1
+        kit_log = f"kit-{tasks[0]['id']}{f'-{attempt}' if attempt > 1 else ''}.log"
+    if not a.dry_run:
+        dog.on_timeout = lambda: copy_kit_log(out, kit_log)
     app = None
     t0 = time.monotonic()
     if not a.dry_run:
@@ -1084,12 +1104,12 @@ def main(argv=None):
     report.data["finished_utc"], report.data["exit_code"] = utc(), code
     report.write()
     if app is not None and a.one_task:
-        copy_kit_log(out)                   # skip app.close(): it can hang after physics use; exiting frees all
+        copy_kit_log(out, kit_log)          # skip app.close(): it can hang after physics use; exiting frees all
         print(f"done: exit {code} -> {out / 'summary.md'}", flush=True)
         sys.stdout.flush()
         os._exit(code)
     if app is not None:
-        copy_kit_log(out)
+        copy_kit_log(out, kit_log)
         dog.shutdown_code = code
         dog.arm("shutdown", 60)                 # SimulationApp.close() can hang; results are already written
         try:

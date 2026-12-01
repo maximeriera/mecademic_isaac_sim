@@ -32,9 +32,11 @@ def _body(stage, path, mass=1.0, collider="cube"):
     return xf
 
 
-def _make(tmp_path, *, mpu=1.0, mass1=1.0, limits=True, collider1="cube", name="joint_1", anchored_root=None):
+def _make(tmp_path, *, mpu=1.0, mass1=1.0, limits=True, collider1="cube", name="joint_1", anchored_root=None,
+          newton_on_base=False):
     """anchored_root: None (floating), "body" (root API on base_link + fixed joint to world, as converted)
-    or "top" (root API on /robot, as build_asset.fix_base_articulation leaves it)."""
+    or "top" (root API on /robot, as build_asset.fix_base_articulation leaves it).
+    newton_on_base: also apply NewtonArticulationRootAPI (unregistered in plain pxr) on base_link."""
     path = tmp_path / "robot.usda"
     stage = Usd.Stage.CreateNew(str(path))
     UsdGeom.SetStageMetersPerUnit(stage, mpu)
@@ -44,6 +46,8 @@ def _make(tmp_path, *, mpu=1.0, mass1=1.0, limits=True, collider1="cube", name="
     stage.SetDefaultPrim(root.GetPrim())
     base = _body(stage, "/robot/base_link")
     UsdPhysics.ArticulationRootAPI.Apply(root.GetPrim() if anchored_root == "top" else base.GetPrim())
+    if newton_on_base:
+        base.GetPrim().AddAppliedSchema("NewtonArticulationRootAPI")
     if anchored_root:
         fj = UsdPhysics.FixedJoint.Define(stage, "/robot/joints/world_to_base_link")
         fj.CreateBody0Rel().SetTargets(["/robot"])                # not a rigid body: the world
@@ -83,7 +87,7 @@ def test_clean_asset_has_no_errors(tmp_path):
     rep = audit.audit(_make(tmp_path), SPEC)
     assert rep.count("ERROR") == 0, rep.findings
     assert rep.summary["total_mass_kg"] == 2.0
-    assert rep.summary["articulation_roots"] == ["/robot/base_link"]
+    assert rep.summary["articulation_roots"] == {"/robot/base_link": ["PhysicsArticulationRootAPI"]}
 
 
 def test_defects_are_flagged(tmp_path):
@@ -100,7 +104,16 @@ def test_floating_root_on_anchored_base_is_an_error(tmp_path):
 def test_root_on_common_ancestor_is_fixed_base(tmp_path):
     rep = audit.audit(_make(tmp_path, anchored_root="top"), SPEC)
     assert not any(f.check == "articulation" for f in rep.findings), rep.findings
-    assert rep.summary["articulation_roots"] == ["/robot"]
+    assert rep.summary["articulation_roots"] == {"/robot": ["PhysicsArticulationRootAPI"]}
+
+
+def test_newton_root_left_on_base_counts_as_a_second_root(tmp_path):
+    """GPU session 1 (Isaac Sim 6.2): Newton's root API stayed on base_link after the Physics one moved up,
+    and Isaac found two articulation roots. Plain pxr HasAPI cannot see it; the audit must."""
+    rep = audit.audit(_make(tmp_path, anchored_root="top", newton_on_base=True), SPEC)
+    assert rep.summary["articulation_roots"] == {"/robot": ["PhysicsArticulationRootAPI"],
+                                                 "/robot/base_link": ["NewtonArticulationRootAPI"]}
+    assert ("articulation", "/") in {(f.check, f.prim) for f in rep.findings if f.severity == "ERROR"}, rep.findings
 
 
 def test_missing_file(tmp_path):
