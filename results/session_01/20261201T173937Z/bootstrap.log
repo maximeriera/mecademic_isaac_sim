@@ -1,0 +1,436 @@
+
+=== [17:39:37Z +0s] host checks
+GPU: NVIDIA L40S, 595.112.07, 46068 MiB
+
+=== [17:39:38Z +1s] clone git@github.com:maximeriera/mecademic_isaac_sim.git (main)
+commit 136dd16c9f685df62b7f1218a3e9d264a0198990
+
+=== [17:39:44Z +7s] validate jobs/session_01.yaml
+job pipeline-check -> session_01; image nvcr.io/nvidia/isaac-sim:6.2.0; budget 3900 s
+free disk at /var/lib/docker: 164 GB (need 60)
+
+=== [17:39:44Z +7s] pull nvcr.io/nvidia/isaac-sim:6.2.0 (timeout 1500s)
+image nvcr.io/nvidia/isaac-sim:6.2.0 nvcr.io/nvidia/isaac-sim@sha256:a025b65a7442d56806a1cc3f5eed081caf736c24b72d62dccf68ef66945d8690
+
+=== [17:39:45Z +8s] run job in container (timeout 1800s)
+2026-12-01T17:39:46Z [Info] [carb] Logging to file: /isaac-sim/kit/logs/Kit/Isaac-Sim Python/6.2/kit_20261201_173946.log
+[0.096s] [ext: omni.assets.plugins-0.0.0] startup
+[0.097s] [ext: omni.blobkey-1.1.2] startup
+[0.098s] [ext: omni.kit.async_engine-0.0.5] startup
+[1.176s] [ext: omni.client.lib-1.1.1] startup
+[1.204s] [ext: omni.client-1.3.0] startup
+2026-12-01T17:39:47Z [1,232ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:47Z [1,304ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:47Z [1,386ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:47Z [1,477ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:48Z [1,579ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:48Z [1,689ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:48Z [1,811ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:48Z [1,943ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:48Z [2,084ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:48Z [2,235ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:48Z [2,397ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:49Z [2,569ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:49Z [2,750ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:49Z [2,941ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:49Z [3,143ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:49Z [3,355ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:50Z [3,577ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:50Z [3,808ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:50Z [4,050ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:50Z [4,302ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:51Z [4,563ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:51Z [4,834ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:51Z [5,116ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:51Z [5,408ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:52Z [5,709ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:52Z [6,020ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:52Z [6,341ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:53Z [6,673ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1796146797.911487      58 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1796146797.911522      58 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-01T17:39:53Z [7,015ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:53Z [7,367ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:54Z [7,729ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:54Z [8,100ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:54Z [8,481ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:55Z [8,872ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:55Z [9,273ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:56Z [9,684ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:56Z [10,105ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:57Z [10,536ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+2026-12-01T17:39:57Z [10,977ms] [Warning] [carb.omniclient.plugin]  88: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-81FD3343.config.json\\\"\")"
+[11.455s] [ext: omni.protobuf.lib-1.0.1] startup
+[11.456s] [ext: omni.grpc.lib-1.0.1] startup
+[11.463s] [ext: omni.metrics.core-0.0.3] startup
+[11.463s] [ext: omni.datastore-0.0.0] startup
+[11.464s] [ext: omni.gpu_foundation.shadercache.vulkan-1.0.0] startup
+[11.471s] [ext: omni.hsscclient-1.1.4] startup
+[11.472s] [ext: omni.stats-1.0.1] startup
+[11.474s] [ext: omni.ujitso.default-1.0.0] startup
+[11.479s] [ext: omni.gpu_foundation-0.0.0] startup
+[11.799s] [ext: carb.windowing.plugins-1.0.1] startup
+[11.800s] [ext: omni.kit.renderer.init-1.0.1] startup
+2026-12-01T17:39:58Z [11,806ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 595.112.07    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA L40S                      | Yes: 0 |     | 46068   MB | 10de      | 0          |
+|     |                                  |        |     |            | 26b9      | 9ae1c833.. |
+|     |                                  |        |     |            | 30        |            |
+|=============================================================================================|
+| OS: 24.04.3 LTS (Noble Numbat) ubuntu, Version: 24.04.3, Kernel: 6.8.0-1069-aws
+| Processor: AMD EPYC 7R13 Processor
+| Cores: 4 | Logical Cores: 8
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 63426 | Free Memory: 59692
+| Total Page/Swap (MB): 0 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-01T17:39:58Z [12,517ms] [Warning] [omni.rtx] ECC is enabled on physical device 0
+2026-12-01T17:39:58Z [12,518ms] [Warning] [omni.rtx] PCIe link width current (8) and maximum (16) for device 0 don't match.
+[12.693s] [ext: omni.kit.pipapi-0.0.0] startup
+[12.699s] [ext: omni.kit.pip_archive-0.0.0] startup
+[12.700s] [ext: isaacsim.pip.newton-0.12.1] startup
+[12.700s] [ext: isaacsim.pip.nv-1.0.2] startup
+[12.702s] [ext: isaacsim.pip.onnx-1.0.1] startup
+[12.703s] [ext: omni.pip.compute-1.9.7] startup
+[12.704s] [ext: omni.isaac.core_archive-5.4.1] startup
+[12.707s] [ext: omni.kit.telemetry-0.5.2] startup
+[12.749s] [ext: omni.kit.loop-isaac-1.6.2] startup
+[12.752s] [ext: omni.kit.test-2.2.3] startup
+[13.160s] [ext: omni.materialx.libs-1.0.9] startup
+[13.173s] [ext: omni.gpucompute.plugins-0.0.0] startup
+[13.174s] [ext: omni.usd.config-1.0.8] startup
+[13.185s] [ext: omni.usd.libs-1.0.3] startup
+[13.293s] [ext: omni.iray.libs-0.0.1] startup
+[13.300s] [ext: omni.mdl-57.0.6] startup
+[13.504s] [ext: omni.mdl.neuraylib-0.2.23] startup
+[13.511s] [ext: omni.kit.usd.mdl-1.1.12] startup
+[13.672s] [ext: omni.appwindow-1.2.2] startup
+[13.676s] [ext: omni.kit.renderer.core-1.3.2] startup
+2026-12-01T17:40:00Z [13,854ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-01T17:40:00Z [13,854ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+[13.904s] [ext: omni.kit.renderer.capture-2.0.2] startup
+[13.909s] [ext: omni.kit.renderer.imgui-2.2.1] startup
+2026-12-01T17:40:00Z [13,889ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-01T17:40:00Z [13,889ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-01T17:40:00Z [13,892ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-01T17:40:00Z [13,892ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+[14.040s] [ext: omni.ui-3.3.10] startup
+[14.067s] [ext: omni.kit.mainwindow-1.0.4] startup
+[14.070s] [ext: carb.audio-0.1.0] startup
+[14.075s] [ext: omni.uiaudio-1.0.0] startup
+[14.077s] [ext: omni.kit.uiapp-0.0.0] startup
+[14.077s] [ext: omni.usd.schema.metrics.assembler-110.1.1] startup
+[14.083s] [ext: omni.usd.schema.audio-0.0.1] startup
+[14.088s] [ext: omni.usd_resolver-1.0.0] startup
+[14.093s] [ext: omni.usd.core-1.10.42] startup
+[14.098s] [ext: omni.metropolis.schema-0.0.3] startup
+[14.099s] [ext: isaacsim.anim.robot.schema-0.1.1] startup
+[14.101s] [ext: isaacsim.comWarning: Possible version incompatibility. Attempting to load carb::ujitso::IFactory with version v0.3 against v0.2.
+mon-6.2.0] startup
+[14.103s] [ext: omni.usd.schema.anim-0.0.1] startup
+[14.128s] [ext: omni.usd.schema.geospatial-0.0.1] startup
+[14.132s] [ext: omni.usd.schema.omnigraph-1.0.1] startup
+[14.141s] [ext: omni.usd.schema.semantics-0.0.0] startup
+[14.145s] [ext: omni.activity.core-1.0.4] startup
+[14.147s] [ext: omni.cubric-0.1.0] startup
+[14.147s] [ext: omni.graph.exec-0.9.6] startup
+[14.148s] [ext: omni.hydra.scene_delegate-0.3.5] startup
+[14.152s] [ext: usdrt.scenegraph-7.6.3] startup
+[14.197s] [ext: omni.hydra.usdrt_delegate-7.5.2] startup
+[14.206s] [ext: omni.inspect-1.0.2] startup
+[14.210s] [ext: omni.kit.actions.core-1.2.1] startup
+[14.217s] [ext: omni.kit.audiodeviceenum-1.0.2] startup
+[14.220s] [ext: omni.kit.commands-1.6.2] startup
+[14.237s] [ext: omni.kit.exec.core-0.13.6] startup
+[14.240s] [ext: omni.kit.usd_undo-0.1.8] startup
+[14.242s] [ext: omni.kit.window.popup_dialog-2.0.26] startup
+[14.257s] [ext: omni.kit.widget.connection_manager-1.0.4] startup
+[14.292s] [ext: omni.timeline-1.1.2] startup
+[14.295s] [ext: omni.usd-1.19.11] startup
+[14.430s] [ext: omni.graph.core-3.1.8] startup
+[14.434s] [ext: omni.kit.notification_manager-1.0.17] startup
+[14.442s] [ext: isaacsim.core.deprecation_manager-0.4.5] startup
+[14.447s] [ext: isaacsim.replicator.agent.schema-0.1.2] startup
+[14.449s] [ext: isaacsim.robot.schema-7.0.2] startup
+[14.460s] [ext: isaacsim.robot_motion.schema-0.2.2] startup
+[14.463s] [ext: omni.anim.behavior.schema-110.4.0] startup
+[14.465s] [ext: omni.anim.graph.schema-110.4.0] startup
+[14.467s] [ext: omni.anim.navigation.schema-110.4.0] startup
+[14.469s] [ext: omni.behavior.tree.schema-110.4.0] startup
+[14.472s] [ext: omni.isaac.ml_archive-3.4.0] startup
+[14.473s] [ext: omni.kit.asset_converter-6.1.0] startup
+[14.498s] [ext: omni.pip.cloud-1.5.7] startup
+[14.517s] [ext: omni.usd.schema.flow-110.0.0] startup
+[14.519s] [ext: omni.usd.schema.newton-1.5.0] startup
+[14.521s] [ext: omni.usd.schema.mujoco-1.1.4] startup
+[14.523s] [ext: omni.usd.schema.omni_dome_light-1.0.0] startup
+[14.525s] [ext: omni.usd.schema.omni_lens_distortion-1.0.0] startup
+[14.526s] [ext: omni.usd.schema.omni_projectors-1.0.0] startup
+[14.528s] [ext: omni.usd.schema.omni_sensors-0.0.0] startup
+[14.539s] [ext: omni.usd.schema.omniscripting-1.0.1] startup
+[14.545s] [ext: omni.usd.schema.physical_lighting-0.1.0] startup
+[14.551s] [ext: omni.usd.schema.physx-110.4.4] startup
+[14.592s] [ext: omni.usd.schema.render_settings.rtx-1.0.3] startup
+[14.599s] [ext: omni.usd.schema.usd_particle_field-1.0.0] startup
+[14.601s] [ext: omni.kit.menu.core-1.3.0] startup
+[14.606s] [ext: omni.kit.menu.utils-2.2.8] startup
+[14.656s] [ext: omni.kit.usd.layers-2.7.9] startup
+[14.697s] [ext: omni.kit.primitive.mesh-1.1.1] startup
+[14.719s] [ext: omni.kit.stage_template.core-1.1.23] startup
+[14.722s] [ext: omni.kit.stage_templates-2.0.3] startup
+[14.731s] [ext: omni.usd.metrics.assembler-110.1.2] startup
+[14.735s] [ext: omni.warp.core-1.17.0] startup
+[15.500s] [ext: isaacsim.core.experimental.utils-0.23.3] startup
+[15.503s] [ext: omni.convexdecomposition-110.4.4] startup
+[15.507s] [ext: omni.physics-110.4.4] startup
+[15.513s] [ext: omni.physx.gpu-110.4.4] startup
+[15.513s] [ext: omni.physx.foundation-110.4.4] startup
+[15.517s] [ext: omni.usdphysics-110.4.4] startup
+[15.520s] [ext: omni.physx.cooking-110.4.4] startup
+[15.525s] [ext: omni.physx-110.4.4] startup
+[15.554s] [ext: omni.physics.physx-110.4.4] startup
+[15.557s] [ext: omni.physics.stageupdate-110.4.4] startup
+[15.562s] [ext: omni.physics.tensors-110.4.4] startup
+[15.584s] [ext: omni.physx.tensors-110.4.4] startup
+[15.589s] [ext: omni.usdex.libs-3.0.0] startup
+[15.608s] [ext: isaacsim.core.simulation_manager-1.17.4] startup
+[15.657s] [ext: isaacsim.test.docstring-1.3.2] startup
+[15.697s] [ext: isaacsim.core.experimental.prims-1.12.1] startup
+[16.602s] [ext: isaacsim.core.experimental.primdata-0.3.6] startup
+[16.606s] [ext: omni.kit.clipboard-1.1.1] startup
+[16.608s] [ext: omni.kit.widget.context_menu-1.5.0] startup
+[16.620s] [ext: omni.kit.context_menu-1.10.0] startup
+[16.633s] [ext: omni.kit.helper.file_utils-0.1.10] startup
+[16.639s] [ext: omni.kit.widget.nucleus_info-2.0.2] startup
+[16.642s] [ext: omni.kit.search_core-1.0.8] startup
+[16.645s] [ext: omni.kit.widget.path_field-2.0.14] startup
+[16.652s] [ext: omni.kit.widget.browser_bar-2.0.11] startup
+[16.657s] [ext: omni.kit.widget.filebrowser-2.14.5] startup
+[16.695s] [ext: omni.kit.widget.nucleus_connector-2.4.0] startup
+[16.697s] [ext: omni.kit.widget.options_menu-1.1.7] startup
+[16.712s] [ext: omni.kit.widget.options_button-1.0.3] startup
+[16.714s] [ext: omni.kit.widget.search_delegate-1.0.10] startup
+[16.721s] [ext: omni.ui.scene-2.1.1] startup
+[16.731s] [ext: omni.kit.window.filepicker-3.0.18] startup
+[16.855s] [ext: omni.kit.window.file_importer-1.1.22] startup
+[16.861s] [ext: omni.kit.material.library-3.1.8] startup
+[16.902s] [ext: isaacsim.core.experimental.materials-0.11.1] startup
+[16.925s] [ext: isaacsim.core.experimental.objects-0.9.1] startup
+[17.361s] [ext: isaacsim.robot_motion.experimental.motion_generation-7.2.0] startup
+[17.430s] [ext: isaacsim.robot_motion.controllers-0.4.0] startup
+[17.463s] [ext: isaacsim.robot_motion.cumotion-1.5.0] startup
+[17.499s] [ext: isaacsim.core.version-2.2.1] startup
+[17.503s] [ext: isaacsim.app.about-2.3.2] startup
+[17.516s] [ext: isaacsim.asset.transformer-6.2.1] startup
+[17.532s] [ext: omni.scene.optimizer.core-110.3.1] startup
+[17.607s] [ext: isaacsim.asset.importer.utils-1.9.1] startup
+[17.626s] [ext: isaacsim.asset.exporter.urdf-2.2.10] startup
+[17.677s] [ext: isaacsim.asset.transformer.rules-1.7.25] startup
+[17.773s] [ext: isaacsim.asset.importer.mjcf-3.13.0] startup
+[17.780s] [ext: isaacsim.asset.importer.urdf-3.11.12] startup
+[17.802s] [ext: isaacsim.storage.native-1.12.2] startup
+[17.813s] [ext: omni.usd.metrics.assembler.physics-110.4.4] startup
+[17.826s] [ext: isaacsim.core.utils-4.1.9] startup
+[17.835s] [ext: isaacsim.core.prims-0.11.7] startup
+[21.088s] [ext: isaacsim.core.api-5.3.2] startup
+[21.156s] [ext: isaacsim.core.cloner-1.7.6] startup
+[21.163s] [ext: omni.graph.tools-1.81.0] startup
+[21.336s] [ext: omni.graph-1.142.6] startup
+[21.497s] [ext: isaacsim.core.experimental.actuators-0.2.1] startup
+[21.545s] [ext: omni.hydra.engine.stats-1.0.5] startup
+[21.550s] [ext: omni.hydra.rtx.shadercache.vulkan-1.0.0] startup
+[21.552s] [ext: omni.index.libs-392300.2120.0] startup
+[21.552s] [ext: omni.index-1.0.1] startup
+[21.553s] [ext: omni.ujitso.client-0.0.0] startup
+[21.554s] [ext: omni.usd.schema.playback-1.1.0] startup
+[21.556s] [ext: omni.volume-0.5.2] startup
+[21.563s] [ext: omni.hydra.rtx-1.0.5] startup
+2026-12-01T17:40:08Z [21,557ms] [Warning] [omni.log] Source: omni.hydra was already registered.
+[21.614s] [ext: omni.kit.hydra_texture-1.6.2] startup
+[21.621s] [ext: omni.kit.raycast.query-1.2.0] startup
+[21.629s] [ext: omni.kit.viewport.legacy_gizmos-1.0.24] startup
+[21.633s] [ext: omni.kit.viewport.registry-104.0.6] startup
+[21.636s] [ext: omni.kit.viewport.scene_camera_model-1.0.7] startup
+[21.641s] [ext: omni.kit.widget.viewport-110.0.1] startup
+[21.673s] [ext: omni.kit.window.drop_support-1.0.8] startup
+[21.676s] [ext: omni.kit.viewport.window-110.0.5] startup
+[21.752s] [ext: omni.kit.viewport.utility-2.1.2] startup
+[21.759s] [ext: isaacsim.core.rendering_manager-0.5.3] startup
+[21.771s] [ext: omni.graph.action_core-1.1.9] startup
+[21.777s] [ext: omni.graph.action_nodes_core-2.11.0] startup
+[21.782s] [ext: omni.graph.action_nodes-2.11.0] startup
+[21.934s] [ext: omni.graph.action-2.10.2] startup
+[21.937s] [ext: omni.graph.image.core-0.6.1] startup
+[21.939s] [ext: omni.graph.image.nodes-1.3.2] startup
+[21.941s] [ext: omni.graph.nodes_core-2.11.0] startup
+[21.950s] [ext: omni.graph.nodes-2.12.1] startup
+[21.959s] [ext: omni.kit.hotkeys.core-1.6.1] startup
+[21.961s] [ext: omni.kit.property.adapter.core-1.1.1] startup
+[21.968s] [ext: omni.kit.property.adapter.usd-1.0.6] startup
+[21.973s] [ext: omni.kit.widget.filter-1.1.9] startup
+[21.977s] [ext: omni.kit.widget.highlight_label-1.0.3] startup
+[21.981s] [ext: omni.kit.widget.searchfield-1.1.8] startup
+[21.989s] [ext: omni.kit.window.file_exporter-1.0.38] startup
+[21.995s] [ext: omni.kit.widget.stage-4.7.2] startup
+[22.062s] [ext: omni.kit.window.content_browser_registry-0.0.6] startup
+[22.066s] [ext: omni.kit.window.file-2.0.17] startup
+[22.087s] [ext: omni.kit.window.content_browser-3.1.14] startup
+[22.116s] [ext: omni.kit.window.property-1.15.2] startup
+[22.246s] [ext: omni.kit.property.usd-4.9.18] startup
+[22.359s] [ext: omni.graph.scriptnode-2.10.2] startup
+[22.381s] [ext: omni.kit.widget.searchable_combobox-1.0.7] startup
+[22.388s] [ext: omni.kit.widget.settings-2.0.1] startup
+[22.404s] [ext: omni.kit.window.preferences-1.8.5] startup
+[22.440s] [ext: omni.kit.viewport.menubar.core-110.0.4] startup
+[22.501s] [ext: omni.syntheticdata-0.6.17] startup
+[22.604s] [ext: omni.replicator.nv-1.1.7] startup
+[22.618s] [ext: omni.videoencoding-0.2.1] startup
+[22.628s] [ext: omni.replicator.core-1.13.38] startup
+2026-12-01T17:40:09Z [22,697ms] [Warning] [pxr.Semantics] pxr.Semantics is deprecated - please use Semantics instead
+2026-12-01T17:40:09Z [22,935ms] [Warning] [omni.replicator.core.scripts.extension] No material configuration file, adding configuration to material settings directly.
+[23.625s] [ext: isaacsim.core.nodes-5.10.15] startup
+[23.757s] [ext: isaacsim.core.throttling-2.3.7] startup
+[23.763s] [ext: omni.kit.manipulator.viewport-107.0.1] startup
+[23.769s] [ext: omni.graph.visualization.nodes-2.1.4] startup
+[23.836s] [ext: omni.kit.window.extensions-1.7.0] startup
+[23.892s] [ext: isaacsim.gui.components-1.8.9] startup
+[23.932s] [ext: isaacsim.examples.base-1.3.4] startup
+[23.941s] [ext: omni.kit.widget.zoombar-1.0.7] startup
+[23.945s] [ext: omni.kit.browser.core-2.3.18] startup
+[23.970s] [ext: omni.kit.browser.folder.core-2.0.3] startup
+[24.003s] [ext: omni.kit.widget.stage_icons-1.0.8] startup
+[24.006s] [ext: omni.kit.window.stage-2.6.4] startup
+[24.016s] [ext: omni.kit.menu.stage-1.2.7] startup
+[24.021s] [ext: omni.kit.usd.collect-3.0.7] startup
+[24.042s] [ext: omni.kit.widget.prompt-1.0.7] startup
+[24.046s] [ext: omni.kit.tool.collect-2.3.0] startup
+[24.070s] [ext: isaacsim.examples.browser-0.3.4] startup
+[24.081s] [ext: omni.kit.search.files-1.0.4] startup
+[24.085s] [ext: omni.kit.widget.calendar-1.0.9] startup
+[24.090s] [ext: omni.kit.widget.extended_searchfield-1.0.31] startup
+[24.134s] [ext: omni.simready.content.browser-0.3.10] startup
+[24.708s] [ext: isaacsim.gui.content_browser-0.5.1] startup
+[24.717s] [ext: omni.kit.selection-0.1.6] startup
+[24.723s] [ext: isaacsim.gui.menu-2.10.12] startup
+[24.761s] [ext: isaacsim.gui.property-1.6.4] startup
+[24.805s] [ext: omni.kit.viewport.actions-110.1.1] startup
+[24.818s] [ext: omni.kit.viewport.menubar.display-110.0.0] startup
+[24.824s] [ext: isaacsim.gui.sensors.icon-2.2.4] startup
+[24.837s] [ext: omni.behavior.scripting.core-110.4.0] startup
+[24.859s] [ext: isaacsim.replicator.behavior-1.6.2] startup
+[24.892s] [ext: isaacsim.replicator.experimental.domain_randomization-1.2.12] startup
+[24.958s] [ext: isaacsim.replicator.domain_randomization-1.2.4] startup
+[25.096s] [ext: isaacsim.replicator.writers-1.5.7] startup
+[25.221s] [ext: isaacsim.robot.experimental.wheeled_robots-0.2.17] startup
+[25.342s] [ext: isaacsim.robot.surface_gripper-3.7.1] startup
+[25.372s] [ext: isaacsim.robot.manipulators-3.4.5] startup
+[25.407s] [ext: isaacsim.robot.policy.examples-7.2.3] startup
+[25.542s] [ext: isaacsim.robot.wheeled_robots-5.2.5] startup
+[25.559s] [ext: isaacsim.robot.wheeled_robots.nodes-0.1.14] startup
+[25.651s] [ext: isaacsim.robot_motion.lula-4.1.4] startup
+[25.664s] [ext: isaacsim.robot_motion.motion_generation-9.0.0] startup
+[25.700s] [ext: omni.kit.numpy.common-0.1.3] startup
+[25.703s] [ext: omni.rtx.spg-0.4.0] startup
+[25.712s] [ext: omni.sensors.nv.camera-1.4.0] startup
+[25.723s] [ext: isaacsim.sensors.camera-1.7.13] startup
+[25.808s] [ext: isaacsim.sensors.experimental.physics-4.0.0] startup
+[25.836s] [ext: omni.sensors.net-1.4.0] startup
+[25.841s] [ext: omni.sensors.nv.common-3.4.0] startup
+[25.854s] [ext: omni.sensors.nv.materials-2.4.0] startup
+[25.860s] [ext: omni.sensors.nv.acoustic-3.4.0] startup
+[25.866s] [ext: omni.sensors.nv.ids-2.4.0] startup
+[25.870s] [ext: omni.sensors.nv.lidar-3.4.0] startup
+[25.877s] [ext: omni.sensors.nv.radar-3.4.0] startup
+[25.883s] [ext: isaacsim.sensors.experimental.rtx-2.0.1] startup
+[27.099s] [ext: isaacsim.sensors.physics.nodes-1.6.2] startup
+[27.113s] [ext: isaacsim.util.debug_draw-3.2.8] startup
+[27.125s] [ext: isaacsim.sensors.physx-2.5.7] startup
+[27.150s] [ext: isaacsim.sensors.rtx-15.17.5] startup
+[27.184s] [ext: isaacsim.simulation_app-2.19.0] startup
+[27.185s] [ext: omni.anim.curve.core-1.6.1] startup
+[27.228s] [ext: omni.graph.ui_nodes-2.11.2] startup
+[27.487s] [ext: omni.kit.manipulator.camera-110.1.1] startup
+[27.519s] [ext: omni.kit.manipulator.selector-1.1.4] startup
+[27.525s] [ext: omni.kit.manipulator.transform-107.0.1] startup
+[27.555s] [ext: omni.kit.widget.toolbar-2.1.0] startup
+[27.585s] [ext: omni.kit.manipulator.tool.snap-1.5.15] startup
+[27.604s] [ext: omni.kit.viewport.manipulator.transform-107.0.4] startup
+[27.613s] [ext: omni.kit.manipulator.prim.core-108.0.2] startup
+[27.648s] [ext: omni.kit.manipulator.prim.usd-107.0.3] startup
+[27.654s] [ext: omni.kit.manipulator.prim-108.0.0] startup
+[27.654s] [ext: omni.kit.manipulator.selection-110.1.0] startup
+[27.661s] [ext: omni.kit.menu.create-2.0.2] startup
+[27.667s] [ext: omni.kit.property.audio-1.0.18] startup
+[27.677s] [ext: omni.kit.property.camera-1.0.14] startup
+[27.683s] [ext: omni.kit.property.geometry-2.1.2] startup
+[27.699s] [ext: omni.kit.property.light-1.0.16] startup
+[27.763s] [ext: omni.kit.property.material-1.15.1] startup
+[27.807s] [ext: omni.kit.property.render-1.2.2] startup
+[27.811s] [ext: omni.kit.property.transform-1.6.13] startup
+[27.843s] [ext: omni.kit.property.bundle-1.5.3] startup
+[27.848s] [ext: omni.kit.usdz_export-1.1.1] startup
+[27.858s] [ext: omni.kit.tool.asset_importer-6.0.4] startup
+[27.893s] [ext: omni.kit.ui.actions-1.0.5] startup
+[27.899s] [ext: omni.kit.viewport.menubar.camera-107.0.16] startup
+[27.925s] [ext: omni.kit.viewport.menubar.lighting-107.3.4] startup
+[27.942s] [ext: omni.kit.viewport.menubar.render-110.1.1] startup
+[27.960s] [ext: omni.kit.viewport.menubar.settings-110.0.2] startup
+[27.984s] [ext: omni.kit.window.console-1.1.12] startup
+[27.999s] [ext: omni.kit.window.status_bar-0.1.11] startup
+[28.004s] [ext: omni.kit.window.toolbar-3.0.3] startup
+[28.009s] [ext: omni.ocio-0.1.1] startup
+[28.011s] [ext: omni.physx.commands-110.4.4] startup
+[28.037s] [ext: omni.replicator.replicator_yaml-2.0.12] startup
+[28.073s] [ext: omni.rtx.window.settings-0.8.5] startup
+[28.091s] [ext: omni.rtx.settings.core-0.7.2] startup
+[28.119s] [ext: omni.usd.metrics.assembler.ui-110.1.3] startup
+[28.142s] [ext: semantics.schema.editor-2.0.2] startup
+[28.155s] [ext: semantics.schema.property-2.0.2] startup
+[28.162s] [ext: omni.kit.menu.common-2.0.2] startup
+[28.167s] [ext: isaacsim.exp.base-6.2.0] startup
+[28.167s] [ext: isaacsim.exp.base.python-6.2.0] startup
+[28.171s] Simulation App Starting
+2026-12-01T17:40:14Z [28,153ms] [Warning] [carb.omniclient.plugin]  Main: core: Core::getServerInfo: rejecting empty URL as invalid
+[32.749s] Simulation App Startup Complete
+[32.802s] app ready
+Starting kit application with the following args:  ['/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py', '/isaac-sim/apps/isaacsim.exp.base.python.kit', '--/app/tokens/exe-path=/isaac-sim/kit', '--/persistent/app/viewport/displayOptions=3094', '--/rtx/materialDb/syncLoads=True', '--/rtx/hydra/materialSyncLoads=True', '--/omni/kit/plugin/syncUsdLoads=True', '--/app/renderer/resolution/width=1280', '--/app/renderer/resolution/height=720', '--/app/window/width=1440', '--/app/window/height=900', '--/renderer/multiGpu/enabled=True', '--/app/fastShutdown=True', '--/app/installSignalHandlers=0', '--ext-folder', '/isaac-sim/exts', '--ext-folder', '/isaac-sim/apps', '--/physics/cudaDevice=0', '--/plugins/carb.tasking.plugin/threadCount=8', '--/plugins/omni.tbb.globalcontrol/maxThreadCount=8', '--portable', '--no-window', '--/app/window/hideUi=1']
+Passing the following args to the base kit application:  ['--job', '/out/job.resolved.json', '--repo', '/work', '--out', '/out']
+Warp 1.17.0 initialized:
+   CUDA Toolkit 12.9, Driver 13.2
+   Devices:
+     "cpu"      : "x86_64"
+     "cuda:0"   : "NVIDIA L40S" (44 GiB, sm_89, mempool enabled)
+   Kernel cache:
+     /isaac-sim/.cache/warp/1.17.0
+[2026-12-01T17:40:19Z] task env (env_report) ...
+[2026-12-01T17:40:19Z] task env: INFO Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11
+[2026-12-01T17:40:19Z] task load (load_asset) ...
+[2026-12-01T17:40:23Z] task load: PASS 6 DOFs ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']; limits max err 8.35e-08 rad; drives 0
+[2026-12-01T17:40:23Z] task velocity_probe (velocity_limit_probe) ...
+[2026-12-01T17:40:25Z] task velocity_probe: PASS newton only -> newton:velocityLimit (rad/s); with physxJoint:maxJointVelocity also set -> physxJoint:maxJointVelocity (rad/s)
+[2026-12-01T17:40:25Z] task kinematics (kinematics_compare) ...
+2026-12-01T17:41:55Z [129,377ms] [Error] [omni.kit.app._impl] [py stderr]: watchdog: kinematics exceeded its timeout after 90 s
+main thread stack at timeout:
+  File "/work/scripts/gpu/run_job.py", line 1038, in <module>
+    main()
+  File "/work/scripts/gpu/run_job.py", line 1011, in main
+    row = TASKS[kind](ctx, tid, task["params"])
+  File "/work/scripts/gpu/run_job.py", line 724, in task_kinematics_compare
+    ctx.env.settle(2)
+  File "/work/scripts/gpu/run_job.py", line 537, in settle
+    self.app.update()
+  File "/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py", line 771, in update
+    self._app.update()
+2026-12-01T17:41:55Z [129,378ms] [Error] [omni.kit.app._impl] [py stderr]: 
+There was an error running python
+runner exit code: 1
+
+=== [17:41:57Z +140s] finalize (exit code so far: 1)
