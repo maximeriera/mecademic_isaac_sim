@@ -159,8 +159,14 @@ class SimulationApp:
     def close(self): pass
 
 
+VIEWPORT = types.SimpleNamespace(updates_enabled=True)
+
+
 def install():
     mod("omni")
+    mod("omni.kit")
+    mod("omni.kit.viewport")
+    mod("omni.kit.viewport.utility", get_active_viewport=lambda: VIEWPORT)
     mod("omni.usd", get_context=lambda: CTX)
     mod("omni.timeline", get_timeline_interface=lambda: TL())
     mod("omni.physx", get_physx_simulation_interface=lambda: Sim(), get_physx_interface=lambda: Physx())

@@ -608,11 +608,42 @@ class DryRenderer:
         pass
 
 
-class Env:
-    """Isaac Sim (dry=False) or pxr-only (dry=True) environment."""
+RENDER_KINDS = {"render_poses", "render_sweep"}
+MATERIAL_SYNC = ("/rtx/materialDb/syncLoads", "/rtx/hydra/materialSyncLoads")
 
-    def __init__(self, dry: bool, app=None):
-        self.dry, self.app = dry, app
+
+def rendering_off() -> list[str]:
+    """Stop RTX work in a process that only runs physics. Session 1 run 7: every hang was app.update() blocked on
+    "Waiting for RtPso async group async compilation" (RTX compiling the robot's shaders for the hidden viewport,
+    with sync material loads), up to 115 s, in tasks that render nothing. Returns what was done, for run.json."""
+    done = []
+    try:
+        from omni.kit.viewport.utility import get_active_viewport
+        vp = get_active_viewport()
+        if vp is None:
+            done.append("no active viewport")
+        else:
+            vp.updates_enabled = False
+            done.append(f"viewport updates_enabled={vp.updates_enabled}")
+    except Exception as e:
+        done.append(f"viewport: {e!r}"[:160])
+    try:
+        import carb.settings
+        s = carb.settings.get_settings()
+        for key in MATERIAL_SYNC:
+            s.set_bool(key, False)
+        done.append(f"{', '.join(MATERIAL_SYNC)} = False")
+    except Exception as e:
+        done.append(f"material sync loads: {e!r}"[:160])
+    return done
+
+
+class Env:
+    """Isaac Sim (dry=False) or pxr-only (dry=True) environment. render=False: a physics-only process."""
+
+    def __init__(self, dry: bool, app=None, render: bool = True):
+        self.dry, self.app, self.render = dry, app, render
+        self.rendering_log = []
 
     def new_stage(self, asset_usd: str):
         from pxr import Usd
@@ -623,6 +654,9 @@ class Env:
             import omni.usd
             ctx = omni.usd.get_context()
             ctx.new_stage()
+            if not self.render:
+                self.rendering_log = rendering_off()     # the new stage may come with a new viewport
+                print(f"[{utc()}] rendering off for this physics-only process: {self.rendering_log}", flush=True)
             self.app.update()
             stage = ctx.get_stage()
         setup_stage(stage, asset_usd)
@@ -1485,6 +1519,8 @@ def main(argv=None):
         dog.on_timeout = lambda: copy_kit_log(out, kit_log)
     app = None
     t0 = time.monotonic()
+    render = any(t["kind"] in RENDER_KINDS for t in tasks)     # physics-only processes do no RTX work
+    rendering = []
     if not a.dry_run:
         dog.arm("startup", job["startup_timeout_s"])
         try:
@@ -1492,8 +1528,11 @@ def main(argv=None):
                 from isaacsim import SimulationApp
             except ImportError:
                 from omni.isaac.kit import SimulationApp      # pre-4.5 fallback
-            app = SimulationApp({"headless": True})
-            report.set_startup({"status": "PASS", "duration_s": round(time.monotonic() - t0, 1)})
+            app = SimulationApp({"headless": True} if render else {"headless": True, "sync_loads": False})
+            if not render:
+                rendering = ["SimulationApp sync_loads=False"] + rendering_off()
+            report.set_startup({"status": "PASS", "duration_s": round(time.monotonic() - t0, 1),
+                                "rendering": "on (render task)" if render else rendering})
         except Exception:
             err = traceback.format_exc()
             report.set_startup({"status": "ERROR", "duration_s": round(time.monotonic() - t0, 1), "error": err})
@@ -1506,7 +1545,7 @@ def main(argv=None):
         report.set_startup({"status": "DRY", "duration_s": 0.0})
     report.write()
 
-    env = Env(a.dry_run, app)
+    env = Env(a.dry_run, app, render=render)
     ctx = Ctx(env, job, repo, out)
     ctx.one_task = a.one_task
     for task in tasks:

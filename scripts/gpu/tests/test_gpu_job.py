@@ -164,8 +164,11 @@ def test_session_02_isaac_paths_on_fake_physx(tmp_path):
     r = subprocess.run([sys.executable, str(REPO / "scripts/gpu/tests/fake_isaac.py"), "--job", str(path),
                         "--out", str(tmp_path / "out"), "--only", ids, "--repo", str(REPO)],
                        capture_output=True, text=True, timeout=600)
-    rows = {t["id"]: t for t in json.loads((tmp_path / "out/run.json").read_text())["tasks"]}
+    run = json.loads((tmp_path / "out/run.json").read_text())
+    rows = {t["id"]: t for t in run["tasks"]}
     assert set(rows) == set(ids.split(",")), r.stdout[-2000:] + r.stderr[-2000:]
+    # physics-only process: no RTX work (session 1 run 7 hung on RTX shader compiles in physics tasks)
+    assert "viewport updates_enabled=False" in run["startup"]["rendering"], run["startup"]
     assert all(t["status"] != "ERROR" for t in rows.values()), {k: t.get("error") for k, t in rows.items()}
     assert rows["dynamics"]["status"] == "PASS"
     assert rows["dynamics"]["metrics"]["physx_gravity_forces_are"].startswith("holding")

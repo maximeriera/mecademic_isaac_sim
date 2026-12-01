@@ -87,7 +87,7 @@ per joint + gravity from the same CPU model), so the plumbing is tested before a
 
 ## One process per task
 
-`bootstrap.sh` starts a fresh Isaac Sim container for each task (`run_job.py --resume --one-task`), about 35 s of startup each. In session 1 on Isaac Sim 6.2, the first `app.update()` after a physics task's teardown hung repeatedly whatever the teardown did; each task passed when it ran first in its process. The loop stops when nothing is pending, at the `timeouts_s.run` deadline, or when a process records no task (startup failure). Each process copies its Kit log to `kit-<task>[-<attempt>].log`, also when the watchdog ends it. Render tasks read the joints from a pxr-only stage, so each process opens exactly one Kit stage.
+`bootstrap.sh` starts a fresh Isaac Sim container for each task (`run_job.py --resume --one-task`), about 35 s of startup each. In session 1 on Isaac Sim 6.2, `app.update()` hung repeatedly, first seen after physics teardowns. The per-process Kit logs of run 7 showed the cause: RTX compiling the robot's shaders for the hidden viewport ("Waiting for RtPso async group async compilation", up to 115 s), which a sync material load makes every update wait for, in tasks that render nothing. A retry passed once the shaders were compiled. Processes whose tasks do not render now start with `sync_loads=False` and the viewport's updates off (`run.json` → `startup.rendering`). The loop stops when nothing is pending, at the `timeouts_s.run` deadline, or when a process records no task (startup failure). Each process copies its Kit log to `kit-<task>[-<attempt>].log`, also when the watchdog ends it. Render tasks read the joints from a pxr-only stage, so each process opens exactly one Kit stage.
 
 ## Exit codes
 
