@@ -78,13 +78,31 @@ def test_runner_resume_runs_only_missing_tasks(tmp_path):
     p.write_text(json.dumps(run))
     r = subprocess.run(run_job + ["--only", "env,load,kinematics", "--resume"], capture_output=True, text=True,
                        timeout=300)
-    assert r.returncode == 1, r.stdout + r.stderr       # the earlier TIMEOUT still fails the run
+    assert r.returncode == 0, r.stdout + r.stderr       # load is retried once (and passes), env is not rerun
+    assert "retrying after a timeout: load" in r.stdout
     run = json.loads(p.read_text())
     assert [t["id"] for t in run["tasks"]] == ["env", "load", "kinematics"]
-    assert run["tasks"][1]["status"] == "TIMEOUT" and run["tasks"][2]["status"] == "DRY"
+    load = run["tasks"][1]
+    assert load["status"] == "DRY" and load["attempt"] == 2 and load["previous_attempt"]["status"] == "TIMEOUT"
     assert len(run["restarts"]) == 1 and run["restarts"][0]["startup"]["status"] == "DRY"
-    assert run["startup"]["status"] == "DRY" and run["exit_code"] == 1
+    assert run["startup"]["status"] == "DRY" and run["exit_code"] == 0
     assert "Restarted" in (tmp_path / "summary.md").read_text()
+
+    run["tasks"][1] = {"id": "load", "kind": "load_asset", "status": "TIMEOUT", "attempt": 2}   # hung twice
+    run["exit_code"] = 3
+    p.write_text(json.dumps(run))
+    r = subprocess.run(run_job + ["--only", "env,load,kinematics", "--resume"], capture_output=True, text=True,
+                       timeout=300)
+    assert r.returncode == 1 and "running 0" in r.stdout, r.stdout + r.stderr     # no third attempt
+
+
+def test_pending_tasks_rule():
+    sys.path.insert(0, str(REPO / "scripts/gpu"))
+    import run_job
+    job = [{"id": i} for i in ("a", "b", "c", "d")]
+    rows = [{"id": "a", "status": "PASS"}, {"id": "b", "status": "TIMEOUT"},
+            {"id": "c", "status": "TIMEOUT", "attempt": 2}]
+    assert [t["id"] for t in run_job.pending_tasks(rows, job)] == ["b", "d"]
 
 
 def test_watchdog_stack_names_the_blocking_line():
@@ -141,6 +159,7 @@ def remote(tmp_path_factory):
     shutil.copytree(REPO / "scripts", src / "scripts", ignore=ign)
     shutil.copytree(REPO / "jobs", src / "jobs")
     shutil.copytree(REPO / "usd", src / "usd")
+    shutil.copy(REPO / ".gitattributes", src / ".gitattributes")   # LF scripts in clones, as in the real repo
     (src / "sources/meca500").mkdir(parents=True)
     shutil.copy(REPO / "sources/meca500/spec.yaml", src / "sources/meca500/spec.yaml")
     git("init", "-q", "-b", "main", cwd=src)
@@ -150,7 +169,7 @@ def remote(tmp_path_factory):
     return base
 
 
-def run_bootstrap(remote, *extra, env_extra=None):
+def run_bootstrap(remote, *extra, env_extra=None, script=None):
     work = remote / f"work{len(list(remote.glob('work*')))}"
     env = dict(os.environ)
     fakebin = REPO / "scripts/gpu/tests/fakebin"
@@ -161,7 +180,7 @@ def run_bootstrap(remote, *extra, env_extra=None):
     # Re-exec this same bash ($BASH) with its own bin dir on PATH: on Windows a bare `bash` can resolve to
     # the WSL launcher in System32, and Git's coreutils are not on the Windows PATH.
     cmd =[BASH, "-c", 'export PATH="$(cygpath -u "$FAKEBIN" 2>/dev/null || echo "$FAKEBIN"):${BASH%/*}:$PATH"; exec "$BASH" "$@"',
-           "_", str(REPO / "scripts/gpu/bootstrap.sh"), "--repo", url, "--job", "jobs/session_01.yaml",
+           "_", str(script or REPO / "scripts/gpu/bootstrap.sh"), "--repo", url, "--job", "jobs/session_01.yaml",
            "--workdir", str(work), *extra]
     env["FAKEBIN"] = str(fakebin)
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
@@ -198,7 +217,7 @@ def test_bootstrap_restarts_after_a_task_timeout(remote):
     before = set(remote_branches(remote))
     r, _ = run_bootstrap(remote, "--accept-eula", env_extra={"FAKE_TIMEOUT_ONCE": "1"})
     log = r.stdout + r.stderr
-    assert r.returncode == 1, log                       # load timed out: the run fails, but finishes
+    assert r.returncode == 0, log                       # load hung once, then passed when retried
     assert "restarting the container" in log, log
     br = (set(remote_branches(remote)) - before).pop()
     files = subprocess.run(["git", "--git-dir", str(remote / "remote.git"), "ls-tree", "-r", "--name-only", br],
@@ -207,8 +226,19 @@ def test_bootstrap_restarts_after_a_task_timeout(remote):
     run = json.loads(subprocess.run(["git", "--git-dir", str(remote / "remote.git"), "show", f"{br}:{run_path}"],
                                     capture_output=True, text=True, check=True).stdout)
     status = {t["id"]: t["status"] for t in run["tasks"]}
-    assert status == {"env": "INFO", "load": "TIMEOUT", "stills": "DRY"}, status
+    assert status == {"env": "INFO", "load": "DRY", "stills": "DRY"}, status
     assert len(run["restarts"]) == 1
+    assert next(t for t in run["tasks"] if t["id"] == "load")["attempt"] == 2
+
+
+@needs_bash
+def test_bootstrap_reexecs_the_repo_copy(remote, tmp_path):
+    stale = tmp_path / "bootstrap.sh"                  # what an instance keeps from an earlier session
+    stale.write_bytes((REPO / "scripts/gpu/bootstrap.sh").read_bytes() + b"\n# older copy\n")
+    r, _ = run_bootstrap(remote, "--check-only", script=stale)
+    log = r.stdout + r.stderr
+    assert r.returncode == 0, log
+    assert "re-running the repo's version" in log and log.count("check-only: host, clone and job are OK") == 1, log
 
 
 @needs_bash
@@ -238,4 +268,5 @@ def test_bootstrap_check_only(remote):
     before = set(remote_branches(remote))
     r, _ = run_bootstrap(remote, "--check-only")
     assert r.returncode == 0, r.stdout + r.stderr
+    assert "re-running" not in r.stdout + r.stderr     # same script as the repo's: no self-update
     assert set(remote_branches(remote)) == before

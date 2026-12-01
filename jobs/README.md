@@ -39,7 +39,8 @@ Also check on the day:
 1. Give the instance push access to the repository. Use a deploy key with write access, or a
    fine-grained token for this repository only, stored in git's credential helper. Never put
    credentials in the job file or on the command line.
-2. Copy `scripts/gpu/bootstrap.sh` to the instance (scp, or download the raw file), then:
+2. Copy `scripts/gpu/bootstrap.sh` to the instance (scp, or download the raw file). An older copy is fine:
+   after the clone it re-runs the repo's version if they differ. Then:
 
    ```bash
    bash bootstrap.sh --repo <git URL> --job jobs/session_01.yaml --accept-eula --check-only
@@ -79,7 +80,7 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | 0 | All tasks passed | yes |
 | 1 | Some task FAIL/ERROR (others still ran) | yes |
 | 2 | Isaac Sim did not start (traceback in `run.json`) | yes |
-| 3 | A task or startup exceeded its timeout (runner watchdog). The row's `stack` field shows the Python line that blocked. After a task timeout the bootstrap restarts the container (`run_job.py --resume`, up to 3 times) for the tasks not yet run, so the session usually ends with exit 1 and that task marked TIMEOUT | yes |
+| 3 | A task or startup exceeded its timeout (runner watchdog). The row's `stack` field shows the Python line that blocked. After a task timeout the bootstrap restarts the container (`run_job.py --resume`, up to 3 times): the timed-out task is retried once, first in the fresh process (`attempt`, `previous_attempt` in its row), then the tasks not yet run. A pass on retry points at state left by earlier tasks | yes |
 | 10 | Bad arguments, host check failed (GPU, docker, disk, EULA flag) | no (nothing ran) |
 | 11 / 12 | Clone failed / job file invalid | no |
 | 13 | Image pull failed (wrong tag, login, timeout) | yes (log only) |

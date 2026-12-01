@@ -40,6 +40,15 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "checks")]
 
 OK_STATUSES = {"PASS", "INFO", "SKIPPED", "DRY"}
+MAX_ATTEMPTS = 2      # a task that hit the watchdog is retried once, first thing in the restarted process
+
+
+def pending_tasks(run_tasks: list, job_tasks: list) -> list:
+    """Job tasks still to run on --resume: never recorded, or TIMEOUT with attempts left.
+    bootstrap.sh applies the same rule on the host (it cannot import this module) to decide on a restart."""
+    rows = {t["id"]: t for t in run_tasks}
+    return [t for t in job_tasks if t["id"] not in rows
+            or (rows[t["id"]]["status"] == "TIMEOUT" and rows[t["id"]].get("attempt", 1) < MAX_ATTEMPTS)]
 
 
 def utc():
@@ -78,8 +87,8 @@ class Report:
             self.data = {"job": job["name"], "session": job["session"], "dry_run": dry, "started_utc": utc(),
                          "finished_utc": None, "exit_code": None, "startup": None, "tasks": []}
 
-    def done_ids(self):
-        return {t["id"] for t in self.data["tasks"]}
+    def row(self, tid):
+        return next((t for t in self.data["tasks"] if t["id"] == tid), None)
 
     def set_startup(self, info):
         if self.resumed:
@@ -128,8 +137,9 @@ class Watchdog:
         self.shutdown_code = None
         threading.Thread(target=self._loop, daemon=True).start()
 
-    def arm(self, label, seconds, kind="?"):
-        self.label, self.kind, self.started, self.deadline = label, kind, time.monotonic(), time.monotonic() + seconds
+    def arm(self, label, seconds, kind="?", extra=None):
+        self.label, self.kind, self.extra = label, kind, extra or {}
+        self.started, self.deadline = time.monotonic(), time.monotonic() + seconds
 
     def disarm(self):
         self.deadline = None
@@ -153,7 +163,7 @@ class Watchdog:
                     if self.label == "startup":
                         self.report.set_startup({"status": "TIMEOUT", "error": msg, "stack": stack})
                     else:
-                        self.report.task({"id": self.label, "kind": self.kind, "status": "TIMEOUT", "error": msg,
+                        self.report.task({"id": self.label, "kind": self.kind, **self.extra, "status": "TIMEOUT", "error": msg,
                                           "stack": stack})
                     self.report.data["finished_utc"] = utc()
                     self.report.data["exit_code"] = 3
@@ -720,8 +730,9 @@ def task_kinematics_compare(ctx: Ctx, tid, p):
     from scene import add_physics_scene, sample_configs, set_self_collisions
     stage = ctx.env.new_stage(ctx.asset_usd)
     add_physics_scene(stage, p["physics_hz"], 0.0)          # no gravity, no drives: nothing moves the arm
+    ctx.env.settle(1)                                        # separate settles: a hang's stack names the edit
     set_self_collisions(stage, False)                        # random configs may self-intersect
-    ctx.env.settle(2)
+    ctx.env.settle(1)
     chain = ctx.chain(stage)
     phys = ctx.env.physics(stage, chain, p["physics_hz"])
     try:
@@ -973,9 +984,10 @@ def main(argv=None):
 
     report = Report(out, job, a.dry_run, resume=a.resume)
     if report.resumed:
-        done = report.done_ids()
-        tasks = [t for t in tasks if t["id"] not in done]
-        print(f"[{utc()}] resuming: {len(done)} task(s) already recorded, {len(tasks)} to run", flush=True)
+        tasks = pending_tasks(report.data["tasks"], tasks)
+        retry = [t["id"] for t in tasks if report.row(t["id"])]
+        print(f"[{utc()}] resuming: {len(report.data['tasks'])} task(s) recorded; running {len(tasks)}"
+              + (f", retrying after a timeout: {', '.join(retry)}" if retry else ""), flush=True)
     dog = Watchdog(report)
     app = None
     t0 = time.monotonic()
@@ -1005,14 +1017,16 @@ def main(argv=None):
     for task in tasks:
         tid, kind = task["id"], task["kind"]
         print(f"[{utc()}] task {tid} ({kind}) ...", flush=True)
-        dog.arm(tid, task["timeout_s"], kind)
+        prev = report.row(tid)                              # set when retrying a task that timed out
+        extra = {"attempt": prev.get("attempt", 1) + 1, "previous_attempt": prev} if prev else {}
+        dog.arm(tid, task["timeout_s"], kind, extra)
         t1 = time.monotonic()
         try:
             row = TASKS[kind](ctx, tid, task["params"])
         except Exception:
             row = {"status": "ERROR", "error": traceback.format_exc()}
         dog.disarm()
-        row = {"id": tid, "kind": kind, "duration_s": round(time.monotonic() - t1, 1)} | row
+        row = {"id": tid, "kind": kind, "duration_s": round(time.monotonic() - t1, 1)} | extra | row
         report.task(row)
         print(f"[{utc()}] task {tid}: {row['status']} {row.get('summary', '')}", flush=True)
         if row["status"] == "ERROR":

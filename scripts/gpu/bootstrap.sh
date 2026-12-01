@@ -205,6 +205,17 @@ fi
 phase "clone $REPO_URL ($REF)"
 timeout "$CLONE_TIMEOUT_S" git clone -q --depth 1 --branch "$REF" "$REPO_URL" "$REPO_DIR" || die 11 "git clone failed or timed out"
 echo "commit $(git -C "$REPO_DIR" rev-parse HEAD)"
+
+# The copy of this script on the instance can be older than the repo's. Run the repo's version instead, so
+# the bootstrap always matches the runner it starts. Once only: the re-run's $0 is the repo copy itself.
+REPO_BOOTSTRAP="$REPO_DIR/scripts/gpu/bootstrap.sh"
+if [ -z "${BOOTSTRAP_REEXEC:-}" ] && [ -f "$REPO_BOOTSTRAP" ] && ! cmp -s "$0" "$REPO_BOOTSTRAP"; then
+  phase "this bootstrap.sh differs from the repo's copy at $REF: re-running the repo's version (new log file)"
+  export BOOTSTRAP_REEXEC=1
+  trap - EXIT
+  sleep 1                                    # the re-run's RUN_ID (seconds) must differ from this one
+  exec bash "$REPO_BOOTSTRAP" "${ARGS[@]}"
+fi
 [ -f "$REPO_DIR/$JOB" ] || die 12 "job file not found in the repo: $JOB"
 
 phase "validate $JOB"
@@ -286,9 +297,10 @@ run, job = (json.load(open(p)) for p in sys.argv[1:3])
 rows = run.get("tasks", [])
 if run.get("exit_code") != 3 or not rows or rows[-1].get("status") != "TIMEOUT":
     print(0)
-else:
-    done = {t["id"] for t in rows}
-    print(sum(1 for t in job["tasks"] if t["id"] not in done))
+else:                                          # same rule as run_job.pending_tasks (MAX_ATTEMPTS = 2)
+    by_id = {t["id"]: t for t in rows}
+    print(sum(1 for t in job["tasks"] if t["id"] not in by_id
+              or (by_id[t["id"]]["status"] == "TIMEOUT" and by_id[t["id"]].get("attempt", 1) < 2)))
 PY
 }
 
