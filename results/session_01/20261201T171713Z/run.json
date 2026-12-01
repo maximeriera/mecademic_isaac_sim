@@ -1,0 +1,87 @@
+{
+  "job": "pipeline-check",
+  "session": 1,
+  "dry_run": false,
+  "started_utc": "2026-12-01T17:22:18Z",
+  "finished_utc": "2026-12-01T17:26:19Z",
+  "exit_code": 3,
+  "startup": {
+    "status": "PASS",
+    "duration_s": 53.7
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "duration_s": 0.0,
+      "status": "INFO",
+      "summary": "Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11",
+      "metrics": {
+        "python": "3.12.14",
+        "platform": "Linux-6.8.0-1069-aws-x86_64-with-glibc2.39",
+        "dry_run": false,
+        "isaac_sim_version": [
+          "6.2.0",
+          "rc.14",
+          "6",
+          "2",
+          "0",
+          "rc",
+          "14",
+          "release.52805.02189a84.gl"
+        ],
+        "isaac_sim_version_file": "6.2.0-rc.14+release.52805.02189a84.gl",
+        "kit_version": "110.4.0+feature.386251.187cf21b.gl",
+        "renderer": null,
+        "nvidia_smi": "NVIDIA L40S, 595.112.07, 46068 MiB",
+        "modules": {
+          "pxr": true,
+          "omni.physics.tensors": true,
+          "omni.physx": true,
+          "omni.replicator.core": true,
+          "omni.timeline": true,
+          "isaacsim.core.api": true,
+          "isaacsim.core.prims": true,
+          "isaacsim.core.experimental.prims": true,
+          "yaml": true,
+          "PIL": true
+        },
+        "usd_version": "0.25.11"
+      }
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "duration_s": 3.9,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 870, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 492, in task_load_asset\n    phys = ctx.env.physics(stage, chain, 60)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 413, in physics\n    return IsaacPhysics(self.app, str(root.GetPath()), hz)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 153, in __init__\n    self.view = tensors.create_simulation_view(\"numpy\")\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/isaac-sim/extscache/omni.physics.tensors-110.4.4+110.4.0.lx64.r.cp312.u7f4/omni/physics/tensors/api.py\", line 40, in create_simulation_view\n    raise Exception(f\"Failed to create simulation view with backend '{backend}'\")\nException: Failed to create simulation view with backend 'physx'\n"
+    },
+    {
+      "id": "velocity_probe",
+      "kind": "velocity_limit_probe",
+      "duration_s": 0.6,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 870, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 557, in task_velocity_limit_probe\n    phys = ctx.env.physics(stage, chain, 60)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 413, in physics\n    return IsaacPhysics(self.app, str(root.GetPath()), hz)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 153, in __init__\n    self.view = tensors.create_simulation_view(\"numpy\")\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/isaac-sim/extscache/omni.physics.tensors-110.4.4+110.4.0.lx64.r.cp312.u7f4/omni/physics/tensors/api.py\", line 40, in create_simulation_view\n    raise Exception(f\"Failed to create simulation view with backend '{backend}'\")\nException: Failed to create simulation view with backend 'physx'\n"
+    },
+    {
+      "id": "kinematics",
+      "kind": "kinematics_compare",
+      "duration_s": 1.1,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 870, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 592, in task_kinematics_compare\n    phys = ctx.env.physics(stage, chain, p[\"physics_hz\"])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 413, in physics\n    return IsaacPhysics(self.app, str(root.GetPath()), hz)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 153, in __init__\n    self.view = tensors.create_simulation_view(\"numpy\")\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/isaac-sim/extscache/omni.physics.tensors-110.4.4+110.4.0.lx64.r.cp312.u7f4/omni/physics/tensors/api.py\", line 40, in create_simulation_view\n    raise Exception(f\"Failed to create simulation view with backend '{backend}'\")\nException: Failed to create simulation view with backend 'physx'\n"
+    },
+    {
+      "id": "passive_drop",
+      "kind": "passive_drop",
+      "duration_s": 1.7,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 870, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 637, in task_passive_drop\n    phys = ctx.env.physics(stage, chain, p[\"physics_hz\"])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 413, in physics\n    return IsaacPhysics(self.app, str(root.GetPath()), hz)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 153, in __init__\n    self.view = tensors.create_simulation_view(\"numpy\")\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/isaac-sim/extscache/omni.physics.tensors-110.4.4+110.4.0.lx64.r.cp312.u7f4/omni/physics/tensors/api.py\", line 40, in create_simulation_view\n    raise Exception(f\"Failed to create simulation view with backend '{backend}'\")\nException: Failed to create simulation view with backend 'physx'\n"
+    },
+    {
+      "id": "stills",
+      "kind": "?",
+      "status": "TIMEOUT",
+      "error": "watchdog: stills exceeded its timeout after 180 s"
+    }
+  ]
+}
