@@ -140,6 +140,46 @@ def test_runner_rejects_pose_outside_limits(tmp_path):
     assert row["status"] == "FAIL" and "joint_2" in row["summary"]
 
 
+def test_session_02_is_valid():
+    assert jobfile.validate(jobfile.load(REPO / "jobs/session_02.yaml")) == []
+
+
+def test_session_02_isaac_paths_on_fake_physx(tmp_path):
+    """The non-dry code of the session 2 tasks (tensor API names, units, gain hand-over between tasks) against a
+    fake PhysX; see fake_isaac.py. Shortened grids keep it quick."""
+    job = jobfile.load(REPO / "jobs/session_02.yaml")
+    for t in job["tasks"]:
+        p = t.setdefault("params", {})
+        if t["kind"] == "dynamics_compare":
+            p["samples"] = 5
+        if t["kind"] == "joint_range_probe":
+            p["targets_deg"], p["settle_s"] = [400], 1.5
+        if t["kind"] == "drive_step_response":
+            p["natural_freq_hz"], p["record_s"], p["hold_s"] = [10, 80], 0.15, 0.05
+        if t["kind"] == "trajectory_tracking":
+            p["speed_frac"], p["pause_s"] = [1.0], 0.05
+    path = tmp_path / "job.yaml"
+    path.write_text(yaml.safe_dump(job))
+    ids = "dynamics,j6_range,step,tracking_ff,tracking_noff"
+    r = subprocess.run([sys.executable, str(REPO / "scripts/gpu/tests/fake_isaac.py"), "--job", str(path),
+                        "--out", str(tmp_path / "out"), "--only", ids, "--repo", str(REPO)],
+                       capture_output=True, text=True, timeout=600)
+    rows = {t["id"]: t for t in json.loads((tmp_path / "out/run.json").read_text())["tasks"]}
+    assert set(rows) == set(ids.split(",")), r.stdout[-2000:] + r.stderr[-2000:]
+    assert all(t["status"] != "ERROR" for t in rows.values()), {k: t.get("error") for k, t in rows.items()}
+    assert rows["dynamics"]["status"] == "PASS"
+    assert rows["dynamics"]["metrics"]["physx_gravity_forces_are"].startswith("holding")
+    assert rows["j6_range"]["metrics"]["physx_limits_deg"][1] > 35999
+    assert abs(rows["j6_range"]["metrics"]["drive"][0]["reached_deg"] - 400) < 1.0
+    assert abs(rows["step"]["metrics"]["gain_units"]["ratio"] - 180 / 3.141592653589793) < 1e-3
+    rec = rows["step"]["metrics"]["recommended"]
+    assert set(rec) == {f"joint_{i}" for i in range(1, 7)}
+    assert rows["tracking_ff"]["metrics"]["gains_source"] == "step (recommended)"
+    ff = rows["tracking_ff"]["metrics"]["runs"]["1"]["max_flange_err_mm"]
+    noff = rows["tracking_noff"]["metrics"]["runs"]["1"]["max_flange_err_mm"]
+    assert ff < noff                                         # gravity feedforward helps even on the toy model
+
+
 def test_lighting_presets_replace_the_lights():
     from pxr import Usd, UsdLux
     import scene

@@ -324,6 +324,41 @@ class IsaacPhysics:
     def read(self, name):
         return np.asarray(getattr(self.art, name)(), dtype=float)[0]
 
+    # --- drives and dynamics (session 2). Joint quantities in rad, rad/s, N m; gains per rad.
+
+    def get_qd(self):
+        return np.asarray(self.art.get_dof_velocities(), dtype=float)[0]
+
+    def set_targets(self, q, qd=None):
+        self._set(self.art.set_dof_position_targets, q)
+        self._set(self.art.set_dof_velocity_targets, np.zeros(len(self.dof_names)) if qd is None else qd)
+
+    def set_efforts(self, tau):
+        self._set(_attr(self.art, "set_dof_actuation_forces", "set_dof_efforts"), tau)
+
+    def gain_scale(self, usd_stiffness_per_deg):
+        """Tensor stiffness units: read back what the USD drives were authored with (per degree). Returns the
+        factor f with tensor value = K_per_rad * f (1.0 if the tensor API is per rad, pi/180 if per degree)."""
+        k = self.read("get_dof_stiffnesses")
+        ratio = float(np.median(k / usd_stiffness_per_deg))
+        self.gain_units = {"usd_per_deg": usd_stiffness_per_deg, "tensor_read": k.tolist(), "ratio": ratio}
+        return ratio * math.pi / 180.0
+
+    def set_gains(self, K_per_rad, D_per_rad, scale):
+        self._set(self.art.set_dof_stiffnesses, np.asarray(K_per_rad, float) * scale)
+        self._set(self.art.set_dof_dampings, np.asarray(D_per_rad, float) * scale)
+
+    def gravity_forces(self):
+        return self.read_any("get_generalized_gravity_forces", "get_gravity_compensation_forces")
+
+    def mass_matrix(self):
+        M = self.read_any("get_generalized_mass_matrices", "get_mass_matrices")
+        n = len(self.dof_names)
+        return M.reshape(n, n) if M.size == n * n else M
+
+    def read_any(self, *names):
+        return np.asarray(_attr(self.art, *names)(), dtype=float)[0]
+
     def stop(self):
         """Tear down in the reverse order of setup; safe on a partly built object and more than once.
 
@@ -396,6 +431,37 @@ class DryPhysics:
 
     def step(self, n=1):
         pass
+
+    # --- drives and dynamics: ideal tracking, CPU rigid-body model (the dry run checks plumbing, not dynamics)
+    dt = 1.0 / 240
+
+    def get_qd(self):
+        return np.zeros(len(self.dof_names))
+
+    def set_targets(self, q, qd=None):
+        self.q = np.asarray(q, float).copy()
+
+    def set_efforts(self, tau):
+        pass
+
+    def gain_scale(self, usd_stiffness_per_deg):
+        self.gain_units = {"dry run": "assumed per rad"}
+        return 1.0
+
+    def set_gains(self, K_per_rad, D_per_rad, scale):
+        pass
+
+    def _model(self):
+        from scene import body_inertials, joint_dynamics
+        return joint_dynamics(self.chain, body_inertials(self.stage), dict(zip(self.dof_names, self.q)))
+
+    def gravity_forces(self):
+        d = self._model()
+        return np.array([d[n]["hold_Nm"] for n in self.dof_names])
+
+    def mass_matrix(self):
+        d = self._model()
+        return np.diag([d[n]["inertia_kgm2"] for n in self.dof_names])
 
     def read(self, name):
         n = len(self.dof_names)
@@ -621,6 +687,23 @@ class Ctx:
     def chain(self, stage):
         from fk import UsdChain
         return UsdChain(None, self.frame, stage=stage)
+
+    def max_force(self) -> dict:
+        """{joint: N m} drive torque limits: the applied `effort_Nm` of the asset's joint-limits table."""
+        rel = self.job["asset"].get("joint_limits_table")
+        if not rel:
+            return {}
+        import yaml
+        table = yaml.safe_load((self.repo / rel).read_text(encoding="utf-8"))["joints"]
+        return {j: float(r["effort_Nm"]["values"][r["effort_Nm"]["apply"]])
+                for j, r in table.items() if r.get("effort_Nm", {}).get("apply")}
+
+    def previous(self, tid) -> dict | None:
+        """An earlier task's row from this run's run.json (tasks run in separate processes)."""
+        path = self.out / "run.json"
+        if not path.is_file():
+            return None
+        return next((t for t in json.loads(path.read_text(encoding="utf-8"))["tasks"] if t["id"] == tid), None)
 
 
 def write_csv(path: Path, header, rows):
@@ -998,6 +1081,326 @@ def task_render_sweep(ctx: Ctx, tid, p):
                        f"bootstrap encodes {tid}.mp4"}
 
 
+# ------------------------------------------------------------------ session 2: dynamics and drives
+
+def _deg(v):
+    return [round(math.degrees(float(x)), 4) for x in v]
+
+
+def _drive_stage(ctx: Ctx, hz, gravity: bool, edit=None):
+    """Stage with a physics scene, drives on every joint (torque limits from the asset's table), no self-collision.
+    `edit(stage)` runs before the chain is read (e.g. to change joint limits)."""
+    from scene import add_drives, add_physics_scene, set_gravity_enabled, set_self_collisions
+    stage = ctx.env.new_stage(ctx.asset_usd)
+    add_physics_scene(stage, hz, 9.81)
+    set_self_collisions(stage, False)
+    set_gravity_enabled(stage, gravity)
+    maxf = ctx.max_force()
+    add_drives(stage, maxf, stiffness_per_deg=1.0)
+    if edit:
+        edit(stage)
+    ctx.env.settle(2)
+    chain = ctx.chain(stage)
+    phys = ctx.env.physics(stage, chain, hz)
+    return stage, chain, phys, maxf
+
+
+def _inertia_at(stage, chain, names, q):
+    from scene import body_inertials, joint_dynamics
+    d = joint_dynamics(chain, body_inertials(stage), dict(zip(names, q)))
+    return np.array([d[n]["inertia_kgm2"] for n in names]), np.array([d[n]["hold_Nm"] for n in names])
+
+
+def _gravity_sign(phys, hold_cpu):
+    """+1 if PhysX reports the torque that holds the arm (counteracts gravity), -1 if the gravity torque itself."""
+    g = phys.gravity_forces()
+    return (1.0 if np.abs(g - hold_cpu).sum() <= np.abs(g + hold_cpu).sum() else -1.0), g
+
+
+def task_dynamics_compare(ctx: Ctx, tid, p):
+    """PhysX vs a CPU rigid-body model built from the USD inertials, over sampled configurations: the torque that
+    holds each joint against gravity, and the joint-space inertia diagonal. Checks that PhysX reads the masses as
+    authored. Also: the largest holding torque per joint against the continuous torque rating."""
+    from scene import add_physics_scene, body_inertials, joint_dynamics, sample_configs, set_self_collisions
+    stage = ctx.env.new_stage(ctx.asset_usd)
+    add_physics_scene(stage, p["physics_hz"], 9.81)
+    set_self_collisions(stage, False)
+    ctx.env.settle(2)
+    chain = ctx.chain(stage)
+    inert = body_inertials(stage)
+    configs = sample_configs(chain, int(p["samples"]), int(p["seed"]), float(p["limit_margin"]))
+    maxf = ctx.max_force()
+    phys = ctx.env.physics(stage, chain, p["physics_hz"])
+    try:
+        names = phys.dof_names
+        rows, hold_err, inert_err, sign_votes = [], 0.0, 0.0, []
+        worst_hold = np.zeros(len(names))
+        for i, q in enumerate(configs):
+            qv = np.array([q[n] for n in names])
+            phys.set_q(qv)
+            phys.forward_kinematics()
+            cpu = joint_dynamics(chain, inert, q)
+            hold = np.array([cpu[n]["hold_Nm"] for n in names])
+            I = np.array([cpu[n]["inertia_kgm2"] for n in names])
+            g = phys.gravity_forces()
+            M = phys.mass_matrix()
+            Md = np.diag(M) if M.ndim == 2 else M
+            sign_votes.append(1.0 if np.abs(g - hold).sum() <= np.abs(g + hold).sum() else -1.0)
+            hold_err = max(hold_err, float(np.abs(sign_votes[-1] * g - hold).max()))
+            inert_err = max(inert_err, float((np.abs(Md - I) / np.maximum(np.abs(I), 1e-6)).max()))
+            worst_hold = np.maximum(worst_hold, np.abs(hold))
+            rows.append([i] + _deg(qv) + list(np.round(hold, 5)) + list(np.round(sign_votes[-1] * g, 5))
+                        + list(np.round(I, 7)) + list(np.round(Md, 7)))
+        write_csv(ctx.task_dir(tid) / "dynamics.csv",
+                  ["sample"] + [f"{n}_deg" for n in names] + [f"{n}_hold_cpu_Nm" for n in names]
+                  + [f"{n}_hold_physx_Nm" for n in names] + [f"{n}_inertia_cpu" for n in names]
+                  + [f"{n}_inertia_physx" for n in names], rows)
+        cont = {n: 0.5 * maxf[n] for n in names if n in maxf}   # continuous = 50% of acceleration torque (manual)
+        margin = {n: round(float(cont[n] / worst_hold[k]), 2) if worst_hold[k] > 1e-9 else None
+                  for k, n in enumerate(names) if n in cont}
+        sign = "holding torque (counteracts gravity)" if np.mean(sign_votes) > 0 else "gravity torque"
+        metrics = {"samples": len(configs), "max_hold_err_Nm": hold_err, "max_inertia_rel_err": inert_err,
+                   "physx_gravity_forces_are": sign,
+                   "max_hold_Nm": dict(zip(names, np.round(worst_hold, 4).tolist())),
+                   "continuous_torque_Nm": cont, "continuous_over_max_hold": margin}
+        if ctx.env.dry:
+            return {"status": "DRY", "metrics": metrics, "summary": "CPU model only: max hold torque "
+                    f"{metrics['max_hold_Nm']} N m; continuous/hold margin {margin}"}
+        hold_ok = hold_err <= float(p["hold_tol_Nm"])
+        inert_ok = inert_err <= float(p["inertia_tol_rel"])
+        tight = [n for n, m in margin.items() if m is not None and m < 1.0]
+        notes = [f"joints whose continuous rating is below the worst holding torque: {tight}"] if tight else []
+        return {"status": "PASS" if hold_ok and inert_ok else "FAIL", "metrics": metrics, "notes": notes,
+                "summary": f"{len(configs)} configs: hold torque err {hold_err:.2e} N m, inertia rel err "
+                           f"{inert_err:.2e}; PhysX reports the {sign}; continuous/hold margin {margin}"}
+    finally:
+        ctx.release(phys)
+
+
+def task_joint_range_probe(ctx: Ctx, tid, p):
+    """Author a joint range (e.g. the manual's +-36,000 deg on joint_6) and check PhysX: the limits it reads back,
+    and whether a position drive takes the joint past +-2 pi without wrapping."""
+    from scene import set_joint_limits_deg
+    j, (lo, hi) = p["joint"], p["range_deg"]
+    stage, chain, phys, maxf = _drive_stage(ctx, p["physics_hz"], False,
+                                            edit=lambda st: set_joint_limits_deg(st, j, lo, hi))
+    try:
+        names = phys.dof_names
+        k = names.index(j)
+        lim = phys.read("get_dof_limits").reshape(-1, 2)[k]
+        scale = phys.gain_scale(1.0)
+        q0 = np.zeros(len(names))
+        I, _ = _inertia_at(stage, chain, names, q0)
+        wn = 2 * math.pi * float(p["natural_freq_hz"])
+        phys.set_gains(I * wn ** 2, 2 * wn * I, scale)
+        phys.set_q(q0)
+        reached = []
+        for t_deg in p["targets_deg"]:
+            target = q0.copy()
+            target[k] = math.radians(t_deg)
+            phys.set_targets(target)
+            phys.step(int(round(float(p["settle_s"]) * p["physics_hz"])))
+            reached.append({"target_deg": t_deg, "reached_deg": round(math.degrees(phys.get_q()[k]), 3)})
+        qs = q0.copy()
+        qs[k] = math.radians(p["targets_deg"][-1])
+        phys.set_q(qs)
+        readback = round(math.degrees(phys.get_q()[k]), 3)
+        lim_deg = [round(math.degrees(x), 3) for x in lim]
+        lim_ok = (abs(lim_deg[0] - lo) <= 1e-3 * max(1.0, abs(lo))
+                  and abs(lim_deg[1] - hi) <= 1e-3 * max(1.0, abs(hi)))
+        reach_ok = all(abs(r["reached_deg"] - r["target_deg"]) <= float(p["reach_tol_deg"]) for r in reached)
+        metrics = {"joint": j, "authored_deg": [lo, hi], "physx_limits_deg": lim_deg, "drive": reached,
+                   "set_q_readback_deg": readback, "gain_units": getattr(phys, "gain_units", None)}
+        if ctx.env.dry:
+            return {"status": "DRY", "metrics": metrics,
+                    "summary": f"{j} limits authored {lo}..{hi} deg; read back {lim_deg} (USD, dry run)"}
+        ok = lim_ok and reach_ok
+        return {"status": "PASS" if ok else "FAIL", "metrics": metrics,
+                "summary": f"{j}: PhysX limits {lim_deg} deg (authored {lo}..{hi}); drive reached "
+                           f"{[r['reached_deg'] for r in reached]} for targets {p['targets_deg']}; set_q readback "
+                           f"{readback} deg",
+                "notes": ["PASS: the asset can carry the manual's range (MISSING M8)." if ok
+                          else "Keep the asset's narrower range (MISSING M8)."]}
+    finally:
+        ctx.release(phys)
+
+
+def _step_metrics(t, y, step, band_frac):
+    """Rise 10-90 %, overshoot %, settling time into +-band, final error; y is the response minus its start."""
+    y = np.asarray(y) / step
+
+    def first(cond):
+        idx = np.flatnonzero(cond)
+        return float(t[idx[0]]) if idx.size else None
+
+    t10, t90 = first(y >= 0.1), first(y >= 0.9)
+    outside = np.flatnonzero(np.abs(y - 1.0) > band_frac)
+    if not outside.size:
+        settle = 0.0
+    elif outside[-1] + 1 < len(t):
+        settle = float(t[outside[-1] + 1])
+    else:
+        settle = None                                   # still outside the band at the end of the record
+    return {"rise_s": round(t90 - t10, 4) if t10 is not None and t90 is not None else None,
+            "overshoot_pct": round(max(0.0, float(y.max()) - 1.0) * 100, 3),
+            "settle_s": None if settle is None else round(settle, 4),
+            "final_err_pct": round(abs(float(y[-1]) - 1.0) * 100, 3)}
+
+
+def task_drive_step_response(ctx: Ctx, tid, p):
+    """Per joint, a small position step at each candidate natural frequency (critically damped by default: gains
+    K = I wn^2, D = 2 zeta wn I with I the joint's inertia at the pose). Recommends, per joint, the fastest
+    frequency that stays inside the overshoot and torque limits."""
+    hz = p["physics_hz"]
+    stage, chain, phys, maxf = _drive_stage(ctx, hz, bool(p["gravity"]))
+    try:
+        names = phys.dof_names
+        scale = phys.gain_scale(1.0)
+        q0 = np.radians(np.asarray(p["pose_deg"], float))
+        I, _ = _inertia_at(stage, chain, names, q0)
+        step = math.radians(float(p["step_deg"]))
+        n_hold, n_rec = int(round(float(p["hold_s"]) * hz)), int(round(float(p["record_s"]) * hz))
+        t = np.arange(1, n_rec + 1) / hz
+        zeta, results, rows = float(p["damping_ratio"]), {}, []
+        for f in p["natural_freq_hz"]:
+            wn = 2 * math.pi * float(f)
+            K, D = I * wn ** 2, 2 * zeta * wn * I
+            for k, n in enumerate(names):
+                phys.set_gains(K, D, scale)
+                phys.set_q(q0)
+                phys.set_targets(q0)
+                phys.step(n_hold)
+                start = phys.get_q()
+                target = q0.copy()
+                target[k] += step
+                phys.set_targets(target)
+                y, peak, coupling = [], 0.0, 0.0
+                for _ in range(n_rec):
+                    phys.step(1)
+                    q, qd = phys.get_q(), phys.get_qd()
+                    y.append(q[k] - start[k])
+                    peak = max(peak, abs(K[k] * (target[k] - q[k]) - D[k] * qd[k]))
+                    others = np.delete(q - start, k)
+                    coupling = max(coupling, float(np.abs(others).max()) if others.size else 0.0)
+                m = _step_metrics(t, y, step, float(p["settle_band_pct"]) / 100)
+                predicted = K[k] * step                    # drive torque at the step instant
+                m |= {"peak_torque_Nm": round(peak, 4), "predicted_peak_Nm": round(predicted, 4),
+                      "max_force_Nm": maxf.get(n), "coupling_deg": round(math.degrees(coupling), 4),
+                      "K_per_rad": float(K[k]), "D_per_rad": float(D[k]), "inertia_kgm2": float(I[k])}
+                m["torque_limited"] = bool(maxf.get(n) is not None and max(peak, predicted) >= maxf[n] * 0.999)
+                results.setdefault(n, {})[f"{float(f):g}"] = m
+                rows.append([n, f] + [m[c] for c in ("rise_s", "overshoot_pct", "settle_s", "final_err_pct",
+                                                    "peak_torque_Nm", "predicted_peak_Nm", "coupling_deg")])
+        write_csv(ctx.task_dir(tid) / "step_response.csv",
+                  ["joint", "natural_freq_hz", "rise_s", "overshoot_pct", "settle_s", "final_err_pct",
+                   "peak_torque_Nm", "predicted_peak_Nm", "coupling_deg"], rows)
+        rec = {}
+        for n, per in results.items():
+            ok = [f for f, m in per.items() if not m["torque_limited"] and (
+                ctx.env.dry or (m["overshoot_pct"] <= float(p["overshoot_max_pct"]) and m["settle_s"] is not None))]
+            if ok:
+                f = max(ok, key=float)
+                m = per[f]
+                rec[n] = {"natural_freq_hz": float(f), "damping_ratio": zeta, "K_per_rad": m["K_per_rad"],
+                          "D_per_rad": m["D_per_rad"], "inertia_kgm2": m["inertia_kgm2"],
+                          "at_grid_max": float(f) == max(float(x) for x in p["natural_freq_hz"])}
+        metrics = {"pose_deg": p["pose_deg"], "step_deg": p["step_deg"], "gravity": bool(p["gravity"]),
+                   "results": results, "recommended": rec, "gain_units": getattr(phys, "gain_units", None),
+                   "max_force_Nm": maxf}
+        summary = "recommended natural frequency (Hz; >= : grid maximum, could go higher): " + ", ".join(
+            (f"{n} {'>=' if rec[n]['at_grid_max'] else ''}{rec[n]['natural_freq_hz']:g}" if n in rec else f"{n} none")
+            for n in names)
+        if ctx.env.dry:
+            return {"status": "DRY", "metrics": metrics, "summary": "torque check only (ideal tracking): " + summary}
+        return {"status": "PASS" if len(rec) == len(names) else "FAIL", "metrics": metrics, "summary": summary,
+                "notes": ["Gains are per rad (K N m/rad, D N m s/rad) at the step pose; the inertia changes with the "
+                          "pose, so trajectory_tracking checks them along real moves."]}
+    finally:
+        ctx.release(phys)
+
+
+def task_trajectory_tracking(ctx: Ctx, tid, p):
+    """Rest-to-rest quintic moves through a pose sequence at fractions of the joint speed limits, with the gains
+    from an earlier drive_step_response task (or a fixed natural frequency). Gravity on; optional gravity and
+    velocity feedforward, as a real controller would have. Reports joint and flange tracking error and torque."""
+    from scene import joint_attr, quintic
+    hz = p["physics_hz"]
+    stage, chain, phys, maxf = _drive_stage(ctx, hz, True)
+    try:
+        names = phys.dof_names
+        scale = phys.gain_scale(1.0)
+        prev = ctx.previous(p["gains_from"]) if p.get("gains_from") else None
+        rec = ((prev or {}).get("metrics") or {}).get("recommended") or {}
+        q_home = np.zeros(len(names))
+        I, hold0 = _inertia_at(stage, chain, names, q_home)
+        wn_default = 2 * math.pi * float(p["natural_freq_hz"])
+        K = np.array([rec[n]["K_per_rad"] if n in rec else I[k] * wn_default ** 2 for k, n in enumerate(names)])
+        D = np.array([rec[n]["D_per_rad"] if n in rec else 2 * wn_default * I[k] for k, n in enumerate(names)])
+        missing = [n for n in names if n not in rec]
+        gains_source = (f"{p['gains_from']} (recommended)" if not missing
+                        else f"natural_freq_hz {p['natural_freq_hz']} for {missing}")
+        phys.set_gains(K, D, scale)
+        vmax = np.radians([joint_attr(stage, n, "physxJoint:maxJointVelocity")[1]
+                           or joint_attr(stage, n, "newton:velocityLimit")[1] for n in names])
+        seq = [np.radians(np.asarray(p["poses_deg"][k], float)) for k in p["sequence"]]
+        ff = bool(p["gravity_feedforward"]) and not ctx.env.dry
+        sign = _gravity_sign(phys, hold0)[0] if ff else 1.0
+        vff = bool(p["velocity_feedforward"])
+        pause = int(round(float(p["pause_s"]) * hz))
+        runs, rows = {}, []
+        for frac in p["speed_frac"]:
+            phys.set_q(seq[0])
+            phys.set_targets(seq[0])
+            phys.step(pause)
+            t_run, n_s, flange_err = 0.0, 0, 0.0
+            err_max, err_sq, peak = (np.zeros(len(names)) for _ in range(3))
+            for a, b in zip(seq[:-1], seq[1:]):
+                T = max(float(np.max(1.875 * np.abs(b - a) / (frac * vmax))), 0.05)
+                steps = int(math.ceil(T * hz)) + pause
+                for i in range(1, steps + 1):
+                    qt, qdt = quintic(a, b, T, i / hz)
+                    phys.set_targets(qt, qdt if vff else None)
+                    if ff:
+                        phys.set_efforts(sign * phys.gravity_forces())
+                    phys.step(1)
+                    q, qd = phys.get_q(), phys.get_qd()
+                    e = q - qt
+                    err_max = np.maximum(err_max, np.abs(e))
+                    err_sq += e ** 2
+                    n_s += 1
+                    peak = np.maximum(peak, np.abs(K * (qt - q) + D * ((qdt if vff else 0.0) - qd)))
+                    if i % int(p["flange_every"]) == 0:
+                        Ft = chain.frame_pose(dict(zip(names, qt)))
+                        Fa = chain.frame_pose(dict(zip(names, q)))
+                        flange_err = max(flange_err, float(np.linalg.norm(Fa[:3, 3] - Ft[:3, 3])))
+                        rows.append([frac, round(t_run + i / hz, 4)] + _deg(qt) + _deg(q)
+                                    + [round(flange_err * 1000, 4)])
+                t_run += steps / hz
+            runs[f"{float(frac):g}"] = {
+                "duration_s": round(t_run, 3), "max_err_deg": _deg(err_max),
+                "rms_err_deg": _deg(np.sqrt(err_sq / max(n_s, 1))), "max_flange_err_mm": round(flange_err * 1000, 4),
+                "peak_drive_torque_Nm": dict(zip(names, np.round(peak, 4).tolist()))}
+        write_csv(ctx.task_dir(tid) / "tracking.csv",
+                  ["speed_frac", "t_s"] + [f"{n}_target_deg" for n in names] + [f"{n}_deg" for n in names]
+                  + ["flange_err_mm_running_max"], rows)
+        worst_mm = max(r["max_flange_err_mm"] for r in runs.values())
+        over = sorted({n for r in runs.values() for n, v in r["peak_drive_torque_Nm"].items()
+                       if n in maxf and v > maxf[n]})
+        metrics = {"gains_source": gains_source, "K_per_rad": K.tolist(), "D_per_rad": D.tolist(),
+                   "gravity_feedforward": bool(p["gravity_feedforward"]), "velocity_feedforward": vff,
+                   "gravity_forces_sign": sign, "runs": runs, "gain_units": getattr(phys, "gain_units", None)}
+        if ctx.env.dry:
+            return {"status": "DRY", "metrics": metrics, "summary": "trajectories and FK only (ideal tracking): "
+                    f"{sum(r['duration_s'] for r in runs.values()):.1f} s of motion"}
+        ok = worst_mm <= float(p["flange_tol_mm"]) and not over
+        notes = [f"drive torque estimate above maxForce on {over} (the drive clips it)"] if over else []
+        return {"status": "PASS" if ok else "FAIL", "metrics": metrics, "notes": notes,
+                "summary": f"max flange error {worst_mm:.3f} mm over speed fractions {p['speed_frac']}; gains "
+                           f"from {gains_source}; gravity ff {bool(p['gravity_feedforward'])}"}
+    finally:
+        ctx.release(phys)
+
+
 TASKS = {
     "env_report": task_env_report,
     "load_asset": task_load_asset,
@@ -1006,6 +1409,10 @@ TASKS = {
     "passive_drop": task_passive_drop,
     "render_poses": task_render_poses,
     "render_sweep": task_render_sweep,
+    "dynamics_compare": task_dynamics_compare,
+    "joint_range_probe": task_joint_range_probe,
+    "drive_step_response": task_drive_step_response,
+    "trajectory_tracking": task_trajectory_tracking,
 }
 
 

@@ -37,6 +37,17 @@ KINDS = {
                      "lighting": "studio", "fill": 0.85, "lighting_variants": []},
     "render_sweep": {"resolution": [1280, 720], "warmup_frames": 30, "rt_subframes": 4, "fps": 30,
                      "seconds_per_joint": 2.0, "amplitude_frac": 0.5, "lighting": "studio", "fill": 0.85},
+    "dynamics_compare": {"samples": 50, "seed": 2, "limit_margin": 0.05, "physics_hz": 240,
+                         "hold_tol_Nm": 0.01, "inertia_tol_rel": 0.02},
+    "joint_range_probe": {"joint": REQUIRED, "range_deg": REQUIRED, "targets_deg": [400, 1000, -1000],
+                          "physics_hz": 240, "natural_freq_hz": 4.0, "settle_s": 6.0, "reach_tol_deg": 1.0},
+    "drive_step_response": {"pose_deg": REQUIRED, "step_deg": 1.0, "natural_freq_hz": [2, 5, 10, 20, 40],
+                            "damping_ratio": 1.0, "physics_hz": 1000, "hold_s": 0.2, "record_s": 0.5,
+                            "gravity": False, "overshoot_max_pct": 5.0, "settle_band_pct": 2.0},
+    "trajectory_tracking": {"poses_deg": REQUIRED, "sequence": REQUIRED, "gains_from": None,
+                            "natural_freq_hz": 10.0, "speed_frac": [0.25, 0.5, 1.0], "physics_hz": 1000,
+                            "gravity_feedforward": True, "velocity_feedforward": True, "pause_s": 0.3,
+                            "flange_every": 10, "flange_tol_mm": 1.0},
 }
 TOP = {"session": int, "name": str, "budget_min": (int, float), "container": dict, "host": dict,
        "timeouts_s": dict, "startup_timeout_s": (int, float), "asset": dict, "tasks": list}
@@ -126,6 +137,7 @@ def resolve(job: dict, repo: Path = REPO) -> dict:
     out["asset"]["usd"] = spec["usd"]
     out["asset"]["expected_joints"] = spec["expected"]["joints"]
     out["asset"]["fk_frame"] = spec["fk"]["frame"]
+    out["asset"]["joint_limits_table"] = (spec.get("build") or {}).get("joint_limits_table")
     out["session_dir"] = f"session_{job['session']:02d}"
     return out
 

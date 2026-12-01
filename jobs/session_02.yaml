@@ -1,0 +1,115 @@
+# GPU session 2: drives and dynamics. DRAFT, not run yet. Run it only after session 1 passes on the
+# current asset (fixed base, R4 limits, base_link/link_6 inertials).
+#
+# Questions this session answers:
+#   1. Does PhysX load the new inertials, R4 limits and drive torque limits as authored? (load)
+#   2. Do PhysX's gravity torques and joint inertias match a CPU model of the USD inertials? (dynamics)
+#      Also: worst holding torque per joint against the continuous torque rating (50% of the manual's
+#      acceleration torque).
+#   3. Can the asset carry the manual's joint_6 range (+-36,000 deg), i.e. limits beyond +-2 pi? (j6_range;
+#      MISSING M8)
+#   4. Per joint drive gains: the fastest critically damped response that stays inside the overshoot limit and
+#      does not saturate the drive for a 1 deg error. (step)
+#   5. With those gains, how closely does the arm follow rest-to-rest moves at up to the R4 joint speeds, with
+#      and without gravity + velocity feedforward? (tracking_ff, tracking_noff)
+#
+# Not answered here: agreement with the real robot. That needs joint logs from the demo cell
+# (data/meca500, scripts/data/log_meca500_poses.py); the tracking tasks compare against the command only.
+# Gains are a modelling choice for a commanded robot, not data about the Meca500 controller.
+
+session: 2
+name: drives-and-dynamics
+budget_min: 80                    # worst case: 300 s clone + pull 1500 + run 2700 + push 180 = 78 min.
+                                  # Expected: ~15 min pull + ~7 x 35 s starts + ~10 min tasks.
+
+container:
+  image: nvcr.io/nvidia/isaac-sim
+  tag: "6.2.0"                    # same image as session 1
+  python: /isaac-sim/python.sh
+
+host:
+  min_free_disk_gb: 60
+  reject_gpus: [A100, H100, H200, B200, GB200]
+  min_driver: null
+
+timeouts_s:
+  pull: 1500
+  run: 2700                       # all task processes together; must cover startup_timeout_s + every task timeout_s
+  push: 180
+
+startup_timeout_s: 720
+
+asset:
+  name: meca500
+  spec: sources/meca500/spec.yaml
+
+tasks:
+  - id: env
+    kind: env_report
+    timeout_s: 60
+
+  - id: load
+    kind: load_asset
+    timeout_s: 120
+
+  - id: dynamics
+    kind: dynamics_compare
+    timeout_s: 120
+    params:
+      samples: 50
+      seed: 2
+      hold_tol_Nm: 0.01           # PhysX float32 vs CPU float64; holding torques reach ~3.6 N m on joint_2
+      inertia_tol_rel: 0.02
+
+  - id: j6_range
+    kind: joint_range_probe
+    timeout_s: 120
+    params:
+      joint: joint_6
+      range_deg: [-36000, 36000]  # Meca500 user manual Table 7 (sources/meca500/manual_r4.yaml)
+      targets_deg: [400, 1000, -1000]   # past +-360: a wrapped joint would land elsewhere
+      settle_s: 6.0               # 2000 deg at the 500 deg/s limit takes 4 s
+
+  - id: step
+    kind: drive_step_response
+    timeout_s: 600
+    params:
+      pose_deg: [0, -20, 20, 0, 30, 0]  # the "ready" display pose: away from singularities and limits
+      step_deg: 1.0               # a 1 deg error must not saturate the drive (maxForce = manual acceleration torque)
+      natural_freq_hz: [5, 10, 20, 40, 80]
+      damping_ratio: 1.0
+      physics_hz: 1000
+      gravity: false              # as with ideal gravity compensation; tracking_noff shows gravity's effect
+      overshoot_max_pct: 5.0
+
+  - id: tracking_ff
+    kind: trajectory_tracking
+    timeout_s: 300
+    params:
+      gains_from: step            # the recommended gains of the step task in this run
+      natural_freq_hz: 10.0       # fallback for joints the step task could not recommend
+      poses_deg:
+        zero:  [0, 0, 0, 0, 0, 0]
+        ready: [0, -20, 20, 0, 30, 0]
+        reach: [45, 30, -10, 60, -45, 90]
+      sequence: [zero, ready, reach, zero]
+      speed_frac: [0.25, 0.5, 1.0]      # peak joint speed as a fraction of the R4 limits
+      gravity_feedforward: true
+      velocity_feedforward: true
+      flange_tol_mm: 1.0          # acceptance target for the sim, not a robot spec
+
+  - id: tracking_noff
+    kind: trajectory_tracking
+    timeout_s: 300
+    params:
+      gains_from: step
+      natural_freq_hz: 10.0
+      poses_deg:
+        zero:  [0, 0, 0, 0, 0, 0]
+        ready: [0, -20, 20, 0, 30, 0]
+        reach: [45, 30, -10, 60, -45, 90]
+      sequence: [zero, ready, reach, zero]
+      speed_frac: [0.25, 0.5, 1.0]
+      gravity_feedforward: false  # plain PD against gravity: shows what the feedforward buys
+      velocity_feedforward: false
+      flange_tol_mm: 1.0

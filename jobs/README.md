@@ -7,7 +7,7 @@ instance afterwards; don't stop it, because stopped instances still bill for sto
 | Job | Purpose | Worst case / expected |
 |---|---|---|
 | `session_01.yaml` | Pipeline check: load, velocity-limit attribute, PhysX vs CPU kinematics, gravity smoke test, RTX stills + sweep MP4 | 75 min / ~35 min |
-| `session_02.yaml` | Drive tuning and sweeps (not written yet) | |
+| `session_02.yaml` | Dynamics vs CPU model, joint_6 range, drive gains, trajectory tracking (draft, not run) | 80 min / ~30 min |
 | `session_03.yaml` | Final validation (not written yet) | |
 
 ## Before the session (CPU, on the workstation)
@@ -72,6 +72,18 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | `passive_drop` | 2 s under gravity, no drives: finite, base fixed. Smoke test only | session 2 drive tuning |
 | `stills` | RTX PNGs at three display poses + background; robot-visibility check. `lighting/<preset>_<pose>.png`: each pose again under every preset in `lighting_variants` (`scene.LIGHTING`) | materials review (MISSING M15); which lighting preset becomes the default |
 | `sweep` | Each joint in turn, 30 fps → `sweep.mp4` (encoded on the host with ffmpeg) | demo / review |
+
+Session 2 (`session_02.yaml`):
+
+| Task | Answers | Feeds |
+|---|---|---|
+| `dynamics` | PhysX gravity torques and joint inertias vs a CPU model of the USD inertials (`scene.joint_dynamics`), 50 configs; worst holding torque per joint vs the continuous rating; which sign PhysX's gravity forces use | confidence in the inertials (M4–M6) |
+| `j6_range` | Whether PhysX takes joint_6 limits of ±36,000° and drives past ±360° without wrapping | MISSING M8: whether the asset carries the manual range |
+| `step` | Per joint, step response at each natural frequency (critically damped, K = I·ωn², D = 2ζωn·I); recommended gains: the fastest within the overshoot limit that does not saturate for a 1° error. `>=` marks the grid maximum | drive gains baked into the asset (session 3) |
+| `tracking_ff` / `tracking_noff` | Joint and flange error on quintic moves at 25/50/100 % of the R4 speeds, with and without gravity + velocity feedforward; drive torque vs maxForce | controller model for the demo app |
+
+`scripts/gpu/tests/fake_isaac.py` runs these tasks' Isaac code paths on the CPU against a fake PhysX (implicit PD
+per joint + gravity from the same CPU model), so the plumbing is tested before a GPU session; its numbers mean nothing.
 
 ## One process per task
 

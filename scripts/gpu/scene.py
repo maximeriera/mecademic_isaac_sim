@@ -157,6 +157,110 @@ def outside_limits(chain: UsdChain, q: dict, tol=1e-9) -> list[str]:
             for n, lo, hi in limits(chain) if not (lo - tol <= q.get(n, 0.0) <= hi + tol)]
 
 
+def quintic(q0: np.ndarray, q1: np.ndarray, duration: float, t: float) -> tuple[np.ndarray, np.ndarray]:
+    """Rest-to-rest quintic: position and velocity at t. Peak velocity = 1.875 * |q1 - q0| / duration."""
+    s = min(max(t / duration, 0.0), 1.0)
+    p = 10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5
+    v = (30 * s ** 2 - 60 * s ** 3 + 30 * s ** 4) / duration
+    return q0 + (q1 - q0) * p, (q1 - q0) * v
+
+
+# ------------------------------------------------------------------ rigid-body model (CPU reference for PhysX)
+
+def body_inertials(stage: Usd.Stage) -> dict:
+    """{body path: (mass kg, CoM in the body frame, 3x3 inertia about the CoM in the body frame)} from MassAPI."""
+    out = {}
+    for p in robot_prims(stage):
+        if not (p.HasAPI(UsdPhysics.RigidBodyAPI) and p.HasAPI(UsdPhysics.MassAPI)):
+            continue
+        m = UsdPhysics.MassAPI(p)
+        mass = m.GetMassAttr().Get()
+        if not mass:
+            continue
+        com = np.array(m.GetCenterOfMassAttr().Get() or (0, 0, 0), float)
+        d = np.array(m.GetDiagonalInertiaAttr().Get() or (0, 0, 0), float)
+        qa = m.GetPrincipalAxesAttr().Get()
+        R = (quat_matrix(qa.GetReal(), *qa.GetImaginary()) if qa is not None else np.eye(3))
+        out[p.GetPath()] = (float(mass), com, R @ np.diag(d) @ R.T)
+    return out
+
+
+def quat_matrix(w, x, y, z) -> np.ndarray:
+    n = math.sqrt(w * w + x * x + y * y + z * z) or 1.0
+    w, x, y, z = w / n, x / n, y / n, z / n
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                     [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                     [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+
+
+def joint_dynamics(chain: UsdChain, inertials: dict, q: dict, g=9.81) -> dict:
+    """Per movable joint at configuration q: the torque that holds the arm against gravity (N m, + about the joint
+    axis) and the joint-space inertia diagonal (kg m^2: the subtree's inertia about the joint axis, the inertia a
+    drive on that joint sees when the others are held). Revolute joints only; everything from the USD."""
+    W = chain.body_poses(q)
+    children: dict = {}
+    for name, b0, b1, *_ in chain.joints:
+        children.setdefault(b0, []).append(b1)
+
+    def subtree(b):
+        out, stack = [], [b]
+        while stack:
+            x = stack.pop()
+            out.append(x)
+            stack += children.get(x, [])
+        return out
+
+    gvec = np.array([0.0, 0.0, -g])
+    res = {}
+    for name, b0, b1, T0, _, axis, *_ in chain.movable:
+        F = (W[b0] if b0 is not None else np.eye(4)) @ T0          # joint frame; the axis is fixed in it
+        p, a = F[:3, 3], F[:3, :3] @ np.asarray(axis, float)
+        hold, inertia = 0.0, 0.0
+        for b in subtree(b1):
+            if b not in inertials:
+                continue
+            m, com, I = inertials[b]
+            Rb, c = W[b][:3, :3], W[b][:3, :3] @ com + W[b][:3, 3]
+            r = c - p
+            hold -= float(a @ np.cross(r, m * gvec))                 # gravity torque about the axis, negated
+            inertia += float(a @ (Rb @ I @ Rb.T) @ a) + m * float(np.dot(np.cross(a, r), np.cross(a, r)))
+        res[name] = {"hold_Nm": hold, "inertia_kgm2": inertia}
+    return res
+
+
+def add_drives(stage: Usd.Stage, max_force: dict | None = None, stiffness_per_deg: float = 0.0):
+    """Angular position drives (force type) on every revolute joint; the runner sets the real gains through the
+    tensor API. stiffness_per_deg: a known USD value to read back (tells the tensor API's units).
+    max_force {joint: N m}: the drive torque limit (omitted: unlimited)."""
+    names = []
+    for p in robot_prims(stage):
+        if p.IsA(UsdPhysics.RevoluteJoint):
+            d = UsdPhysics.DriveAPI.Apply(p, "angular")
+            d.CreateTypeAttr("force")
+            d.CreateStiffnessAttr(float(stiffness_per_deg))
+            d.CreateDampingAttr(0.0)
+            d.CreateTargetPositionAttr(0.0)
+            if max_force and p.GetName() in max_force:
+                d.CreateMaxForceAttr(float(max_force[p.GetName()]))
+            names.append(p.GetName())
+    return names
+
+
+def set_gravity_enabled(stage: Usd.Stage, enabled: bool):
+    """Per-body gravity switch (PhysxRigidBodyAPI disableGravity) on every robot body."""
+    for p in robot_prims(stage):
+        if p.HasAPI(UsdPhysics.RigidBodyAPI):
+            p.AddAppliedSchema("PhysxRigidBodyAPI")
+            p.CreateAttribute("physxRigidBody:disableGravity", Sdf.ValueTypeNames.Bool).Set(not enabled)
+
+
+def set_joint_limits_deg(stage: Usd.Stage, joint: str, lo: float, hi: float):
+    prim, _ = joint_attr(stage, joint, "physics:lowerLimit")
+    j = UsdPhysics.RevoluteJoint(prim)
+    j.CreateLowerLimitAttr(float(lo))
+    j.CreateUpperLimitAttr(float(hi))
+
+
 # ------------------------------------------------------------------ kinematic posing (render scenes)
 
 def pose_robot(stage: Usd.Stage, chain: UsdChain, q: dict) -> dict:
