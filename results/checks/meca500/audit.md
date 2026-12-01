@@ -1,6 +1,6 @@
 # Audit: meca500
 
-USD: `C:\Users\mriera\dev_ws\mecademic_isaac_sim\usd\meca500\meca500.usda`
+USD: `C:\Users\mriera\AppData\Local\Temp\claude\350760ee2fdc74de\8e1e6f6c-93dd-4394-9204-95381c29de1d\scratchpad\main-wt\usd\meca500\meca500.usda`
 
 **2 errors, 20 warnings, 1 info**
 
@@ -17,7 +17,7 @@ USD: `C:\Users\mriera\dev_ws\mecademic_isaac_sim\usd\meca500\meca500.usda`
 | total_mass_kg | 3.3480897545814514 |
 | mass_complete | False |
 | joints | 7 |
-| articulation_roots | ['/Meca500/Geometry/world/base_link'] |
+| articulation_roots | ['/Meca500'] |
 | colliders | 10 |
 | visual_meshes | 7 |
 | visual_points | 150490 |

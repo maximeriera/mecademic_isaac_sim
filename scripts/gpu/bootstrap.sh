@@ -286,35 +286,45 @@ command -v ffmpeg >/dev/null && HAVE_FFMPEG=1
 phase "run job in container (timeout ${JOB_T_RUN}s)"
 chmod -R a+rwX "$RUNDIR"                     # the container user may not be us
 
-# A task that hangs inside Isaac Sim can only be stopped by killing the process (runner watchdog, exit 3).
-# Then restart the container for the tasks not yet recorded (run_job.py --resume), so one hung task does not
-# cost the rest of the session. The whole loop stays within timeouts_s.run. python.sh may map the runner's
-# exit code 3 to 1, so the decision reads run.json.
-tasks_left_after_timeout() {
-  python3 - "$RUNDIR/run.json" "$RUNDIR/job.resolved.json" <<'PY' 2>/dev/null || echo 0
-import json, sys
-run, job = (json.load(open(p)) for p in sys.argv[1:3])
+# One Isaac Sim process per task (run_job.py --one-task --resume). In Isaac Sim 6.2 an app.update() after a
+# physics task's teardown hung repeatedly in session 1; a fresh process per task avoids that and costs ~35 s of
+# startup per task. A task that hangs anyway is killed by the runner watchdog and retried once in a new
+# process. The loop stops when nothing is pending, at the timeouts_s.run deadline, or when a process records
+# nothing (for example a startup failure). python.sh may map the runner's exit code 3 to 1, so decisions
+# read run.json.
+run_state() {
+  # prints: <pending tasks> <progress signature> <job task count> <last row was a TIMEOUT: 1/0>
+  python3 - "$RUNDIR/run.json" "$RUNDIR/job.resolved.json" <<'PY' 2>/dev/null || echo "0 err 0 0"
+import json, os, sys
+job = json.load(open(sys.argv[2]))
+run = json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else {"tasks": []}
 rows = run.get("tasks", [])
-if run.get("exit_code") != 3 or not rows or rows[-1].get("status") != "TIMEOUT":
-    print(0)
-else:                                          # same rule as run_job.pending_tasks (MAX_ATTEMPTS = 2)
-    by_id = {t["id"]: t for t in rows}
-    print(sum(1 for t in job["tasks"] if t["id"] not in by_id
-              or (by_id[t["id"]]["status"] == "TIMEOUT" and by_id[t["id"]].get("attempt", 1) < 2)))
+by_id = {t["id"]: t for t in rows}
+pending = sum(1 for t in job["tasks"] if t["id"] not in by_id          # same rule as run_job.pending_tasks
+              or (by_id[t["id"]]["status"] == "TIMEOUT" and by_id[t["id"]].get("attempt", 1) < 2))
+sig = f"{len(rows)}-{sum(t.get('attempt', 1) for t in rows)}"
+timeout = int(bool(rows) and rows[-1].get("status") == "TIMEOUT")
+print(pending, sig, len(job["tasks"]), timeout)
 PY
 }
 
-RUN_DEADLINE=$((SECONDS + JOB_T_RUN)) ATTEMPT=0 MAX_RESTARTS=3 RESUME=()
-while :; do
-  ATTEMPT=$((ATTEMPT + 1))
+RUN_DEADLINE=$((SECONDS + JOB_T_RUN)) LAUNCH=0 RC=1
+read -r PENDING SIG N_TASKS _ < <(run_state | tr -d '\015')
+MAX_LAUNCHES=$((2 * N_TASKS + 1))
+while [ "$PENDING" -gt 0 ]; do
   LEFT=$((RUN_DEADLINE - SECONDS))
+  if [ "$LEFT" -le 120 ]; then echo "run budget (timeouts_s.run) used up: $PENDING task(s) not run"; break; fi
+  if [ "$LAUNCH" -ge "$MAX_LAUNCHES" ]; then echo "stopping after $LAUNCH processes: $PENDING task(s) not run"; break; fi
+  LAUNCH=$((LAUNCH + 1))
+  phase "process $LAUNCH: next of $PENDING pending task(s)"
   set +e
   timeout --kill-after=30 "$LEFT" $DOCKER run --rm --name "$CNAME" --gpus all --network host \
     -e ACCEPT_EULA=Y -e OMNI_KIT_ACCEPT_EULA=YES \
     -v "$REPO_DIR":/work:ro -v "$RUNDIR":/out:rw \
     --entrypoint bash "$IMAGE" \
     -c 'test -x "$1" || { echo "FATAL: $1 not found in the image (set container.python in the job)"; exit 2; }; exec "$@"' \
-    _ "$JOB_PYTHON" /work/scripts/gpu/run_job.py --job /out/job.resolved.json --repo /work --out /out "${RESUME[@]}"
+    _ "$JOB_PYTHON" /work/scripts/gpu/run_job.py --job /out/job.resolved.json --repo /work --out /out \
+    --resume --one-task
   RC=$?
   set -e
   if [ "$RC" = 124 ] || [ "$RC" = 137 ]; then
@@ -324,13 +334,13 @@ while :; do
     break
   fi
   $DOCKER rm -f "$CNAME" >/dev/null 2>&1 || true
-  N_LEFT="$(tasks_left_after_timeout)"
-  if [ "$N_LEFT" -gt 0 ] && [ "$ATTEMPT" -le "$MAX_RESTARTS" ] && [ $((RUN_DEADLINE - SECONDS)) -gt 120 ]; then
-    phase "a task hit the runner watchdog; restarting the container for the $N_LEFT remaining task(s) (restart $ATTEMPT of max $MAX_RESTARTS)"
-    RESUME=(--resume)
-    continue
+  read -r PENDING NEW_SIG _ WAS_TIMEOUT < <(run_state | tr -d '\015')   # Windows test runs print CRLF
+  if [ "$NEW_SIG" = "$SIG" ]; then
+    echo "process $LAUNCH recorded no task (exit $RC; startup failed?): stopping with $PENDING task(s) not run"
+    break
   fi
-  break
+  SIG="$NEW_SIG"
+  [ "$WAS_TIMEOUT" = 1 ] && echo "a task hit the runner watchdog; it is retried once in a fresh process"
 done
 echo "runner exit code: $RC"
 exit "$RC"                                   # finalize encodes, commits and pushes

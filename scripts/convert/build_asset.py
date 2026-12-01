@@ -122,12 +122,14 @@ def author_materials(a: Asset, stage, layer):
         groups.setdefault(m.group(1) if m else name, []).append(prim)
     for base, prims in groups.items():              # keep the yaml in sync with the converted asset
         kd = UsdShade.Material(prims[0]).GetInput("diffuseColor").Get()
-        e = entries.setdefault(base, {"label": None, "diffuseColor": None, "roughness": None, "metallic": None})
+        e = entries.setdefault(base, {"label": None, "diffuseColor": None, "roughness": None, "metallic": None,
+                                      "ior": None})
+        e.setdefault("ior", None)
         e["cad_rgb_linear"] = [round(abs(float(x)), 4) for x in kd] if kd is not None else None  # derived
         e["used_on"] = used_on.get(base, [])                                                   # derived
         e.pop("cad_rgb", None)
     for stale in [k for k in entries if k not in groups and not any(entries[k].get(f) is not None
-                                                                     for f in ("label", "diffuseColor", "roughness", "metallic"))]:
+                                                                     for f in ("label", "diffuseColor", "roughness", "metallic", "ior"))]:
         entries.pop(stale)                          # colour no longer in the CAD and never edited
     cfg = {"note": "Visual-only overrides on the CAD colours, keyed by base material name (applies to the per-mesh duplicates cad_x_1, cad_x_2...). Colours are linear RGB. null = keep the CAD value. "
                    "Fill from an appearance reference; record it in `reference`.",
@@ -143,7 +145,7 @@ def author_materials(a: Asset, stage, layer):
         for prim in groups[base]:
             m = UsdShade.Material(prim)
             for key, typ in (("diffuseColor", Sdf.ValueTypeNames.Color3f), ("roughness", Sdf.ValueTypeNames.Float),
-                             ("metallic", Sdf.ValueTypeNames.Float)):
+                             ("metallic", Sdf.ValueTypeNames.Float), ("ior", Sdf.ValueTypeNames.Float)):
                 if e.get(key) is not None:
                     v = Gf.Vec3f(*e[key]) if key == "diffuseColor" else float(e[key])
                     m.CreateInput(key, typ).Set(v)
@@ -182,11 +184,47 @@ def author_physics(a: Asset, stage, layer):
             if prim.IsA(UsdPhysics.Joint) and attr and attr.Get() == 0:
                 attr.Block()                         # converter default, not data (MISSING: effort limits)
                 n += 1
+    n += fix_base_articulation(a, stage)
     for b0, b1 in a.b.get("filtered_pairs") or []:
         p0, p1 = find_prim(stage, b0, is_body), find_prim(stage, b1, is_body)
         UsdPhysics.FilteredPairsAPI.Apply(p0).CreateFilteredPairsRel().AddTarget(p1.GetPath())
         n += 1
     return n
+
+
+def world_anchor_joint(stage, body_path):
+    """The FixedJoint that ties body_path to the world (body0 unset or not a rigid body), if any."""
+    for p in stage.Traverse():
+        if not p.IsA(UsdPhysics.FixedJoint):
+            continue
+        j = UsdPhysics.Joint(p)
+        b0, b1 = j.GetBody0Rel().GetTargets(), j.GetBody1Rel().GetTargets()
+        world0 = not b0 or not stage.GetPrimAtPath(b0[0]).HasAPI(UsdPhysics.RigidBodyAPI)
+        if world0 and b1 and b1[0] == body_path:
+            return p
+    return None
+
+
+def fix_base_articulation(a: Asset, stage) -> int:
+    """Make the articulation fixed-base in PhysX.
+
+    urdf-usd-converter puts PhysicsArticulationRootAPI on the base rigid body and ties that body to the world
+    with a separate FixedJoint. PhysX then builds a floating-base articulation held by a maximal-coordinate
+    joint, which yields under load (GPU session 1: base_link drifted ~1 mm in 2 s under gravity). With the
+    root API on a common ancestor of the base body and that joint, PhysX includes the joint in the
+    articulation as a fixed base. NewtonArticulationRootAPI is left where the converter put it."""
+    top = stage.GetPrimAtPath(f"/{a.robot}")
+    roots = [p for p in stage.Traverse() if p.HasAPI(UsdPhysics.ArticulationRootAPI)]
+    if len(roots) != 1 or roots[0] == top or not roots[0].HasAPI(UsdPhysics.RigidBodyAPI):
+        return 0
+    anchor = world_anchor_joint(stage, roots[0].GetPath())
+    if anchor is None:
+        return 0                                   # floating-base robot by design: leave it
+    roots[0].RemoveAppliedSchema("PhysicsArticulationRootAPI")
+    top.AddAppliedSchema("PhysicsArticulationRootAPI")
+    top.SetCustomDataByKey("physics:articulationRoot:note",
+                           f"moved from {roots[0].GetPath()} so {anchor.GetPath()} makes it fixed-base")
+    return 1
 
 
 def step_layers(a: Asset, conv_root: Path):

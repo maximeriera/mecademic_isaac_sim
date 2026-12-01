@@ -80,15 +80,19 @@ class Report:
         self.resumed = resume and (out / "run.json").is_file()
         if self.resumed:
             self.data = json.loads((out / "run.json").read_text(encoding="utf-8"))
-            self.data.setdefault("restarts", []).append({"utc": utc(), "after_exit_code": self.data.get("exit_code"),
-                                                         "startup": None})
-            self.data["finished_utc"] = self.data["exit_code"] = None
         else:
             self.data = {"job": job["name"], "session": job["session"], "dry_run": dry, "started_utc": utc(),
                          "finished_utc": None, "exit_code": None, "startup": None, "tasks": []}
 
     def row(self, tid):
         return next((t for t in self.data["tasks"] if t["id"] == tid), None)
+
+    def begin_process(self):
+        """This process will run tasks: list it under "restarts" when it continues an earlier run.json."""
+        if self.resumed:
+            self.data.setdefault("restarts", []).append({"utc": utc(), "after_exit_code": self.data.get("exit_code"),
+                                                         "startup": None})
+            self.data["finished_utc"] = self.data["exit_code"] = None
 
     def set_startup(self, info):
         if self.resumed:
@@ -112,8 +116,8 @@ class Report:
                 L += [f"Startup: {d['startup'].get('status')} in {d['startup'].get('duration_s')} s", ""]
             for r in d.get("restarts", []):
                 s = r.get("startup") or {}
-                L += [f"Restarted {r['utc']} after a watchdog timeout: startup {s.get('status')} "
-                      f"in {s.get('duration_s')} s", ""]
+                why = " after a watchdog timeout" if r.get("after_exit_code") == 3 else ""
+                L += [f"Process started {r['utc']}{why}: startup {s.get('status')} in {s.get('duration_s')} s", ""]
             L += ["| Task | Kind | Status | Time (s) | Result |", "|---|---|---|---|---|"]
             for t in d["tasks"]:
                 L.append(f"| {t['id']} | {t['kind']} | {t['status']} | {t.get('duration_s', '')} | "
@@ -263,6 +267,7 @@ class IsaacPhysics:
         meta = getattr(self.art, "shared_metatype", self.art)
         self.dof_names = list(_attr(meta, "dof_names"))
         self.link_names = list(_attr(meta, "link_names"))
+        self.fixed_base = getattr(meta, "fixed_base", None)     # PhysX's own view of the articulation base
         self.step_method = ("omni.physx update_simulation(1/hz)" if self._physx is not None
                             else "app.update() (timeline-driven; dt not controlled)")
         self._idx = np.array([0], dtype=np.int32)
@@ -359,6 +364,8 @@ class DryPhysics:
 
     def __init__(self, stage, chain):
         from fk import UsdPhysics
+        from scene import fixed_base_by_layout
+        self.fixed_base = fixed_base_by_layout(stage)             # what PhysX should report for this layout
         self.chain = chain
         self.dof_names = [j[0] for j in chain.movable]
         bodies = [p for p in chain.body_poses({}) if stage.GetPrimAtPath(p).HasAPI(UsdPhysics.RigidBodyAPI)]
@@ -427,12 +434,18 @@ class IsaacRenderer:
         for _ in range(n):
             self.app.update()
 
+    MAX_EMPTY = 30                         # cold RTX: the first steps can return no image (session 1 run 5)
+
     def capture(self, rt_subframes):
-        self.rep.orchestrator.step(rt_subframes=int(rt_subframes))
-        data = np.asarray(self.ann.get_data())
-        if data.ndim != 3 or data.shape[2] < 3:
-            raise RuntimeError(f"rgb annotator returned shape {data.shape}")
-        return np.ascontiguousarray(data[..., :3], dtype=np.uint8)
+        """One frame; steps again while the annotator has no image yet (shader/material loading on a fresh
+        process), up to MAX_EMPTY times. self.empty_steps counts the extra steps over the whole task."""
+        for attempt in range(self.MAX_EMPTY + 1):
+            self.rep.orchestrator.step(rt_subframes=int(rt_subframes))
+            data = np.asarray(self.ann.get_data())
+            if data.ndim == 3 and data.shape[2] >= 3 and data.size:
+                self.empty_steps = getattr(self, "empty_steps", 0) + attempt
+                return np.ascontiguousarray(data[..., :3], dtype=np.uint8)
+        raise RuntimeError(f"rgb annotator returned shape {data.shape} after {self.MAX_EMPTY + 1} steps")
 
     def close(self):
         for fn in (lambda: self.ann.detach(), lambda: self.rp.destroy()):
@@ -577,6 +590,15 @@ class Ctx:
         self.env, self.job, self.repo, self.out = env, job, repo, out
         self.asset_usd = str((repo / job["asset"]["usd"]).resolve()).replace("\\", "/")
         self.frame = job["asset"]["fk_frame"]
+        self.one_task = False              # set by --one-task: this process ends after the task
+
+    def release(self, phys):
+        """End-of-task physics teardown. Skipped when the process ends after this task (--one-task): in Isaac Sim
+        6.2 the app.update() after a teardown hung in session 1, and process exit frees everything anyway."""
+        if self.one_task and not self.env.dry:
+            print(f"[{utc()}] physics teardown skipped: one task per process", flush=True)
+            return
+        phys.stop()
 
     def task_dir(self, tid):
         d = self.out / "tasks" / tid
@@ -658,21 +680,25 @@ def task_load_asset(ctx: Ctx, tid, p):
         write_csv(ctx.task_dir(tid) / "links.csv", ["link", "physx_mass_kg", "mass_origin"], rows)
         ok_names = sorted(dofs) == sorted(expected) and usd_joints == expected
         ok_lim = lim_err < 1e-4
+        ok_base = phys.fixed_base is not False                    # None: this API does not report it
         notes = []
+        if phys.fixed_base is None:
+            notes.append("PhysX did not report fixed_base; passive_drop's base drift is the check")
         if no_mass:
             notes.append(f"bodies without sourced mass (PhysX picks a default): {', '.join(no_mass)}")
         if comp_errors:
             notes.append(f"{len(comp_errors)} composition error(s)")
         metrics = {"dof_names": dofs, "link_names": phys.link_names, "usd_joints": usd_joints,
-                   "max_limit_err_rad": lim_err, "composition_errors": comp_errors, "physx_masses_kg": masses,
+                   "max_limit_err_rad": lim_err, "fixed_base": phys.fixed_base, "composition_errors": comp_errors, "physx_masses_kg": masses,
                    "drives": drive_count(stage), "step_method": phys.step_method, "physics_setup": phys.setup}
-        status = "PASS" if ok_names and ok_lim and not comp_errors else "FAIL"
+        status = "PASS" if ok_names and ok_lim and ok_base and not comp_errors else "FAIL"
         if ctx.env.dry:
             status = "DRY" if status == "PASS" else status
         return {"status": status, "metrics": metrics, "notes": notes,
-                "summary": f"{len(dofs)} DOFs {dofs}; limits max err {lim_err:.2e} rad; drives {metrics['drives']}"}
+                "summary": f"{len(dofs)} DOFs {dofs}; limits max err {lim_err:.2e} rad; fixed base "
+                           f"{phys.fixed_base}; drives {metrics['drives']}"}
     finally:
-        phys.stop()
+        ctx.release(phys)
 
 
 def _interpret(raw, newton_deg, probe_deg=None):
@@ -714,7 +740,10 @@ def task_velocity_limit_probe(ctx: Ctx, tid, p):
                              "explained_by": _interpret(float(raw[i]), newton.get(d) or 0.0, probe.get(d))})
             phases[phase] = rows
         finally:
-            phys.stop()
+            if phase.startswith("A"):
+                phys.stop()                # phase B runs in this process: always tear down between the phases
+            else:
+                ctx.release(phys)
     with (ctx.task_dir(tid) / "velocity_probe.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["phase", "joint", "raw", "newton_deg_s", "probe_deg_s", "explained_by"])
         w.writeheader()
@@ -777,7 +806,7 @@ def task_kinematics_compare(ctx: Ctx, tid, p):
                 "summary": f"{len(rows)} configs: max link error {worst_p * 1e6:.2f} um, {worst_r:.2e} deg "
                            f"(tol {p['pos_tol_m'] * 1e6:g} um, {p['rot_tol_deg']:g} deg); q drift {math.degrees(worst_dq):.2e} deg"}
     finally:
-        phys.stop()
+        ctx.release(phys)
 
 
 def task_passive_drop(ctx: Ctx, tid, p):
@@ -823,7 +852,7 @@ def task_passive_drop(ctx: Ctx, tid, p):
                 "notes": ["Stability smoke test only: base_link/link_6 masses are PhysX defaults (MISSING M4/M5); "
                           "the motion itself is not meaningful yet."]}
     finally:
-        phys.stop()
+        ctx.release(phys)
 
 
 def _render_stage(ctx: Ctx, configs, resolution):
@@ -877,7 +906,7 @@ def task_render_poses(ctx: Ctx, tid, p):
             rend.close()
     (d / "camera.json").write_text(json.dumps(cam, indent=2) + "\n", encoding="utf-8")
     pose_ok = worst < 1e-6
-    metrics = {"camera": cam, "shots": shots}
+    metrics = {"camera": cam, "shots": shots, "empty_render_steps": getattr(rend, "empty_steps", 0)}
     img_ok = all(s.get("ok") for s in shots.values())
     if ctx.env.dry:
         framed = all(s.get("points_in_frame", 0) > 0.999 for s in shots.values())
@@ -924,7 +953,8 @@ def task_render_sweep(ctx: Ctx, tid, p):
         if rend:
             rend.close()
     (d / "camera.json").write_text(json.dumps(cam, indent=2) + "\n", encoding="utf-8")
-    metrics = {"frames": len(frames), "fps": p["fps"], "max_pose_err_m": worst, "camera": cam}
+    metrics = {"frames": len(frames), "fps": p["fps"], "max_pose_err_m": worst, "camera": cam,
+               "empty_render_steps": getattr(rend, "empty_steps", 0)}
     if ctx.env.dry:
         return {"status": "DRY" if worst < 1e-6 else "FAIL", "metrics": metrics,
                 "summary": f"{len(frames)} frames posed, max pose error {worst:.1e} m (no render in dry run)"}
@@ -979,6 +1009,9 @@ def main(argv=None):
     ap.add_argument("--only", help="comma-separated task ids")
     ap.add_argument("--resume", action="store_true",
                     help="continue the run.json in --out: run only the tasks it does not list yet")
+    ap.add_argument("--one-task", action="store_true",
+                    help="run only the next pending task, then exit without physics teardown or app.close() "
+                         "(bootstrap.sh starts one process per task)")
     a = ap.parse_args(argv)
     repo = Path(a.repo).resolve()
     job = load_job(Path(a.job), repo)
@@ -992,8 +1025,16 @@ def main(argv=None):
     if report.resumed:
         tasks = pending_tasks(report.data["tasks"], tasks)
         retry = [t["id"] for t in tasks if report.row(t["id"])]
-        print(f"[{utc()}] resuming: {len(report.data['tasks'])} task(s) recorded; running {len(tasks)}"
+        print(f"[{utc()}] resuming: {len(report.data['tasks'])} task(s) recorded; {len(tasks)} pending"
               + (f", retrying after a timeout: {', '.join(retry)}" if retry else ""), flush=True)
+    if a.one_task:
+        tasks = tasks[:1]
+    if not tasks:                                           # nothing to do: do not start Isaac Sim
+        code = 0 if all(t["status"] in OK_STATUSES for t in report.data["tasks"]) else 1
+        print(f"[{utc()}] no pending task; exit {code}", flush=True)
+        sys.stdout.flush()
+        os._exit(code)
+    report.begin_process()
     dog = Watchdog(report)
     app = None
     t0 = time.monotonic()
@@ -1020,6 +1061,7 @@ def main(argv=None):
 
     env = Env(a.dry_run, app)
     ctx = Ctx(env, job, repo, out)
+    ctx.one_task = a.one_task
     for task in tasks:
         tid, kind = task["id"], task["kind"]
         print(f"[{utc()}] task {tid} ({kind}) ...", flush=True)
@@ -1041,6 +1083,11 @@ def main(argv=None):
     code = 0 if all(t["status"] in OK_STATUSES for t in report.data["tasks"]) else 1
     report.data["finished_utc"], report.data["exit_code"] = utc(), code
     report.write()
+    if app is not None and a.one_task:
+        copy_kit_log(out)                   # skip app.close(): it can hang after physics use; exiting frees all
+        print(f"done: exit {code} -> {out / 'summary.md'}", flush=True)
+        sys.stdout.flush()
+        os._exit(code)
     if app is not None:
         copy_kit_log(out)
         dog.shutdown_code = code

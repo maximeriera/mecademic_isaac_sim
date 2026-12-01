@@ -73,6 +73,10 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | `stills` | RTX PNGs at three display poses + background; robot-visibility check | materials review (MISSING M15) |
 | `sweep` | Each joint in turn, 30 fps → `sweep.mp4` (encoded on the host with ffmpeg) | demo / review |
 
+## One process per task
+
+`bootstrap.sh` starts a fresh Isaac Sim container for each task (`run_job.py --resume --one-task`), about 35 s of startup each. In session 1 on Isaac Sim 6.2, the first `app.update()` after a physics task's teardown hung repeatedly whatever the teardown did; each task passed when it ran first in its process. The loop stops when nothing is pending, at the `timeouts_s.run` deadline, or when a process records no task (startup failure).
+
 ## Exit codes
 
 | Code | Meaning | Results pushed? |
@@ -80,7 +84,7 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | 0 | All tasks passed | yes |
 | 1 | Some task FAIL/ERROR (others still ran) | yes |
 | 2 | Isaac Sim did not start (traceback in `run.json`) | yes |
-| 3 | A task or startup exceeded its timeout (runner watchdog). The row's `stack` field shows the Python line that blocked. After a task timeout the bootstrap restarts the container (`run_job.py --resume`, up to 3 times): the timed-out task is retried once, first in the fresh process (`attempt`, `previous_attempt` in its row), then the tasks not yet run. A pass on retry points at state left by earlier tasks | yes |
+| 3 | A task or startup exceeded its timeout (runner watchdog). The row's `stack` field shows the Python line that blocked; the task is retried once in a fresh process (`attempt`, `previous_attempt`) | yes |
 | 10 | Bad arguments, host check failed (GPU, docker, disk, EULA flag) | no (nothing ran) |
 | 11 / 12 | Clone failed / job file invalid | no |
 | 13 | Image pull failed (wrong tag, login, timeout) | yes (log only) |

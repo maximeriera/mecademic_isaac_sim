@@ -32,7 +32,9 @@ def _body(stage, path, mass=1.0, collider="cube"):
     return xf
 
 
-def _make(tmp_path, *, mpu=1.0, mass1=1.0, limits=True, collider1="cube", name="joint_1"):
+def _make(tmp_path, *, mpu=1.0, mass1=1.0, limits=True, collider1="cube", name="joint_1", anchored_root=None):
+    """anchored_root: None (floating), "body" (root API on base_link + fixed joint to world, as converted)
+    or "top" (root API on /robot, as build_asset.fix_base_articulation leaves it)."""
     path = tmp_path / "robot.usda"
     stage = Usd.Stage.CreateNew(str(path))
     UsdGeom.SetStageMetersPerUnit(stage, mpu)
@@ -41,7 +43,11 @@ def _make(tmp_path, *, mpu=1.0, mass1=1.0, limits=True, collider1="cube", name="
     root = UsdGeom.Xform.Define(stage, "/robot")
     stage.SetDefaultPrim(root.GetPrim())
     base = _body(stage, "/robot/base_link")
-    UsdPhysics.ArticulationRootAPI.Apply(base.GetPrim())
+    UsdPhysics.ArticulationRootAPI.Apply(root.GetPrim() if anchored_root == "top" else base.GetPrim())
+    if anchored_root:
+        fj = UsdPhysics.FixedJoint.Define(stage, "/robot/joints/world_to_base_link")
+        fj.CreateBody0Rel().SetTargets(["/robot"])                # not a rigid body: the world
+        fj.CreateBody1Rel().SetTargets(["/robot/base_link"])
     _body(stage, "/robot/base_link/link_1", mass=mass1, collider=collider1)
     UsdGeom.Xform.Define(stage, "/robot/base_link/link_1/flange")
 
@@ -84,6 +90,17 @@ def test_defects_are_flagged(tmp_path):
     rep = audit.audit(_make(tmp_path, mpu=0.01, mass1=None, limits=False, collider1="mesh", name="Axis1"), SPEC)
     errs = {c for c, _ in checks(rep, "ERROR")}
     assert {"units", "mass", "limits", "collision", "naming", "datasheet"} <= errs
+
+
+def test_floating_root_on_anchored_base_is_an_error(tmp_path):
+    rep = audit.audit(_make(tmp_path, anchored_root="body"), SPEC)
+    assert ("articulation", "base_link") in checks(rep, "ERROR"), rep.findings
+
+
+def test_root_on_common_ancestor_is_fixed_base(tmp_path):
+    rep = audit.audit(_make(tmp_path, anchored_root="top"), SPEC)
+    assert not any(f.check == "articulation" for f in rep.findings), rep.findings
+    assert rep.summary["articulation_roots"] == ["/robot"]
 
 
 def test_missing_file(tmp_path):

@@ -15,6 +15,7 @@ materials:
     used_on:
     - base_link
     - link_2
+    ior: null
   cad_003700:
     label: null
     diffuseColor: null
@@ -26,6 +27,7 @@ materials:
     - 0.0
     used_on:
     - base_link
+    ior: null
   cad_00ff00:
     label: null
     diffuseColor: null
@@ -37,6 +39,7 @@ materials:
     - 0.0
     used_on:
     - base_link
+    ior: null
   cad_010101:
     label: null
     diffuseColor: null
@@ -48,6 +51,7 @@ materials:
     - 0.0003
     used_on:
     - link_2
+    ior: null
   cad_060606:
     label: null
     diffuseColor: null
@@ -61,6 +65,7 @@ materials:
     - base_link
     - link_2
     - link_4
+    ior: null
   cad_0d0d0d:
     label: null
     diffuseColor: null
@@ -73,6 +78,7 @@ materials:
     used_on:
     - base_link
     - link_1
+    ior: null
   cad_121212:
     label: null
     diffuseColor: null
@@ -84,6 +90,7 @@ materials:
     - 0.0061
     used_on:
     - base_link
+    ior: null
   cad_131311:
     label: null
     diffuseColor: null
@@ -95,6 +102,7 @@ materials:
     - 0.0056
     used_on:
     - base_link
+    ior: null
   cad_3c900c:
     label: null
     diffuseColor: null
@@ -106,6 +114,7 @@ materials:
     - 0.0037
     used_on:
     - base_link
+    ior: null
   cad_434343:
     label: null
     diffuseColor: null
@@ -117,6 +126,7 @@ materials:
     - 0.0561
     used_on:
     - link_2
+    ior: null
   cad_606b70:
     label: null
     diffuseColor: null
@@ -128,6 +138,7 @@ materials:
     - 0.162
     used_on:
     - base_link
+    ior: null
   cad_6b3f02:
     label: null
     diffuseColor: null
@@ -139,6 +150,7 @@ materials:
     - 0.0006
     used_on:
     - base_link
+    ior: null
   cad_727272:
     label: null
     diffuseColor: null
@@ -150,6 +162,7 @@ materials:
     - 0.1683
     used_on:
     - link_1
+    ior: null
   cad_734400:
     label: null
     diffuseColor: null
@@ -161,6 +174,7 @@ materials:
     - 0.0
     used_on:
     - base_link
+    ior: null
   cad_83807d:
     label: null
     diffuseColor: null
@@ -174,6 +188,7 @@ materials:
     - base_link
     - link_1
     - link_2
+    ior: null
   cad_858585:
     label: null
     diffuseColor: null
@@ -188,6 +203,7 @@ materials:
     - link_1
     - link_2
     - link_4
+    ior: null
   cad_97a3da:
     label: null
     diffuseColor: null
@@ -199,6 +215,7 @@ materials:
     - 0.7011
     used_on:
     - base_link
+    ior: null
   cad_98520b:
     label: null
     diffuseColor: null
@@ -210,6 +227,7 @@ materials:
     - 0.0033
     used_on:
     - base_link
+    ior: null
   cad_9a0000:
     label: null
     diffuseColor: null
@@ -221,6 +239,7 @@ materials:
     - 0.0
     used_on:
     - base_link
+    ior: null
   cad_9f1400:
     label: null
     diffuseColor: null
@@ -232,6 +251,7 @@ materials:
     - 0.0
     used_on:
     - base_link
+    ior: null
   cad_d4d4d4:
     label: null
     diffuseColor: null
@@ -243,6 +263,7 @@ materials:
     - 0.6584
     used_on:
     - base_link
+    ior: null
   cad_e7e7e7:
     label: null
     diffuseColor: null
@@ -254,6 +275,7 @@ materials:
     - 0.7991
     used_on:
     - base_link
+    ior: null
   cad_ededc8:
     label: null
     diffuseColor: null
@@ -265,6 +287,7 @@ materials:
     - 0.5776
     used_on:
     - base_link
+    ior: null
   cad_ff0000:
     label: null
     diffuseColor: null
@@ -276,6 +299,7 @@ materials:
     - 0.0
     used_on:
     - base_link
+    ior: null
   cad_ff9c35:
     label: null
     diffuseColor: null
@@ -287,6 +311,7 @@ materials:
     - 0.0356
     used_on:
     - base_link
+    ior: null
   cad_ffe070:
     label: null
     diffuseColor: null
@@ -298,3 +323,4 @@ materials:
     - 0.162
     used_on:
     - base_link
+    ior: null

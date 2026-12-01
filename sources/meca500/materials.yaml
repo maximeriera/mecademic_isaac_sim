@@ -1,7 +1,11 @@
 note: Visual-only overrides on the CAD colours, keyed by base material name (applies
   to the per-mesh duplicates cad_x_1, cad_x_2...). Colours are linear RGB. null =
   keep the CAD value. Fill from an appearance reference; record it in `reference`.
-reference: null
+reference: '2026-12-01: product photo of the silver Meca500 (user-provided) and the
+  user''s statement that the body is plain aluminium. Metal base colours are measured
+  normal-incidence reflectance (F0, linear sRGB) of aluminium and steel; roughness
+  and the black paint values are matched by eye to the photo, not measured. Part mapping
+  from CAD colour coverage per link (cad_fdfdff = 81-95% of link_1..link_5 surface).'
 materials:
   cad_002200:
     label: null
@@ -10,10 +14,11 @@ materials:
     metallic: null
     cad_rgb_linear:
     - 0.0
-    - 0.0159
+    - 0.016
     - 0.0
     used_on:
     - link_0
+    ior: null
   cad_00ff00:
     label: null
     diffuseColor: null
@@ -25,114 +30,130 @@ materials:
     - 0.0
     used_on:
     - link_0
+    ior: null
   cad_0d0d0d:
-    label: null
-    diffuseColor: null
-    roughness: null
-    metallic: null
+    label: 'base connector panel: black (link_0)'
+    diffuseColor: &id001
+    - 0.025
+    - 0.025
+    - 0.025
+    roughness: 0.55
+    metallic: 0.0
     cad_rgb_linear:
-    - 0.0041
-    - 0.0041
-    - 0.0041
+    - 0.004
+    - 0.004
+    - 0.004
     used_on:
     - link_0
+    ior: 1.5
   cad_10100f:
-    label: null
-    diffuseColor: null
-    roughness: null
-    metallic: null
+    label: 'base housing and column: black, satin (link_0)'
+    diffuseColor: *id001
+    roughness: 0.55
+    metallic: 0.0
     cad_rgb_linear:
-    - 0.005
-    - 0.005
-    - 0.0047
+    - 0.0052
+    - 0.0052
+    - 0.0048
     used_on:
     - link_0
+    ior: 1.5
   cad_220000:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.0159
+    - 0.016
     - 0.0
     - 0.0
     used_on:
     - link_0
+    ior: null
   cad_292929:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.0225
-    - 0.0225
-    - 0.0225
+    - 0.0222
+    - 0.0222
+    - 0.0222
     used_on:
     - link_0
+    ior: null
   cad_373700:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.0383
-    - 0.0383
+    - 0.0382
+    - 0.0382
     - 0.0
     used_on:
     - link_0
+    ior: null
   cad_3c900c:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.0449
+    - 0.0452
     - 0.2789
-    - 0.0038
+    - 0.0037
     used_on:
     - link_0
+    ior: null
   cad_606b70:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.1169
-    - 0.1458
-    - 0.1624
+    - 0.117
+    - 0.147
+    - 0.162
     used_on:
     - link_0
+    ior: null
   cad_6b3f02:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.1458
-    - 0.0494
-    - 0.0007
+    - 0.147
+    - 0.0497
+    - 0.0006
     used_on:
     - link_0
+    ior: null
   cad_747474:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.1759
-    - 0.1759
-    - 0.1759
+    - 0.1746
+    - 0.1746
+    - 0.1746
     used_on:
     - link_0
+    ior: null
   cad_83807d:
-    label: null
-    diffuseColor: null
-    roughness: null
-    metallic: null
+    label: 'screws, flange: steel (link_1..link_6)'
+    diffuseColor: &id002
+    - 0.56
+    - 0.57
+    - 0.58
+    roughness: 0.3
+    metallic: 1.0
     cad_rgb_linear:
-    - 0.2281
-    - 0.2167
-    - 0.2058
+    - 0.2269
+    - 0.2159
+    - 0.2051
     used_on:
     - link_1
     - link_2
@@ -140,62 +161,70 @@ materials:
     - link_4
     - link_5
     - link_6
+    ior: null
   cad_858585:
-    label: null
-    diffuseColor: null
-    roughness: null
-    metallic: null
+    label: 'small hardware, flange ring: steel'
+    diffuseColor: *id002
+    roughness: 0.3
+    metallic: 1.0
     cad_rgb_linear:
-    - 0.234
-    - 0.234
-    - 0.234
+    - 0.2346
+    - 0.2346
+    - 0.2346
     used_on:
     - link_0
     - link_2
     - link_4
     - link_5
     - link_6
+    ior: null
   cad_d4d4d4:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.6574
-    - 0.6574
-    - 0.6574
+    - 0.6584
+    - 0.6584
+    - 0.6584
     used_on:
     - link_0
+    ior: null
   cad_e7e7e7:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.7967
-    - 0.7967
-    - 0.7967
+    - 0.7991
+    - 0.7991
+    - 0.7991
     used_on:
     - link_4
+    ior: null
   cad_e9e9e9:
     label: null
     diffuseColor: null
     roughness: null
     metallic: null
     cad_rgb_linear:
-    - 0.8136
-    - 0.8136
-    - 0.8136
+    - 0.8148
+    - 0.8148
+    - 0.8148
     used_on:
     - link_0
+    ior: null
   cad_fdfdff:
-    label: null
-    diffuseColor: null
-    roughness: null
-    metallic: null
+    label: 'body: bare aluminium, satin/brushed (link_1..link_5 covers and housings)'
+    diffuseColor:
+    - 0.913
+    - 0.922
+    - 0.924
+    roughness: 0.35
+    metallic: 1.0
     cad_rgb_linear:
-    - 0.9799
-    - 0.9799
+    - 0.9823
+    - 0.9823
     - 1.0
     used_on:
     - link_0
@@ -204,6 +233,7 @@ materials:
     - link_3
     - link_4
     - link_5
+    ior: null
   cad_ff4300:
     label: null
     diffuseColor: null
@@ -211,10 +241,11 @@ materials:
     metallic: null
     cad_rgb_linear:
     - 1.0
-    - 0.0559
+    - 0.0561
     - 0.0
     used_on:
     - link_0
+    ior: null
   grey:
     label: null
     diffuseColor: null
@@ -225,3 +256,4 @@ materials:
     - 0.0331
     - 0.0331
     used_on: []
+    ior: null

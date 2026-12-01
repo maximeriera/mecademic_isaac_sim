@@ -1,6 +1,6 @@
 {
   "asset": "mcs500",
-  "usd": "C:\\Users\\mriera\\dev_ws\\mecademic_isaac_sim\\usd\\mcs500\\mcs500.usda",
+  "usd": "C:\\Users\\mriera\\AppData\\Local\\Temp\\claude\\350760ee2fdc74de\\8e1e6f6c-93dd-4394-9204-95381c29de1d\\scratchpad\\main-wt\\usd\\mcs500\\mcs500.usda",
   "findings": [
     {
       "severity": "ERROR",
@@ -240,7 +240,7 @@
     "mass_complete": false,
     "joints": 5,
     "articulation_roots": [
-      "/MCS500/Geometry/base_link"
+      "/MCS500"
     ],
     "colliders": 4,
     "visual_meshes": 4,

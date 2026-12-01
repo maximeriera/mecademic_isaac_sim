@@ -57,6 +57,23 @@ def articulation_root(stage: Usd.Stage) -> Usd.Prim:
     return roots[0]
 
 
+def fixed_base_by_layout(stage: Usd.Stage) -> bool:
+    """True if the USD layout makes a fixed-base articulation in PhysX: the root API is on a non-body ancestor
+    and a FixedJoint ties a body under it to the world (see build_asset.fix_base_articulation)."""
+    root = articulation_root(stage)
+    if root.HasAPI(UsdPhysics.RigidBodyAPI):
+        return False
+    prefix = str(root.GetPath()) + "/"
+    for p in robot_prims(stage):
+        if p.IsA(UsdPhysics.FixedJoint):
+            j = UsdPhysics.Joint(p)
+            b0, b1 = j.GetBody0Rel().GetTargets(), j.GetBody1Rel().GetTargets()
+            world0 = not b0 or not stage.GetPrimAtPath(b0[0]).HasAPI(UsdPhysics.RigidBodyAPI)
+            if world0 and b1 and str(b1[0]).startswith(prefix):
+                return True
+    return False
+
+
 def set_self_collisions(stage: Usd.Stage, enabled: bool):
     root = articulation_root(stage)
     root.AddAppliedSchema("PhysxArticulationAPI")

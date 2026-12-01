@@ -26,7 +26,7 @@ Status: `open` / `asked` (request sent, waiting) / `resolved`.
 | M14 | Logged joint positions + matching poses from the physical robot | CPU check: FK < 1 mm | `data/` is empty. Logger ready: `scripts/data/log_meca500_poses.py` (read-only; also records model/revision → M1) | open | |
 | M16 | Mecademic Euler angle convention for poses | FK orientation report | Assumed mobile XYZ, R = Rx(α)·Ry(β)·Rz(γ). Position check does not depend on it | open | |
 | M17 | Exact joint_4 origin rotation | Kinematics | Source URDF uses `rpy="0 1.5708 0"` (rounded π/2): moves the zero-pose flange 0.7 µm, rotation 4e-6 rad. Negligible, but fix once M12 gives the manual's values | open | |
-| M15 | Appearance reference (finish, roughness, which CAD colours are real) | Materials layer | Visual meshes now come from STEP with CAD face colours (19 colours, `meca500/materials.yaml`); all overrides null. Base STEP has small pure-green (00ff00), dark-red and orange (ff4300) faces. The old DAE's green/red on link_6 were not in the CAD | open | |
+| M15 | Appearance reference (finish, roughness, which CAD colours are real) | Materials layer | Silver variant set from a product photo + user statement "body is plain aluminium" (2026-12-01): cad_fdfdff (link_1..5 body) = bare aluminium, metallic, roughness 0.35; screws/flange = steel; base = black satin paint (ior 1.5). Metal colours are measured F0; roughness and paint are by eye, not measured. Open: a close-up of the finish (roughness), the black variant, the small green/red/orange CAD faces on the base. Check the session 2 RTX stills against the photo | partial | user photo + statement, 2026-12-01 |
 
 ## MCS500 (SCARA)
 

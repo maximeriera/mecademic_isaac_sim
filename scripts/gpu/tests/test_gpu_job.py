@@ -86,14 +86,14 @@ def test_runner_resume_runs_only_missing_tasks(tmp_path):
     assert load["status"] == "DRY" and load["attempt"] == 2 and load["previous_attempt"]["status"] == "TIMEOUT"
     assert len(run["restarts"]) == 1 and run["restarts"][0]["startup"]["status"] == "DRY"
     assert run["startup"]["status"] == "DRY" and run["exit_code"] == 0
-    assert "Restarted" in (tmp_path / "summary.md").read_text()
+    assert "after a watchdog timeout" in (tmp_path / "summary.md").read_text()
 
     run["tasks"][1] = {"id": "load", "kind": "load_asset", "status": "TIMEOUT", "attempt": 2}   # hung twice
     run["exit_code"] = 3
     p.write_text(json.dumps(run))
     r = subprocess.run(run_job + ["--only", "env,load,kinematics", "--resume"], capture_output=True, text=True,
                        timeout=300)
-    assert r.returncode == 1 and "running 0" in r.stdout, r.stdout + r.stderr     # no third attempt
+    assert r.returncode == 1 and "0 pending" in r.stdout, r.stdout + r.stderr     # no third attempt
 
 
 def test_pending_tasks_rule():
@@ -103,6 +103,20 @@ def test_pending_tasks_rule():
     rows = [{"id": "a", "status": "PASS"}, {"id": "b", "status": "TIMEOUT"},
             {"id": "c", "status": "TIMEOUT", "attempt": 2}]
     assert [t["id"] for t in run_job.pending_tasks(rows, job)] == ["b", "d"]
+
+
+def test_runner_one_task_runs_one_pending_task_per_call(tmp_path):
+    run_job = [sys.executable, str(REPO / "scripts/gpu/run_job.py"), "--job", str(JOB), "--dry-run",
+               "--out", str(tmp_path), "--resume", "--one-task"]
+    seen = []
+    for _ in range(9):                                  # 7 tasks, then calls that find nothing pending
+        r = subprocess.run(run_job, capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stdout + r.stderr
+        seen.append([t["id"] for t in json.loads((tmp_path / "run.json").read_text())["tasks"]])
+    assert [len(s) for s in seen] == [1, 2, 3, 4, 5, 6, 7, 7, 7]
+    assert "no pending task" in r.stdout
+    run = json.loads((tmp_path / "run.json").read_text())
+    assert len(run["restarts"]) == 6                    # processes 2..7; the idle calls add none
 
 
 def test_watchdog_stack_names_the_blocking_line():
@@ -218,7 +232,7 @@ def test_bootstrap_restarts_after_a_task_timeout(remote):
     r, _ = run_bootstrap(remote, "--accept-eula", env_extra={"FAKE_TIMEOUT_ONCE": "1"})
     log = r.stdout + r.stderr
     assert r.returncode == 0, log                       # load hung once, then passed when retried
-    assert "restarting the container" in log, log
+    assert "hit the runner watchdog" in log, log
     br = (set(remote_branches(remote)) - before).pop()
     files = subprocess.run(["git", "--git-dir", str(remote / "remote.git"), "ls-tree", "-r", "--name-only", br],
                            capture_output=True, text=True, check=True).stdout.split()
@@ -227,7 +241,7 @@ def test_bootstrap_restarts_after_a_task_timeout(remote):
                                     capture_output=True, text=True, check=True).stdout)
     status = {t["id"]: t["status"] for t in run["tasks"]}
     assert status == {"env": "INFO", "load": "DRY", "stills": "DRY"}, status
-    assert len(run["restarts"]) == 1
+    assert len(run["restarts"]) == 2                    # one process per task: load (retry), then stills
     assert next(t for t in run["tasks"] if t["id"] == "load")["attempt"] == 2
 
 

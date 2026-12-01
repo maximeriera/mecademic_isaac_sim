@@ -32,7 +32,7 @@ case "$cmd" in
       mkdir -p "$out/tasks/sweep/frames" && : > "$out/tasks/sweep/frames/00000.png"
       echo '{"fps": 30, "frames": "frames/%05d.png", "mp4": "sweep.mp4"}' > "$out/tasks/sweep/video.json"
     fi
-    if [ -n "${FAKE_TIMEOUT_ONCE:-}" ] && [[ " ${args[*]} " != *" --resume "* ]]; then
+    if [ -n "${FAKE_TIMEOUT_ONCE:-}" ] && [ ! -f "$out/run.json" ]; then
       # First attempt: run env, then record a watchdog TIMEOUT on load (as the real runner does) and exit 1,
       # which is what the image's python.sh returns for the runner's exit 3.
       "$FAKE_PYTHON" "$work/scripts/gpu/run_job.py" --dry-run "${args[@]}" --only env >/dev/null || exit 1

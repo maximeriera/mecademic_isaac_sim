@@ -245,6 +245,15 @@ def check_joints(stage, rep: Report):
     rep.summary["articulation_roots"] = [str(r) for r in roots]
     if any(j["type"] != "PhysicsFixedJoint" for j in rep.joints) and len(roots) != 1:
         rep.add(ERROR, "articulation", "/", f"expected 1 articulation root, found {len(roots)}")
+    for r in roots:                                # see build_asset.fix_base_articulation
+        root = stage.GetPrimAtPath(r)
+        if root.HasAPI(UsdPhysics.RigidBodyAPI) and any(
+                j["type"] == "PhysicsFixedJoint" and j["body1"] == str(r)
+                and (j["body0"] is None or not stage.GetPrimAtPath(j["body0"]).HasAPI(UsdPhysics.RigidBodyAPI))
+                for j in rep.joints):
+            rep.add(ERROR, "articulation", r, "articulation root is the base rigid body, tied to the world by a "
+                    "separate fixed joint: PhysX makes it floating-base and the base yields under load. Put "
+                    "PhysicsArticulationRootAPI on a common ancestor of the body and the joint")
 
 
 def check_collisions(stage, rep: Report):
