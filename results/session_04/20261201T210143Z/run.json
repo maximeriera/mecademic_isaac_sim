@@ -1,0 +1,616 @@
+{
+  "job": "visual-tracking",
+  "session": 4,
+  "dry_run": false,
+  "started_utc": "2026-12-01T21:01:48Z",
+  "finished_utc": "2026-12-01T21:29:53Z",
+  "exit_code": 0,
+  "startup": {
+    "status": "PASS",
+    "duration_s": 32.4,
+    "rendering": [
+      "SimulationApp sync_loads=False",
+      "viewport updates_enabled=False",
+      "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "duration_s": 0.0,
+      "status": "INFO",
+      "summary": "Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11",
+      "metrics": {
+        "python": "3.12.14",
+        "platform": "Linux-6.11.0-1016-nvidia-x86_64-with-glibc2.39",
+        "dry_run": false,
+        "isaac_sim_version": [
+          "6.2.0",
+          "rc.14",
+          "6",
+          "2",
+          "0",
+          "rc",
+          "14",
+          "release.52805.02189a84.gl"
+        ],
+        "isaac_sim_version_file": "6.2.0-rc.14+release.52805.02189a84.gl",
+        "kit_version": "110.4.0+feature.386251.187cf21b.gl",
+        "renderer": null,
+        "nvidia_smi": "NVIDIA L40S, 580.196.07, 46068 MiB",
+        "modules": {
+          "pxr": true,
+          "omni.physics.tensors": true,
+          "omni.physx": true,
+          "omni.replicator.core": true,
+          "omni.timeline": true,
+          "isaacsim.core.api": true,
+          "isaacsim.core.prims": true,
+          "isaacsim.core.experimental.prims": true,
+          "yaml": true,
+          "PIL": true
+        },
+        "usd_version": "0.25.11"
+      }
+    },
+    {
+      "id": "tracking",
+      "kind": "trajectory_tracking",
+      "duration_s": 17.8,
+      "status": "INFO",
+      "metrics": {
+        "gains_source": "asset drives",
+        "K_per_rad": [
+          664.6980000622265,
+          774.3559768471074,
+          880.8860001996894,
+          117.19700298695771,
+          43.090799454680436,
+          0.11140199952870791
+        ],
+        "D_per_rad": [
+          5.28949998383839,
+          12.324300277043566,
+          7.00987010273463,
+          0.46631200903643283,
+          0.34290500488628867,
+          0.00044325302401108696
+        ],
+        "payload": {},
+        "gravity_feedforward": true,
+        "velocity_feedforward": true,
+        "gravity_forces_sign": 1.0,
+        "runs": {
+          "1": {
+            "duration_s": 6.847,
+            "max_err_deg": [
+              0.0603,
+              0.156,
+              0.0266,
+              0.0119,
+              0.173,
+              0.0134
+            ],
+            "rms_err_deg": [
+              0.0077,
+              0.0227,
+              0.0045,
+              0.0017,
+              0.0198,
+              0.0027
+            ],
+            "max_flange_err_mm": 0.713,
+            "peak_drive_torque_Nm": {
+              "joint_1": 0.7189,
+              "joint_2": 2.5642,
+              "joint_3": 0.4032,
+              "joint_4": 0.0245,
+              "joint_5": 0.1332,
+              "joint_6": 0.0
+            }
+          }
+        },
+        "gain_units": {
+          "usd_per_deg": 1.0,
+          "tensor_read": [
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766
+          ],
+          "ratio": 57.295780181884766
+        }
+      },
+      "notes": [],
+      "summary": "max flange error 0.713 mm over speed fractions [1.0]; gains from asset drives; gravity ff True"
+    },
+    {
+      "id": "tracking_noff",
+      "kind": "trajectory_tracking",
+      "duration_s": 18.6,
+      "status": "INFO",
+      "metrics": {
+        "gains_source": "asset drives",
+        "K_per_rad": [
+          664.6980000622265,
+          774.3559768471074,
+          880.8860001996894,
+          117.19700298695771,
+          43.090799454680436,
+          0.11140199952870791
+        ],
+        "D_per_rad": [
+          5.28949998383839,
+          12.324300277043566,
+          7.00987010273463,
+          0.46631200903643283,
+          0.34290500488628867,
+          0.00044325302401108696
+        ],
+        "payload": {},
+        "gravity_feedforward": false,
+        "velocity_feedforward": false,
+        "gravity_forces_sign": 1.0,
+        "runs": {
+          "1": {
+            "duration_s": 6.847,
+            "max_err_deg": [
+              1.5399,
+              3.3962,
+              1.5808,
+              0.9465,
+              2.5763,
+              1.8257
+            ],
+            "rms_err_deg": [
+              0.26,
+              0.6925,
+              0.248,
+              0.2315,
+              0.6116,
+              0.9876
+            ],
+            "max_flange_err_mm": 11.3101,
+            "peak_drive_torque_Nm": {
+              "joint_1": 1.0617,
+              "joint_2": 3.963,
+              "joint_3": 2.1812,
+              "joint_4": 0.1995,
+              "joint_5": 0.3144,
+              "joint_6": 0.0004
+            }
+          }
+        },
+        "gain_units": {
+          "usd_per_deg": 1.0,
+          "tensor_read": [
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766
+          ],
+          "ratio": 57.295780181884766
+        }
+      },
+      "notes": [],
+      "summary": "max flange error 11.310 mm over speed fractions [1.0]; gains from asset drives; gravity ff False"
+    },
+    {
+      "id": "tracking_payload",
+      "kind": "trajectory_tracking",
+      "duration_s": 18.4,
+      "status": "INFO",
+      "metrics": {
+        "gains_source": "asset drives",
+        "K_per_rad": [
+          664.6980000622265,
+          774.3559768471074,
+          880.8860001996894,
+          117.19700298695771,
+          43.090799454680436,
+          0.11140199952870791
+        ],
+        "D_per_rad": [
+          5.28949998383839,
+          12.324300277043566,
+          7.00987010273463,
+          0.46631200903643283,
+          0.34290500488628867,
+          0.00044325302401108696
+        ],
+        "payload": {
+          "body": "/World/Robot/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
+          "payload_kg": 0.5,
+          "payload_offset_m": [
+            0.0,
+            0.0,
+            0.02
+          ],
+          "payload_radius_m": 0.03,
+          "payload_height_m": 0.04,
+          "mass_kg": 0.5085903303697705,
+          "com_m": [
+            0.0,
+            -0.0,
+            0.019564
+          ],
+          "inertia_diag_kgm2": [
+            0.000185103,
+            0.00018511,
+            0.000225441
+          ]
+        },
+        "gravity_feedforward": true,
+        "velocity_feedforward": true,
+        "gravity_forces_sign": 1.0,
+        "runs": {
+          "1": {
+            "duration_s": 6.847,
+            "max_err_deg": [
+              0.1044,
+              0.1388,
+              0.0955,
+              0.0732,
+              1.3996,
+              20.1608
+            ],
+            "rms_err_deg": [
+              0.0139,
+              0.0248,
+              0.0113,
+              0.0101,
+              0.1419,
+              4.612
+            ],
+            "max_flange_err_mm": 1.8297,
+            "peak_drive_torque_Nm": {
+              "joint_1": 1.2377,
+              "joint_2": 2.234,
+              "joint_3": 1.6151,
+              "joint_4": 0.1492,
+              "joint_5": 1.1027,
+              "joint_6": 0.0393
+            }
+          }
+        },
+        "gain_units": {
+          "usd_per_deg": 1.0,
+          "tensor_read": [
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766
+          ],
+          "ratio": 57.295780181884766
+        }
+      },
+      "notes": [],
+      "summary": "max flange error 1.830 mm over speed fractions [1.0]; gains from asset drives; gravity ff True"
+    },
+    {
+      "id": "video_tracking",
+      "kind": "render_replay",
+      "duration_s": 327.4,
+      "status": "PASS",
+      "metrics": {
+        "source": "tracking",
+        "speed_frac": 1.0,
+        "frames": 206,
+        "fps": 30,
+        "slow_motion": 1.0,
+        "error_gain": 1.0,
+        "sim_duration_s": 6.837,
+        "max_joint_err_deg": {
+          "joint_1": 0.0603,
+          "joint_2": 0.1559,
+          "joint_3": 0.0265,
+          "joint_4": 0.0119,
+          "joint_5": 0.1722,
+          "joint_6": 0.0134
+        },
+        "payload": {},
+        "camera": {
+          "eye_m": [
+            0.5479,
+            -0.6225,
+            0.5149
+          ],
+          "target_m": [
+            0.0654,
+            0.0531,
+            0.1771
+          ],
+          "distance_m": 0.8963,
+          "fill": 0.85,
+          "bbox_min_m": [
+            -0.0932,
+            -0.0721,
+            -0.0
+          ],
+          "bbox_max_m": [
+            0.215,
+            0.1835,
+            0.3774
+          ],
+          "lighting": "studio"
+        },
+        "empty_render_steps": 0,
+        "blank_frames_of_checked": [
+          0,
+          7
+        ]
+      },
+      "summary": "206 frames: tracking at 1 x speed; bootstrap encodes video_tracking.mp4"
+    },
+    {
+      "id": "video_tracking_x20",
+      "kind": "render_replay",
+      "duration_s": 328.3,
+      "status": "PASS",
+      "metrics": {
+        "source": "tracking",
+        "speed_frac": 1.0,
+        "frames": 206,
+        "fps": 30,
+        "slow_motion": 1.0,
+        "error_gain": 20.0,
+        "sim_duration_s": 6.837,
+        "max_joint_err_deg": {
+          "joint_1": 0.0603,
+          "joint_2": 0.1559,
+          "joint_3": 0.0265,
+          "joint_4": 0.0119,
+          "joint_5": 0.1722,
+          "joint_6": 0.0134
+        },
+        "payload": {},
+        "camera": {
+          "eye_m": [
+            0.548,
+            -0.6225,
+            0.515
+          ],
+          "target_m": [
+            0.0654,
+            0.0532,
+            0.1771
+          ],
+          "distance_m": 0.8964,
+          "fill": 0.85,
+          "bbox_min_m": [
+            -0.094,
+            -0.0721,
+            -0.0
+          ],
+          "bbox_max_m": [
+            0.2156,
+            0.1835,
+            0.3775
+          ],
+          "lighting": "studio"
+        },
+        "empty_render_steps": 0,
+        "blank_frames_of_checked": [
+          0,
+          7
+        ]
+      },
+      "summary": "206 frames: tracking at 1 x speed, deviation x20; bootstrap encodes video_tracking_x20.mp4"
+    },
+    {
+      "id": "video_noff",
+      "kind": "render_replay",
+      "duration_s": 324.6,
+      "status": "PASS",
+      "metrics": {
+        "source": "tracking_noff",
+        "speed_frac": 1.0,
+        "frames": 206,
+        "fps": 30,
+        "slow_motion": 1.0,
+        "error_gain": 1.0,
+        "sim_duration_s": 6.837,
+        "max_joint_err_deg": {
+          "joint_1": 1.539,
+          "joint_2": 3.3836,
+          "joint_3": 1.5801,
+          "joint_4": 0.9465,
+          "joint_5": 2.5743,
+          "joint_6": 1.8257
+        },
+        "payload": {},
+        "camera": {
+          "eye_m": [
+            0.5479,
+            -0.6222,
+            0.5148
+          ],
+          "target_m": [
+            0.0655,
+            0.0531,
+            0.1771
+          ],
+          "distance_m": 0.8959,
+          "fill": 0.85,
+          "bbox_min_m": [
+            -0.0932,
+            -0.0721,
+            -0.0
+          ],
+          "bbox_max_m": [
+            0.2159,
+            0.1838,
+            0.3772
+          ],
+          "lighting": "studio"
+        },
+        "empty_render_steps": 0,
+        "blank_frames_of_checked": [
+          0,
+          7
+        ]
+      },
+      "summary": "206 frames: tracking_noff at 1 x speed; bootstrap encodes video_noff.mp4"
+    },
+    {
+      "id": "video_payload",
+      "kind": "render_replay",
+      "duration_s": 374.4,
+      "status": "PASS",
+      "metrics": {
+        "source": "tracking_payload",
+        "speed_frac": 1.0,
+        "frames": 411,
+        "fps": 30,
+        "slow_motion": 2.0,
+        "error_gain": 1.0,
+        "sim_duration_s": 6.837,
+        "max_joint_err_deg": {
+          "joint_1": 0.1043,
+          "joint_2": 0.1385,
+          "joint_3": 0.0943,
+          "joint_4": 0.0732,
+          "joint_5": 1.3764,
+          "joint_6": 20.1364
+        },
+        "payload": {
+          "body": "/World/Robot/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
+          "payload_kg": 0.5,
+          "payload_offset_m": [
+            0.0,
+            0.0,
+            0.02
+          ],
+          "payload_radius_m": 0.03,
+          "payload_height_m": 0.04,
+          "mass_kg": 0.5085903303697705,
+          "com_m": [
+            0.0,
+            -0.0,
+            0.019564
+          ],
+          "inertia_diag_kgm2": [
+            0.000185103,
+            0.00018511,
+            0.000225441
+          ]
+        },
+        "camera": {
+          "eye_m": [
+            0.5479,
+            -0.6224,
+            0.5149
+          ],
+          "target_m": [
+            0.0736,
+            0.0414,
+            0.183
+          ],
+          "distance_m": 0.8808,
+          "fill": 0.85,
+          "bbox_min_m": [
+            -0.0932,
+            -0.0721,
+            -0.0
+          ],
+          "bbox_max_m": [
+            0.2568,
+            0.1921,
+            0.4168
+          ],
+          "lighting": "studio"
+        },
+        "empty_render_steps": 0,
+        "blank_frames_of_checked": [
+          0,
+          14
+        ]
+      },
+      "summary": "411 frames: tracking_payload at 1 x speed, 2x slow motion; bootstrap encodes video_payload.mp4"
+    }
+  ],
+  "restarts": [
+    {
+      "utc": "2026-12-01T21:02:23Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.8,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T21:03:16Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.8,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T21:04:09Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.4,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T21:05:02Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.9,
+        "rendering": "on (render task)"
+      }
+    },
+    {
+      "utc": "2026-12-01T21:11:04Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.6,
+        "rendering": "on (render task)"
+      }
+    },
+    {
+      "utc": "2026-12-01T21:17:07Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.9,
+        "rendering": "on (render task)"
+      }
+    },
+    {
+      "utc": "2026-12-01T21:23:06Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.4,
+        "rendering": "on (render task)"
+      }
+    }
+  ]
+}
