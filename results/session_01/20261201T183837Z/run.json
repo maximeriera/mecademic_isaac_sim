@@ -1,0 +1,194 @@
+{
+  "job": "pipeline-check",
+  "session": 1,
+  "dry_run": false,
+  "started_utc": "2026-12-01T18:42:49Z",
+  "finished_utc": "2026-12-01T18:59:26Z",
+  "exit_code": 1,
+  "startup": {
+    "status": "PASS",
+    "duration_s": 34.1
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "duration_s": 0.0,
+      "status": "INFO",
+      "summary": "Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11",
+      "metrics": {
+        "python": "3.12.14",
+        "platform": "Linux-6.11.0-1016-nvidia-x86_64-with-glibc2.39",
+        "dry_run": false,
+        "isaac_sim_version": [
+          "6.2.0",
+          "rc.14",
+          "6",
+          "2",
+          "0",
+          "rc",
+          "14",
+          "release.52805.02189a84.gl"
+        ],
+        "isaac_sim_version_file": "6.2.0-rc.14+release.52805.02189a84.gl",
+        "kit_version": "110.4.0+feature.386251.187cf21b.gl",
+        "renderer": null,
+        "nvidia_smi": "NVIDIA L40S, 580.196.07, 46068 MiB",
+        "modules": {
+          "pxr": true,
+          "omni.physics.tensors": true,
+          "omni.physx": true,
+          "omni.replicator.core": true,
+          "omni.timeline": true,
+          "isaacsim.core.api": true,
+          "isaacsim.core.prims": true,
+          "isaacsim.core.experimental.prims": true,
+          "yaml": true,
+          "PIL": true
+        },
+        "usd_version": "0.25.11"
+      }
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "duration_s": 1.1,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 1073, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 664, in task_load_asset\n    phys = ctx.env.physics(stage, chain, 60)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 570, in physics\n    root = articulation_root(stage)\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/scene.py\", line 56, in articulation_root\n    raise RuntimeError(f\"expected one ArticulationRootAPI prim under {ROBOT}, found {len(roots)}\")\nRuntimeError: expected one ArticulationRootAPI prim under /World/Robot, found 2\n"
+    },
+    {
+      "id": "velocity_probe",
+      "kind": "velocity_limit_probe",
+      "duration_s": 1.0,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 1073, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 733, in task_velocity_limit_probe\n    phys = ctx.env.physics(stage, chain, 60)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 570, in physics\n    root = articulation_root(stage)\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/scene.py\", line 56, in articulation_root\n    raise RuntimeError(f\"expected one ArticulationRootAPI prim under {ROBOT}, found {len(roots)}\")\nRuntimeError: expected one ArticulationRootAPI prim under /World/Robot, found 2\n"
+    },
+    {
+      "id": "kinematics",
+      "kind": "kinematics_compare",
+      "duration_s": 1.0,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 1073, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 769, in task_kinematics_compare\n    set_self_collisions(stage, False)                        # random configs may self-intersect\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/scene.py\", line 78, in set_self_collisions\n    root = articulation_root(stage)\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/scene.py\", line 56, in articulation_root\n    raise RuntimeError(f\"expected one ArticulationRootAPI prim under {ROBOT}, found {len(roots)}\")\nRuntimeError: expected one ArticulationRootAPI prim under /World/Robot, found 2\n"
+    },
+    {
+      "id": "passive_drop",
+      "kind": "passive_drop",
+      "duration_s": 1.0,
+      "status": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"/work/scripts/gpu/run_job.py\", line 1073, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 818, in task_passive_drop\n    phys = ctx.env.physics(stage, chain, p[\"physics_hz\"])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/run_job.py\", line 570, in physics\n    root = articulation_root(stage)\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/scripts/gpu/scene.py\", line 56, in articulation_root\n    raise RuntimeError(f\"expected one ArticulationRootAPI prim under {ROBOT}, found {len(roots)}\")\nRuntimeError: expected one ArticulationRootAPI prim under /World/Robot, found 2\n"
+    },
+    {
+      "id": "stills",
+      "kind": "render_poses",
+      "attempt": 2,
+      "previous_attempt": {
+        "id": "stills",
+        "kind": "render_poses",
+        "status": "TIMEOUT",
+        "error": "watchdog: stills exceeded its timeout after 180 s",
+        "stack": "  File \"/work/scripts/gpu/run_job.py\", line 1105, in <module>\n    main()\n  File \"/work/scripts/gpu/run_job.py\", line 1073, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n  File \"/work/scripts/gpu/run_job.py\", line 879, in task_render_poses\n    stage, chain, cam = _render_stage(ctx, list(poses.values()), p[\"resolution\"])\n  File \"/work/scripts/gpu/run_job.py\", line 860, in _render_stage\n    stage = ctx.env.new_stage(ctx.asset_usd)\n  File \"/work/scripts/gpu/run_job.py\", line 560, in new_stage\n    self.settle(2)\n  File \"/work/scripts/gpu/run_job.py\", line 566, in settle\n    self.app.update()\n  File \"/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py\", line 771, in update\n    self._app.update()\n"
+      },
+      "status": "TIMEOUT",
+      "error": "watchdog: stills exceeded its timeout after 180 s",
+      "stack": "  File \"/work/scripts/gpu/run_job.py\", line 1105, in <module>\n    main()\n  File \"/work/scripts/gpu/run_job.py\", line 1073, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n  File \"/work/scripts/gpu/run_job.py\", line 879, in task_render_poses\n    stage, chain, cam = _render_stage(ctx, list(poses.values()), p[\"resolution\"])\n  File \"/work/scripts/gpu/run_job.py\", line 860, in _render_stage\n    stage = ctx.env.new_stage(ctx.asset_usd)\n  File \"/work/scripts/gpu/run_job.py\", line 560, in new_stage\n    self.settle(2)\n  File \"/work/scripts/gpu/run_job.py\", line 566, in settle\n    self.app.update()\n  File \"/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py\", line 771, in update\n    self._app.update()\n"
+    },
+    {
+      "id": "sweep",
+      "kind": "render_sweep",
+      "duration_s": 355.9,
+      "status": "PASS",
+      "metrics": {
+        "frames": 360,
+        "fps": 30,
+        "max_pose_err_m": 1.1527756336890508e-16,
+        "camera": {
+          "eye_m": [
+            0.8927,
+            -1.1555,
+            0.7897
+          ],
+          "target_m": [
+            0.0677,
+            -0.0005,
+            0.2122
+          ],
+          "radius_m": 0.348,
+          "bbox_min_m": [
+            -0.1302,
+            -0.1926,
+            -0.0
+          ],
+          "bbox_max_m": [
+            0.2657,
+            0.1916,
+            0.4245
+          ]
+        },
+        "empty_render_steps": 0,
+        "blank_frames_of_checked": [
+          0,
+          12
+        ]
+      },
+      "summary": "360 frames at 30 fps (0/12 sampled frames blank); bootstrap encodes sweep.mp4"
+    }
+  ],
+  "restarts": [
+    {
+      "utc": "2026-12-01T18:43:25Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.9
+      }
+    },
+    {
+      "utc": "2026-12-01T18:44:01Z",
+      "after_exit_code": 1,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.9
+      }
+    },
+    {
+      "utc": "2026-12-01T18:44:37Z",
+      "after_exit_code": 1,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.0
+      }
+    },
+    {
+      "utc": "2026-12-01T18:45:13Z",
+      "after_exit_code": 1,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.4
+      }
+    },
+    {
+      "utc": "2026-12-01T18:45:49Z",
+      "after_exit_code": 1,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.9
+      }
+    },
+    {
+      "utc": "2026-12-01T18:49:23Z",
+      "after_exit_code": 3,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.7
+      }
+    },
+    {
+      "utc": "2026-12-01T18:52:58Z",
+      "after_exit_code": 3,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.0
+      }
+    }
+  ]
+}
