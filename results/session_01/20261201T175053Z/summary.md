@@ -1,0 +1,15 @@
+# pipeline-check (session 1)
+
+Started 2026-12-01T17:51:00Z, finished 2026-12-01T17:53:38Z, exit code 3.
+
+Startup: PASS in 35.0 s
+
+| Task | Kind | Status | Time (s) | Result |
+|---|---|---|---|---|
+| env | env_report | INFO | 0.1 | Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11 |
+| load | load_asset | PASS | 2.8 | 6 DOFs ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']; limits max err 8.35e-08 rad; drives 0 |
+| velocity_probe | velocity_limit_probe | TIMEOUT |  | watchdog: velocity_probe exceeded its timeout after 120 s |
+
+## Notes
+
+- **load**: bodies without sourced mass (PhysX picks a default): base_link, link_6
