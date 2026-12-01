@@ -275,6 +275,61 @@ def zero_drives(stage: Usd.Stage) -> int:
     return n
 
 
+def rotation_quat_wxyz(R: np.ndarray) -> tuple:
+    """Proper rotation matrix -> unit quaternion (w, x, y, z)."""
+    t = np.trace(R)
+    if t > 0:
+        s = math.sqrt(t + 1.0) * 2
+        q = (0.25 * s, (R[2, 1] - R[1, 2]) / s, (R[0, 2] - R[2, 0]) / s, (R[1, 0] - R[0, 1]) / s)
+    elif R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
+        s = math.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2]) * 2
+        q = ((R[2, 1] - R[1, 2]) / s, 0.25 * s, (R[0, 1] + R[1, 0]) / s, (R[0, 2] + R[2, 0]) / s)
+    elif R[1, 1] > R[2, 2]:
+        s = math.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2]) * 2
+        q = ((R[0, 2] - R[2, 0]) / s, (R[0, 1] + R[1, 0]) / s, 0.25 * s, (R[1, 2] + R[2, 1]) / s)
+    else:
+        s = math.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1]) * 2
+        q = ((R[1, 0] - R[0, 1]) / s, (R[0, 2] + R[2, 0]) / s, (R[1, 2] + R[2, 1]) / s, 0.25 * s)
+    n = math.sqrt(sum(x * x for x in q))
+    return tuple(float(x) / n for x in q)
+
+
+def add_payload(stage: Usd.Stage, chain: UsdChain, mass: float, offset_m=(0.0, 0.0, 0.0), radius_m=0.0,
+                height_m=0.0) -> dict:
+    """Merge a payload into the flange body's MassAPI: a uniform solid cylinder of `mass` kg on the flange z axis,
+    centred at `offset_m` in the flange frame (radius/height 0: a point mass). A test scenario, not robot data.
+    Mass, centre of mass and the inertia about it (parallel axis) are recomputed and re-diagonalised. Returns the
+    new body inertial for the record."""
+    if mass <= 0:
+        return {}
+    body = stage.GetPrimAtPath(chain.frame_body)
+    m0, c0, I0 = body_inertials(stage)[chain.frame_body]
+    cp = (chain.T_body_frame @ np.array([*offset_m, 1.0]))[:3]          # payload position in the body frame
+    M = m0 + mass
+    c = (m0 * c0 + mass * cp) / M
+
+    def shift(m, d):
+        return m * (float(d @ d) * np.eye(3) - np.outer(d, d))
+
+    Rb = chain.T_body_frame[:3, :3]
+    r, h = float(radius_m), float(height_m)
+    Ip = np.diag([mass * (3 * r * r + h * h) / 12, mass * (3 * r * r + h * h) / 12, mass * r * r / 2])
+    I = I0 + shift(m0, c0 - c) + Rb @ Ip @ Rb.T + shift(mass, cp - c)
+    w, V = np.linalg.eigh(I)
+    if np.linalg.det(V) < 0:
+        V[:, 2] *= -1
+    qa = rotation_quat_wxyz(V)
+    api = UsdPhysics.MassAPI(body)
+    api.CreateMassAttr(float(M))
+    api.CreateCenterOfMassAttr(Gf.Vec3f(*map(float, c)))
+    api.CreateDiagonalInertiaAttr(Gf.Vec3f(*map(float, np.maximum(w, 0.0))))
+    api.CreatePrincipalAxesAttr(Gf.Quatf(qa[0], Gf.Vec3f(*qa[1:])))
+    return {"body": str(chain.frame_body), "payload_kg": mass, "payload_offset_m": list(map(float, offset_m)),
+            "payload_radius_m": r, "payload_height_m": h,
+            "mass_kg": float(M), "com_m": [round(float(x), 6) for x in c],
+            "inertia_diag_kgm2": [float(f"{x:.6g}") for x in w]}
+
+
 def set_gravity_enabled(stage: Usd.Stage, enabled: bool):
     """Per-body gravity switch (PhysxRigidBodyAPI disableGravity) on every robot body."""
     for p in robot_prims(stage):

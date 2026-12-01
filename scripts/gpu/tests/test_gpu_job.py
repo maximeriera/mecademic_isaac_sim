@@ -16,7 +16,7 @@ import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO / "scripts/gpu"))
+sys.path[:0] = [str(REPO / "scripts/gpu"), str(REPO / "scripts/checks")]     # scene imports fk from checks
 import jobfile  # noqa: E402
 
 JOB = REPO / "jobs/session_01.yaml"
@@ -193,6 +193,65 @@ def test_session_02_isaac_paths_on_fake_physx(tmp_path):
     assert m["gains_source"] == "asset drives"
     for k, n in enumerate(f"joint_{i}" for i in range(1, 7)):
         assert abs(m["K_per_rad"][k] / drives[n]["stiffness_Nm_per_rad"] - 1) < 1e-5
+
+
+def test_session_03_is_valid():
+    assert jobfile.validate(jobfile.load(REPO / "jobs/session_03.yaml")) == []
+
+
+def test_payload_merges_into_the_flange_body():
+    """add_payload: the extra holding torque on joint_2 is the payload weight times its lever (point mass), and a
+    cylinder on the flange axis adds m r^2 / 2 to joint_6's inertia."""
+    import math
+    import numpy as np
+    from pxr import Usd
+    import scene
+    from fk import UsdChain
+    q = {"joint_2": math.radians(90)}
+
+    def model(radius):
+        st = Usd.Stage.CreateInMemory()
+        scene.setup_stage(st, str(REPO / "usd/meca500/meca500.usda"))
+        ch = UsdChain(None, "flange", stage=st)
+        before = scene.joint_dynamics(ch, scene.body_inertials(st), q)
+        scene.add_payload(st, ch, 0.5, (0, 0, 0.02), radius, 0.04 if radius else 0.0)
+        return ch, before, scene.joint_dynamics(ch, scene.body_inertials(st), q)
+
+    ch, before, after = model(0.0)
+    p = (ch.frame_pose(q) @ np.array([0, 0, 0.02, 1.0]))[:3]
+    name, b0, _, T0, _, axis, *_ = next(j for j in ch.movable if j[0] == "joint_2")
+    F = ch.body_poses(q)[b0] @ T0
+    a = F[:3, :3] @ np.asarray(axis, float)
+    expected = -float(a @ np.cross(p - F[:3, 3], 0.5 * np.array([0, 0, -9.81])))
+    assert abs((after["joint_2"]["hold_Nm"] - before["joint_2"]["hold_Nm"]) - expected) < 1e-6
+    _, before, after = model(0.03)
+    assert abs((after["joint_6"]["inertia_kgm2"] - before["joint_6"]["inertia_kgm2"]) - 0.5 * 0.03 ** 2 / 2) < 1e-7
+
+
+def test_session_03_payload_and_asset_drives_on_fake_physx(tmp_path):
+    job = jobfile.load(REPO / "jobs/session_03.yaml")
+    for t in job["tasks"]:
+        p = t.setdefault("params", {})
+        if t["kind"] == "trajectory_tracking":
+            p["speed_frac"], p["pause_s"], p["sequence"] = [1.0], 0.05, ["zero", "ready", "zero"]
+        if t["kind"] == "drive_step_response":
+            p["natural_freq_hz"], p["record_s"], p["hold_s"] = [10, 80], 0.15, 0.05
+    path = tmp_path / "job.yaml"
+    path.write_text(yaml.safe_dump(job))
+    ids = "passive_drop,tracking,tracking_payload,step_payload"
+    r = subprocess.run([sys.executable, str(REPO / "scripts/gpu/tests/fake_isaac.py"), "--job", str(path),
+                        "--out", str(tmp_path / "out"), "--only", ids, "--repo", str(REPO)],
+                       capture_output=True, text=True, timeout=600)
+    rows = {t["id"]: t for t in json.loads((tmp_path / "out/run.json").read_text())["tasks"]}
+    assert set(rows) == set(ids.split(",")), r.stdout[-2000:] + r.stderr[-2000:]
+    assert all(t["status"] != "ERROR" for t in rows.values()), {k: t.get("error") for k, t in rows.items()}
+    # the asset's drives are zeroed: the arm falls freely instead of holding q = 0
+    assert max(abs(v) for v in rows["passive_drop"]["metrics"]["final_q_deg"]) > 1.0
+    assert rows["tracking"]["metrics"]["payload"] == {}
+    pl = rows["tracking_payload"]["metrics"]["payload"]
+    assert pl["payload_kg"] == 0.5 and pl["mass_kg"] > 0.5
+    assert rows["tracking_payload"]["status"] == "INFO"
+    assert rows["step_payload"]["metrics"]["payload"]["payload_kg"] == 0.5
 
 
 def test_lighting_presets_replace_the_lights():

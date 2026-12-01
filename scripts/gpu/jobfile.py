@@ -43,11 +43,15 @@ KINDS = {
                           "physics_hz": 240, "natural_freq_hz": 4.0, "settle_s": 6.0, "reach_tol_deg": 1.0},
     "drive_step_response": {"pose_deg": REQUIRED, "step_deg": 1.0, "natural_freq_hz": [2, 5, 10, 20, 40],
                             "damping_ratio": 1.0, "physics_hz": 1000, "hold_s": 0.2, "record_s": 0.5,
-                            "gravity": False, "overshoot_max_pct": 5.0, "settle_band_pct": 2.0},
+                            "gravity": False, "overshoot_max_pct": 5.0, "settle_band_pct": 2.0,
+                            "payload_kg": 0.0, "payload_offset_m": [0.0, 0.0, 0.0],
+                            "payload_radius_m": 0.0, "payload_height_m": 0.0},
     "trajectory_tracking": {"poses_deg": REQUIRED, "sequence": REQUIRED, "gains_from": None,
                             "natural_freq_hz": 10.0, "speed_frac": [0.25, 0.5, 1.0], "physics_hz": 1000,
                             "gravity_feedforward": True, "velocity_feedforward": True, "pause_s": 0.3,
-                            "flange_every": 10, "flange_tol_mm": 1.0},
+                            "flange_every": 10, "flange_tol_mm": 1.0,
+                            "payload_kg": 0.0, "payload_offset_m": [0.0, 0.0, 0.0],
+                            "payload_radius_m": 0.0, "payload_height_m": 0.0},
 }
 TOP = {"session": int, "name": str, "budget_min": (int, float), "container": dict, "host": dict,
        "timeouts_s": dict, "startup_timeout_s": (int, float), "asset": dict, "tasks": list}

@@ -1,0 +1,135 @@
+# GPU session 3: validate the asset as shipped. DRAFT, not run yet.
+#
+# The asset now carries everything sessions 1-2 established: fixed base, R4 limits (joint_6 +-36,000 deg),
+# base_link/link_6 inertials, and joint drives (sources/meca500/drives.yaml: session 2 gains, maxForce = manual
+# acceleration torque). Questions:
+#   1. Do the earlier checks still pass on the shipped asset? (load: "drives 6"; kinematics; passive_drop with the
+#      drives zeroed; dynamics)
+#   2. Do the asset's own drives track as session 2 measured? (tracking: gains_from asset, with feedforward;
+#      tracking_noff: without, as a comparison)
+#   3. With a payload at the rated 0.5 kg, how do the bare-flange gains behave? The wrist inertia grows by orders
+#      of magnitude (joint_6 ~500x), so the critically damped tuning becomes strongly underdamped there.
+#      (tracking_payload)
+#   4. Which gains would a payload need? (step_payload: the session 2 step test with the payload)
+#
+# The payload is a test scenario, not a spec: a uniform solid cylinder (radius 30 mm, height 40 mm) centred 20 mm
+# out along the flange axis, at the manual's rated payload (0.5 kg, MC-UM-MECA500 Table 7).
+# Still not answered: agreement with the real robot (needs joint logs from the demo cell).
+
+session: 3
+name: validate-asset
+budget_min: 85                    # worst case: 300 s clone + pull 1500 + run 3000 + push 180 = 83 min.
+                                  # Expected: ~15 min pull + ~9 x 35 s starts + ~10 min tasks.
+
+container:
+  image: nvcr.io/nvidia/isaac-sim
+  tag: "6.2.0"
+  python: /isaac-sim/python.sh
+
+host:
+  min_free_disk_gb: 60
+  reject_gpus: [A100, H100, H200, B200, GB200]
+  min_driver: null
+
+timeouts_s:
+  pull: 1500
+  run: 3000                       # all task processes together; must cover startup_timeout_s + every task timeout_s
+  push: 180
+
+startup_timeout_s: 720
+
+asset:
+  name: meca500
+  spec: sources/meca500/spec.yaml
+
+tasks:
+  - id: env
+    kind: env_report
+    timeout_s: 60
+
+  - id: load
+    kind: load_asset
+    timeout_s: 120                # expect "drives 6", limits incl. joint_6 +-36,000 deg
+
+  - id: kinematics
+    kind: kinematics_compare
+    timeout_s: 90
+    params:
+      samples: 100
+      seed: 3
+      physics_hz: 240
+
+  - id: passive_drop
+    kind: passive_drop
+    timeout_s: 90                 # the runner zeroes the asset's drives first
+
+  - id: dynamics
+    kind: dynamics_compare
+    timeout_s: 120
+    params:
+      samples: 50
+      seed: 4
+
+  - id: tracking
+    kind: trajectory_tracking
+    timeout_s: 300
+    params:
+      gains_from: asset           # the drives authored in the asset
+      poses_deg:
+        zero:  [0, 0, 0, 0, 0, 0]
+        ready: [0, -20, 20, 0, 30, 0]
+        reach: [45, 30, -10, 60, -45, 90]
+        wrist: [0, -20, 20, 170, 90, 720]   # joint_4 near its limit, joint_6 two turns (the manual range)
+      sequence: [zero, ready, reach, wrist, zero]
+      speed_frac: [0.25, 0.5, 1.0]
+      gravity_feedforward: true
+      velocity_feedforward: true
+      flange_tol_mm: 1.0          # session 2: 0.74 mm at full speed (without the wrist move)
+
+  - id: tracking_noff
+    kind: trajectory_tracking
+    timeout_s: 300
+    params:
+      gains_from: asset
+      poses_deg:
+        zero:  [0, 0, 0, 0, 0, 0]
+        ready: [0, -20, 20, 0, 30, 0]
+        reach: [45, 30, -10, 60, -45, 90]
+        wrist: [0, -20, 20, 170, 90, 720]
+      sequence: [zero, ready, reach, wrist, zero]
+      speed_frac: [0.25, 0.5, 1.0]
+      gravity_feedforward: false
+      velocity_feedforward: false
+      flange_tol_mm: null         # comparison only (INFO)
+
+  - id: tracking_payload
+    kind: trajectory_tracking
+    timeout_s: 300
+    params:
+      gains_from: asset           # bare-flange gains with the payload: expected to ring on the wrist
+      poses_deg:
+        zero:  [0, 0, 0, 0, 0, 0]
+        ready: [0, -20, 20, 0, 30, 0]
+        reach: [45, 30, -10, 60, -45, 90]
+        wrist: [0, -20, 20, 170, 90, 720]
+      sequence: [zero, ready, reach, wrist, zero]
+      speed_frac: [0.25, 0.5, 1.0]
+      gravity_feedforward: true
+      velocity_feedforward: true
+      payload_kg: 0.5
+      payload_offset_m: [0.0, 0.0, 0.02]
+      payload_radius_m: 0.03
+      payload_height_m: 0.04
+      flange_tol_mm: null         # a measurement, not a pass/fail target yet (INFO)
+
+  - id: step_payload
+    kind: drive_step_response
+    timeout_s: 600
+    params:
+      pose_deg: [0, -20, 20, 0, 30, 0]
+      step_deg: 1.0
+      natural_freq_hz: [5, 10, 20, 40, 80]
+      payload_kg: 0.5
+      payload_offset_m: [0.0, 0.0, 0.02]
+      payload_radius_m: 0.03
+      payload_height_m: 0.04

@@ -7,8 +7,8 @@ instance afterwards; don't stop it, because stopped instances still bill for sto
 | Job | Purpose | Worst case / expected |
 |---|---|---|
 | `session_01.yaml` | Pipeline check: load, velocity-limit attribute, PhysX vs CPU kinematics, gravity smoke test, RTX stills + sweep MP4 | 75 min / ~35 min |
-| `session_02.yaml` | Dynamics vs CPU model, joint_6 range, drive gains, trajectory tracking (draft, not run) | 80 min / ~30 min |
-| `session_03.yaml` | Final validation (not written yet) | |
+| `session_02.yaml` | Dynamics vs CPU model, joint_6 range, drive gains, trajectory tracking (run 2026-12-01) | 80 min / ~30 min |
+| `session_03.yaml` | Validate the shipped asset (its own drives, J6 range); tracking with the rated 0.5 kg payload; payload gains (draft, not run) | 85 min / ~35 min |
 
 ## Before the session (CPU, on the workstation)
 

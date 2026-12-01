@@ -705,6 +705,7 @@ class Ctx:
         self.frame = job["asset"]["fk_frame"]
         self.one_task = False              # set by --one-task: this process ends after the task
         self.asset_gains = {}              # {joint: (K, D) per rad} of the asset's drives, read by _drive_stage
+        self.payload = {}                  # the payload _drive_stage merged into the flange body, if any
 
     def release(self, phys):
         """End-of-task physics teardown. Skipped when the process ends after this task (--one-task): in Isaac Sim
@@ -1123,10 +1124,12 @@ def _deg(v):
     return [round(math.degrees(float(x)), 4) for x in v]
 
 
-def _drive_stage(ctx: Ctx, hz, gravity: bool, edit=None):
+def _drive_stage(ctx: Ctx, hz, gravity: bool, edit=None, p=None):
     """Stage with a physics scene, drives on every joint (torque limits from the asset's table), no self-collision.
-    `edit(stage)` runs before the chain is read (e.g. to change joint limits)."""
-    from scene import add_drives, add_physics_scene, drive_gains, set_gravity_enabled, set_self_collisions
+    `edit(stage)` runs before the chain is read (e.g. to change joint limits). A task's payload_kg/payload_offset_m
+    (if p has them) merge a point payload into the flange body; ctx.payload records it."""
+    from scene import (add_drives, add_payload, add_physics_scene, drive_gains, set_gravity_enabled,
+                       set_self_collisions)
     stage = ctx.env.new_stage(ctx.asset_usd)
     ctx.asset_gains = drive_gains(stage)             # per rad; trajectory_tracking can use them (gains_from: asset)
     add_physics_scene(stage, hz, 9.81)
@@ -1136,8 +1139,11 @@ def _drive_stage(ctx: Ctx, hz, gravity: bool, edit=None):
     add_drives(stage, maxf, stiffness_per_deg=1.0)
     if edit:
         edit(stage)
-    ctx.env.settle(2)
     chain = ctx.chain(stage)
+    q = p or {}
+    ctx.payload = add_payload(stage, chain, float(q.get("payload_kg") or 0.0), q.get("payload_offset_m") or (0, 0, 0),
+                              float(q.get("payload_radius_m") or 0.0), float(q.get("payload_height_m") or 0.0))
+    ctx.env.settle(2)
     phys = ctx.env.physics(stage, chain, hz)
     return stage, chain, phys, maxf
 
@@ -1289,7 +1295,7 @@ def task_drive_step_response(ctx: Ctx, tid, p):
     K = I wn^2, D = 2 zeta wn I with I the joint's inertia at the pose). Recommends, per joint, the fastest
     frequency that stays inside the overshoot and torque limits."""
     hz = p["physics_hz"]
-    stage, chain, phys, maxf = _drive_stage(ctx, hz, bool(p["gravity"]))
+    stage, chain, phys, maxf = _drive_stage(ctx, hz, bool(p["gravity"]), p=p)
     try:
         names = phys.dof_names
         scale = phys.gain_scale(1.0)
@@ -1342,6 +1348,7 @@ def task_drive_step_response(ctx: Ctx, tid, p):
                           "D_per_rad": m["D_per_rad"], "inertia_kgm2": m["inertia_kgm2"],
                           "at_grid_max": float(f) == max(float(x) for x in p["natural_freq_hz"])}
         metrics = {"pose_deg": p["pose_deg"], "step_deg": p["step_deg"], "gravity": bool(p["gravity"]),
+                   "payload": ctx.payload,
                    "results": results, "recommended": rec, "gain_units": getattr(phys, "gain_units", None),
                    "max_force_Nm": maxf}
         summary = "recommended natural frequency (Hz; >= : grid maximum, could go higher): " + ", ".join(
@@ -1362,7 +1369,7 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
     velocity feedforward, as a real controller would have. Reports joint and flange tracking error and torque."""
     from scene import joint_attr, quintic
     hz = p["physics_hz"]
-    stage, chain, phys, maxf = _drive_stage(ctx, hz, True)
+    stage, chain, phys, maxf = _drive_stage(ctx, hz, True, p=p)
     try:
         names = phys.dof_names
         scale = phys.gain_scale(1.0)
@@ -1432,6 +1439,7 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
         over = sorted({n for r in runs.values() for n, v in r["peak_drive_torque_Nm"].items()
                        if n in maxf and v > maxf[n]})
         metrics = {"gains_source": gains_source, "K_per_rad": K.tolist(), "D_per_rad": D.tolist(),
+                   "payload": ctx.payload,
                    "gravity_feedforward": bool(p["gravity_feedforward"]), "velocity_feedforward": vff,
                    "gravity_forces_sign": sign, "runs": runs, "gain_units": getattr(phys, "gain_units", None)}
         if ctx.env.dry:
