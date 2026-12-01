@@ -274,19 +274,51 @@ command -v ffmpeg >/dev/null && HAVE_FFMPEG=1
 
 phase "run job in container (timeout ${JOB_T_RUN}s)"
 chmod -R a+rwX "$RUNDIR"                     # the container user may not be us
-set +e
-timeout --kill-after=30 "$JOB_T_RUN" $DOCKER run --rm --name "$CNAME" --gpus all --network host \
-  -e ACCEPT_EULA=Y -e OMNI_KIT_ACCEPT_EULA=YES \
-  -v "$REPO_DIR":/work:ro -v "$RUNDIR":/out:rw \
-  --entrypoint bash "$IMAGE" \
-  -c 'test -x "$1" || { echo "FATAL: $1 not found in the image (set container.python in the job)"; exit 2; }; exec "$@"' \
-  _ "$JOB_PYTHON" /work/scripts/gpu/run_job.py --job /out/job.resolved.json --repo /work --out /out
-RC=$?
-set -e
-if [ "$RC" = 124 ] || [ "$RC" = 137 ]; then
-  echo "container run hit the ${JOB_T_RUN}s timeout"
-  $DOCKER kill "$CNAME" >/dev/null 2>&1 || true
-  RC=124
-fi
+
+# A task that hangs inside Isaac Sim can only be stopped by killing the process (runner watchdog, exit 3).
+# Then restart the container for the tasks not yet recorded (run_job.py --resume), so one hung task does not
+# cost the rest of the session. The whole loop stays within timeouts_s.run. python.sh may map the runner's
+# exit code 3 to 1, so the decision reads run.json.
+tasks_left_after_timeout() {
+  python3 - "$RUNDIR/run.json" "$RUNDIR/job.resolved.json" <<'PY' 2>/dev/null || echo 0
+import json, sys
+run, job = (json.load(open(p)) for p in sys.argv[1:3])
+rows = run.get("tasks", [])
+if run.get("exit_code") != 3 or not rows or rows[-1].get("status") != "TIMEOUT":
+    print(0)
+else:
+    done = {t["id"] for t in rows}
+    print(sum(1 for t in job["tasks"] if t["id"] not in done))
+PY
+}
+
+RUN_DEADLINE=$((SECONDS + JOB_T_RUN)) ATTEMPT=0 MAX_RESTARTS=3 RESUME=()
+while :; do
+  ATTEMPT=$((ATTEMPT + 1))
+  LEFT=$((RUN_DEADLINE - SECONDS))
+  set +e
+  timeout --kill-after=30 "$LEFT" $DOCKER run --rm --name "$CNAME" --gpus all --network host \
+    -e ACCEPT_EULA=Y -e OMNI_KIT_ACCEPT_EULA=YES \
+    -v "$REPO_DIR":/work:ro -v "$RUNDIR":/out:rw \
+    --entrypoint bash "$IMAGE" \
+    -c 'test -x "$1" || { echo "FATAL: $1 not found in the image (set container.python in the job)"; exit 2; }; exec "$@"' \
+    _ "$JOB_PYTHON" /work/scripts/gpu/run_job.py --job /out/job.resolved.json --repo /work --out /out "${RESUME[@]}"
+  RC=$?
+  set -e
+  if [ "$RC" = 124 ] || [ "$RC" = 137 ]; then
+    echo "container run hit the ${JOB_T_RUN}s timeout"
+    $DOCKER kill "$CNAME" >/dev/null 2>&1 || true
+    RC=124
+    break
+  fi
+  $DOCKER rm -f "$CNAME" >/dev/null 2>&1 || true
+  N_LEFT="$(tasks_left_after_timeout)"
+  if [ "$N_LEFT" -gt 0 ] && [ "$ATTEMPT" -le "$MAX_RESTARTS" ] && [ $((RUN_DEADLINE - SECONDS)) -gt 120 ]; then
+    phase "a task hit the runner watchdog; restarting the container for the $N_LEFT remaining task(s) (restart $ATTEMPT of max $MAX_RESTARTS)"
+    RESUME=(--resume)
+    continue
+  fi
+  break
+done
 echo "runner exit code: $RC"
 exit "$RC"                                   # finalize encodes, commits and pushes

@@ -9,7 +9,9 @@ the job, the asset, sampling, kinematic posing and camera framing before any GPU
 
 Never hangs: a watchdog thread enforces startup_timeout_s and each task's timeout_s, writes what it has,
 and hard-exits. Every task runs even if an earlier one failed (except after a startup failure), and
-results are written after each task so a hard kill still leaves a report.
+results are written after each task so a hard kill still leaves a report. A TIMEOUT row carries the main
+thread's stack; --resume continues an existing run.json with the tasks it does not list yet (bootstrap.sh
+restarts the container that way after a task timeout).
 
 Outputs in --out: run.json, summary.md, kit.log (tail), tasks/<id>/... (CSV, PNG, frames for the MP4).
 Exit: 0 all tasks PASS/INFO/SKIPPED/DRY, 1 any FAIL/ERROR, 2 startup failed, 3 watchdog timeout.
@@ -61,11 +63,29 @@ def jsonable(x):
 # ------------------------------------------------------------------ report + watchdog
 
 class Report:
-    def __init__(self, out: Path, job: dict, dry: bool):
+    def __init__(self, out: Path, job: dict, dry: bool, resume: bool = False):
+        """resume=True continues an existing run.json (after a watchdog timeout the bootstrap restarts the
+        container for the tasks not yet recorded); each restart is listed under "restarts"."""
         self.out = out
-        self.data = {"job": job["name"], "session": job["session"], "dry_run": dry, "started_utc": utc(),
-                     "finished_utc": None, "exit_code": None, "startup": None, "tasks": []}
         self.lock = threading.Lock()
+        self.resumed = resume and (out / "run.json").is_file()
+        if self.resumed:
+            self.data = json.loads((out / "run.json").read_text(encoding="utf-8"))
+            self.data.setdefault("restarts", []).append({"utc": utc(), "after_exit_code": self.data.get("exit_code"),
+                                                         "startup": None})
+            self.data["finished_utc"] = self.data["exit_code"] = None
+        else:
+            self.data = {"job": job["name"], "session": job["session"], "dry_run": dry, "started_utc": utc(),
+                         "finished_utc": None, "exit_code": None, "startup": None, "tasks": []}
+
+    def done_ids(self):
+        return {t["id"] for t in self.data["tasks"]}
+
+    def set_startup(self, info):
+        if self.resumed:
+            self.data["restarts"][-1]["startup"] = info
+        else:
+            self.data["startup"] = info
 
     def task(self, row):
         with self.lock:
@@ -81,6 +101,10 @@ class Report:
                  f"exit code {d['exit_code']}.", ""]
             if d["startup"]:
                 L += [f"Startup: {d['startup'].get('status')} in {d['startup'].get('duration_s')} s", ""]
+            for r in d.get("restarts", []):
+                s = r.get("startup") or {}
+                L += [f"Restarted {r['utc']} after a watchdog timeout: startup {s.get('status')} "
+                      f"in {s.get('duration_s')} s", ""]
             L += ["| Task | Kind | Status | Time (s) | Result |", "|---|---|---|---|---|"]
             for t in d["tasks"]:
                 L.append(f"| {t['id']} | {t['kind']} | {t['status']} | {t.get('duration_s', '')} | "
@@ -104,25 +128,33 @@ class Watchdog:
         self.shutdown_code = None
         threading.Thread(target=self._loop, daemon=True).start()
 
-    def arm(self, label, seconds):
-        self.label, self.started, self.deadline = label, time.monotonic(), time.monotonic() + seconds
+    def arm(self, label, seconds, kind="?"):
+        self.label, self.kind, self.started, self.deadline = label, kind, time.monotonic(), time.monotonic() + seconds
 
     def disarm(self):
         self.deadline = None
+
+    @staticmethod
+    def main_stack():
+        """Where the main thread is stuck: the Python line that called into the blocking native call."""
+        frame = sys._current_frames().get(threading.main_thread().ident)
+        return "".join(traceback.format_stack(frame)) if frame is not None else "(main thread stack unavailable)"
 
     def _loop(self):
         while True:
             time.sleep(0.5)
             if self.deadline is not None and time.monotonic() > self.deadline:
                 msg = f"watchdog: {self.label} exceeded its timeout after {time.monotonic() - self.started:.0f} s"
-                print(msg, file=sys.stderr, flush=True)
+                stack = self.main_stack()
+                print(msg + "\nmain thread stack at timeout:\n" + stack, file=sys.stderr, flush=True)
                 if self.label == "shutdown":                  # results already written; keep the run's exit code
                     os._exit(self.shutdown_code)
                 try:
                     if self.label == "startup":
-                        self.report.data["startup"] = {"status": "TIMEOUT", "error": msg}
+                        self.report.set_startup({"status": "TIMEOUT", "error": msg, "stack": stack})
                     else:
-                        self.report.task({"id": self.label, "kind": "?", "status": "TIMEOUT", "error": msg})
+                        self.report.task({"id": self.label, "kind": self.kind, "status": "TIMEOUT", "error": msg,
+                                          "stack": stack})
                     self.report.data["finished_utc"] = utc()
                     self.report.data["exit_code"] = 3
                     self.report.write()
@@ -142,13 +174,36 @@ def _attr(obj, *names):
 class IsaacPhysics:
     """omni.physics.tensors articulation view, stepped manually at 1/hz."""
 
+    # PhysX writes simulated poses back to USD after each step by default; the tasks read poses from the tensor
+    # view, so turn that off while a view is alive (restored in stop()). Fewer USD change notices per step.
+    USD_WRITEBACK = ("/physics/updateToUsd", "/physics/updateVelocitiesToUsd")
+
     def __init__(self, app, root_path: str, hz: float):
-        import omni.physics.tensors as tensors
         import omni.timeline
-        import omni.usd
         self.app, self.dt, self.t = app, 1.0 / hz, 0.0
         self.setup = []                    # how the simulation view was obtained; differs between Isaac Sim versions
+        self._attached, self._sim, self._physx, self.view = False, None, None, None
+        self._saved_settings = {}
         self.timeline = omni.timeline.get_timeline_interface()
+        try:
+            self._init(root_path)
+        except BaseException:
+            self.stop()                    # never leave the timeline playing or a stage attached for later tasks
+            raise
+
+    def _init(self, root_path):
+        import omni.physics.tensors as tensors
+        import omni.usd
+        app = self.app
+        try:
+            import carb.settings
+            s = carb.settings.get_settings()
+            for key in self.USD_WRITEBACK:
+                self._saved_settings[key] = s.get(key)
+                s.set_bool(key, False)
+            self.setup.append(f"USD write-back off ({', '.join(self.USD_WRITEBACK)}; was {self._saved_settings})")
+        except Exception as e:
+            self.setup.append(f"USD write-back settings: {e!r}")
         self.timeline.play()
         app.update()
         app.update()
@@ -157,7 +212,6 @@ class IsaacPhysics:
         self.stage_id = omni.usd.get_context().get_stage_id()
         self._sim = self._try("physx simulation interface", lambda: __import__(
             "omni.physx", fromlist=["x"]).get_physx_simulation_interface())
-        self._attached = False
         if self._sim is not None:
             was = self._try("get_attached_stage", lambda: self._sim.get_attached_stage())
             if was != self.stage_id:
@@ -167,7 +221,6 @@ class IsaacPhysics:
             from omni.physx import get_physx_interface
             self._physx = get_physx_interface()
         except Exception as e:
-            self._physx = None
             self.setup.append(f"get_physx_interface: {e!r}")
         if self._physx is not None:
             self._try("force_load_physics_from_usd", self._physx.force_load_physics_from_usd)
@@ -198,13 +251,8 @@ class IsaacPhysics:
         meta = getattr(self.art, "shared_metatype", self.art)
         self.dof_names = list(_attr(meta, "dof_names"))
         self.link_names = list(_attr(meta, "link_names"))
-        try:
-            from omni.physx import get_physx_interface
-            self._physx = get_physx_interface()
-            self.step_method = "omni.physx update_simulation(1/hz)"
-        except Exception:
-            self._physx = None
-            self.step_method = "app.update() (timeline-driven; dt not controlled)"
+        self.step_method = ("omni.physx update_simulation(1/hz)" if self._physx is not None
+                            else "app.update() (timeline-driven; dt not controlled)")
         self._idx = np.array([0], dtype=np.int32)
 
     def _try(self, label, fn):
@@ -236,6 +284,15 @@ class IsaacPhysics:
     def link_poses(self):
         return np.asarray(self.art.get_link_transforms(), dtype=float)[0]      # (links, 7) px py pz qx qy qz qw
 
+    def forward_kinematics(self):
+        """Update link poses from the joint positions just set, without a dynamics step. Returns the method."""
+        fn = getattr(self.view, "update_articulations_kinematic", None)
+        if fn is not None:
+            fn()
+            return "SimulationView.update_articulations_kinematic()"
+        self.step(1)
+        return self.step_method + " (1 step; no kinematic update in this API)"
+
     def step(self, n=1):
         for _ in range(n):
             if self._physx is not None:
@@ -248,17 +305,34 @@ class IsaacPhysics:
         return np.asarray(getattr(self.art, name)(), dtype=float)[0]
 
     def stop(self):
-        try:
-            self.view.invalidate()
-        except Exception:
-            pass
+        """Safe on a partly built object (called from __init__ on failure) and more than once."""
+        if self.view is not None:
+            try:
+                self.view.invalidate()
+            except Exception:
+                pass
+            self.view = None
         if self._attached:                 # the next task opens a new stage and attaches that one
             try:
                 self._sim.detach_stage()
             except Exception:
                 pass
-        self.timeline.stop()
-        self.app.update()
+            self._attached = False
+        try:
+            self.timeline.stop()
+            self.app.update()
+        except Exception:
+            pass
+        if self._saved_settings:
+            try:
+                import carb.settings
+                s = carb.settings.get_settings()
+                for key, was in self._saved_settings.items():
+                    if was is not None:
+                        s.set_bool(key, bool(was))
+            except Exception:
+                pass
+            self._saved_settings = {}
 
 
 class DryPhysics:
@@ -282,6 +356,9 @@ class DryPhysics:
 
     def get_q(self):
         return self.q.copy()
+
+    def forward_kinematics(self):
+        return "dry run (USD joint chain FK)"
 
     def link_poses(self):
         W = self.chain.body_poses(dict(zip(self.dof_names, self.q)))
@@ -471,6 +548,9 @@ class Env:
         from scene import CAMERA
         if self.dry:
             return DryRenderer(stage, resolution) if preview else None
+        import omni.timeline                       # renders are posed kinematically; a playing timeline would
+        omni.timeline.get_timeline_interface().stop()   # let PhysX/Replicator advance the scene between frames
+        self.app.update()
         return IsaacRenderer(self.app, CAMERA, resolution)
 
 
@@ -649,9 +729,10 @@ def task_kinematics_compare(ctx: Ctx, tid, p):
         configs = sample_configs(chain, int(p["samples"]), int(p["seed"]), float(p["limit_margin"]))
         body_by_name = {str(b).rsplit("/", 1)[-1]: b for b in chain.body_poses({})}
         rows, worst_p, worst_r, worst_dq = [], 0.0, 0.0, 0.0
+        fk_method = None
         for k, q in enumerate(configs):
             phys.set_q([q[n] for n in names])
-            phys.step(1)
+            fk_method = phys.forward_kinematics()     # no dynamics step: poses straight from the set joint values
             q_read = phys.get_q()
             poses = phys.link_poses()
             W = chain.body_poses(dict(zip(names, q_read)))
@@ -672,7 +753,7 @@ def task_kinematics_compare(ctx: Ctx, tid, p):
                   + ["max_link_pos_err_m", "max_link_rot_err_deg", "max_q_drift_deg"], rows)
         ok = worst_p <= p["pos_tol_m"] and worst_r <= p["rot_tol_deg"]
         metrics = {"samples": len(rows), "max_link_pos_err_m": worst_p, "max_link_rot_err_deg": worst_r,
-                   "max_q_drift_deg": math.degrees(worst_dq), "step_method": phys.step_method, "physics_setup": phys.setup,
+                   "max_q_drift_deg": math.degrees(worst_dq), "fk_method": fk_method, "physics_setup": phys.setup,
                    "matched_links": [ln for ln in phys.link_names if ln in body_by_name]}
         status = ("DRY" if ok else "FAIL") if ctx.env.dry else ("PASS" if ok else "FAIL")
         return {"status": status, "metrics": metrics,
@@ -879,6 +960,8 @@ def main(argv=None):
     ap.add_argument("--out", help="output dir (default: results/<session>/dryrun for --dry-run)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", help="comma-separated task ids")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue the run.json in --out: run only the tasks it does not list yet")
     a = ap.parse_args(argv)
     repo = Path(a.repo).resolve()
     job = load_job(Path(a.job), repo)
@@ -888,7 +971,11 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     tasks = [t for t in job["tasks"] if not a.only or t["id"] in a.only.split(",")]
 
-    report = Report(out, job, a.dry_run)
+    report = Report(out, job, a.dry_run, resume=a.resume)
+    if report.resumed:
+        done = report.done_ids()
+        tasks = [t for t in tasks if t["id"] not in done]
+        print(f"[{utc()}] resuming: {len(done)} task(s) already recorded, {len(tasks)} to run", flush=True)
     dog = Watchdog(report)
     app = None
     t0 = time.monotonic()
@@ -900,17 +987,17 @@ def main(argv=None):
             except ImportError:
                 from omni.isaac.kit import SimulationApp      # pre-4.5 fallback
             app = SimulationApp({"headless": True})
-            report.data["startup"] = {"status": "PASS", "duration_s": round(time.monotonic() - t0, 1)}
+            report.set_startup({"status": "PASS", "duration_s": round(time.monotonic() - t0, 1)})
         except Exception:
-            report.data["startup"] = {"status": "ERROR", "duration_s": round(time.monotonic() - t0, 1),
-                                      "error": traceback.format_exc()}
+            err = traceback.format_exc()
+            report.set_startup({"status": "ERROR", "duration_s": round(time.monotonic() - t0, 1), "error": err})
             report.data["finished_utc"], report.data["exit_code"] = utc(), 2
             report.write()
-            print(report.data["startup"]["error"], file=sys.stderr, flush=True)
+            print(err, file=sys.stderr, flush=True)
             os._exit(2)
         dog.disarm()
     else:
-        report.data["startup"] = {"status": "DRY", "duration_s": 0.0}
+        report.set_startup({"status": "DRY", "duration_s": 0.0})
     report.write()
 
     env = Env(a.dry_run, app)
@@ -918,7 +1005,7 @@ def main(argv=None):
     for task in tasks:
         tid, kind = task["id"], task["kind"]
         print(f"[{utc()}] task {tid} ({kind}) ...", flush=True)
-        dog.arm(tid, task["timeout_s"])
+        dog.arm(tid, task["timeout_s"], kind)
         t1 = time.monotonic()
         try:
             row = TASKS[kind](ctx, tid, task["params"])

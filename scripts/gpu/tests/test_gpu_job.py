@@ -66,6 +66,34 @@ def test_runner_dry_run(tmp_path):
     assert (tmp_path / "summary.md").is_file()
 
 
+def test_runner_resume_runs_only_missing_tasks(tmp_path):
+    run_job = [sys.executable, str(REPO / "scripts/gpu/run_job.py"), "--job", str(JOB), "--dry-run",
+               "--out", str(tmp_path)]
+    r = subprocess.run(run_job + ["--only", "env"], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stdout + r.stderr
+    p = tmp_path / "run.json"
+    run = json.loads(p.read_text())                     # as the watchdog leaves it after a hung task
+    run["tasks"].append({"id": "load", "kind": "load_asset", "status": "TIMEOUT", "error": "watchdog: ..."})
+    run["exit_code"] = 3
+    p.write_text(json.dumps(run))
+    r = subprocess.run(run_job + ["--only", "env,load,kinematics", "--resume"], capture_output=True, text=True,
+                       timeout=300)
+    assert r.returncode == 1, r.stdout + r.stderr       # the earlier TIMEOUT still fails the run
+    run = json.loads(p.read_text())
+    assert [t["id"] for t in run["tasks"]] == ["env", "load", "kinematics"]
+    assert run["tasks"][1]["status"] == "TIMEOUT" and run["tasks"][2]["status"] == "DRY"
+    assert len(run["restarts"]) == 1 and run["restarts"][0]["startup"]["status"] == "DRY"
+    assert run["startup"]["status"] == "DRY" and run["exit_code"] == 1
+    assert "Restarted" in (tmp_path / "summary.md").read_text()
+
+
+def test_watchdog_stack_names_the_blocking_line():
+    sys.path.insert(0, str(REPO / "scripts/gpu"))
+    import run_job
+    stack = run_job.Watchdog.main_stack()                # called from the main thread here: shows this test
+    assert "test_watchdog_stack_names_the_blocking_line" in stack
+
+
 def test_runner_rejects_pose_outside_limits(tmp_path):
     job = jobfile.load(JOB)
     stills = next(t for t in job["tasks"] if t["kind"] == "render_poses")
@@ -163,6 +191,24 @@ def test_bootstrap_runs_and_pushes(remote):
         assert any(f.endswith(name) for f in res), (name, res)
     assert not any("/frames/" in f for f in res), "frame dumps must not be committed"
     assert "Results are pushed" in log
+
+
+@needs_bash
+def test_bootstrap_restarts_after_a_task_timeout(remote):
+    before = set(remote_branches(remote))
+    r, _ = run_bootstrap(remote, "--accept-eula", env_extra={"FAKE_TIMEOUT_ONCE": "1"})
+    log = r.stdout + r.stderr
+    assert r.returncode == 1, log                       # load timed out: the run fails, but finishes
+    assert "restarting the container" in log, log
+    br = (set(remote_branches(remote)) - before).pop()
+    files = subprocess.run(["git", "--git-dir", str(remote / "remote.git"), "ls-tree", "-r", "--name-only", br],
+                           capture_output=True, text=True, check=True).stdout.split()
+    run_path = next(f for f in files if f.endswith("/run.json"))
+    run = json.loads(subprocess.run(["git", "--git-dir", str(remote / "remote.git"), "show", f"{br}:{run_path}"],
+                                    capture_output=True, text=True, check=True).stdout)
+    status = {t["id"]: t["status"] for t in run["tasks"]}
+    assert status == {"env": "INFO", "load": "TIMEOUT", "stills": "DRY"}, status
+    assert len(run["restarts"]) == 1
 
 
 @needs_bash

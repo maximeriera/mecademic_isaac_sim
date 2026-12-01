@@ -79,7 +79,7 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | 0 | All tasks passed | yes |
 | 1 | Some task FAIL/ERROR (others still ran) | yes |
 | 2 | Isaac Sim did not start (traceback in `run.json`) | yes |
-| 3 | A task or startup exceeded its timeout (runner watchdog) | yes |
+| 3 | A task or startup exceeded its timeout (runner watchdog). The row's `stack` field shows the Python line that blocked. After a task timeout the bootstrap restarts the container (`run_job.py --resume`, up to 3 times) for the tasks not yet run, so the session usually ends with exit 1 and that task marked TIMEOUT | yes |
 | 10 | Bad arguments, host check failed (GPU, docker, disk, EULA flag) | no (nothing ran) |
 | 11 / 12 | Clone failed / job file invalid | no |
 | 13 | Image pull failed (wrong tag, login, timeout) | yes (log only) |

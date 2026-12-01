@@ -32,6 +32,13 @@ case "$cmd" in
       mkdir -p "$out/tasks/sweep/frames" && : > "$out/tasks/sweep/frames/00000.png"
       echo '{"fps": 30, "frames": "frames/%05d.png", "mp4": "sweep.mp4"}' > "$out/tasks/sweep/video.json"
     fi
+    if [ -n "${FAKE_TIMEOUT_ONCE:-}" ] && [[ " ${args[*]} " != *" --resume "* ]]; then
+      # First attempt: run env, then record a watchdog TIMEOUT on load (as the real runner does) and exit 1,
+      # which is what the image's python.sh returns for the runner's exit 3.
+      "$FAKE_PYTHON" "$work/scripts/gpu/run_job.py" --dry-run "${args[@]}" --only env >/dev/null || exit 1
+      "$FAKE_PYTHON" -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["tasks"].append({"id":"load","kind":"load_asset","status":"TIMEOUT","error":"watchdog: load exceeded its timeout after 1 s"}); d["exit_code"]=3; json.dump(d,open(p,"w"))' "$out/run.json"
+      exit 1
+    fi
     "$FAKE_PYTHON" "$work/scripts/gpu/run_job.py" --dry-run "${args[@]}" --only "${FAKE_ONLY:-env,load,stills}"
     ;;
   *) echo "fake docker: unsupported $cmd" >&2; exit 99 ;;
