@@ -487,14 +487,22 @@ def add_render_scene(stage: Usd.Stage, lighting: str = "studio"):
 
 
 def visual_points(stage: Usd.Stage, per_mesh=4000):
-    """(mesh prim, local vertices) for the robot's visual meshes, at most per_mesh vertices each."""
+    """(prim, local points) for the robot's visible geometry: mesh vertices (at most per_mesh each) and the extent
+    corners of other gprims (e.g. the payload cylinder from add_payload_visual, which session 4 clipped)."""
     out = []
     for q in robot_prims(stage):
-        if (q.IsA(UsdGeom.Mesh) and UsdGeom.Imageable(q).ComputePurpose() != UsdGeom.Tokens.guide
-                and not q.HasAPI(UsdPhysics.CollisionAPI)):
+        if (not q.IsA(UsdGeom.Gprim) or UsdGeom.Imageable(q).ComputePurpose() == UsdGeom.Tokens.guide
+                or q.HasAPI(UsdPhysics.CollisionAPI)):
+            continue
+        if q.IsA(UsdGeom.Mesh):
             P = np.asarray(UsdGeom.Mesh(q).GetPointsAttr().Get() or [], float).reshape(-1, 3)
-            if len(P):
-                out.append((q, P[:: max(1, len(P) // per_mesh)]))
+            P = P[:: max(1, len(P) // per_mesh)]
+        else:
+            ext = UsdGeom.Boundable(q).GetExtentAttr().Get()
+            P = (np.array([(x, y, z) for x in (ext[0][0], ext[1][0]) for y in (ext[0][1], ext[1][1])
+                           for z in (ext[0][2], ext[1][2])], float) if ext else np.zeros((0, 3)))
+        if len(P):
+            out.append((q, P))
     return out
 
 
