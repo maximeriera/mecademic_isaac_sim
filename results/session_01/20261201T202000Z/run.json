@@ -1,0 +1,246 @@
+{
+  "job": "pipeline-check",
+  "session": 1,
+  "dry_run": false,
+  "started_utc": "2026-12-01T20:20:05Z",
+  "finished_utc": "2026-12-01T20:22:17Z",
+  "exit_code": 0,
+  "startup": {
+    "status": "PASS",
+    "duration_s": 39.1,
+    "rendering": [
+      "SimulationApp sync_loads=False",
+      "viewport updates_enabled=False",
+      "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "duration_s": 0.0,
+      "status": "INFO",
+      "summary": "Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11",
+      "metrics": {
+        "python": "3.12.14",
+        "platform": "Linux-6.11.0-1016-nvidia-x86_64-with-glibc2.39",
+        "dry_run": false,
+        "isaac_sim_version": [
+          "6.2.0",
+          "rc.14",
+          "6",
+          "2",
+          "0",
+          "rc",
+          "14",
+          "release.52805.02189a84.gl"
+        ],
+        "isaac_sim_version_file": "6.2.0-rc.14+release.52805.02189a84.gl",
+        "kit_version": "110.4.0+feature.386251.187cf21b.gl",
+        "renderer": null,
+        "nvidia_smi": "NVIDIA L40S, 580.196.07, 46068 MiB",
+        "modules": {
+          "pxr": true,
+          "omni.physics.tensors": true,
+          "omni.physx": true,
+          "omni.replicator.core": true,
+          "omni.timeline": true,
+          "isaacsim.core.api": true,
+          "isaacsim.core.prims": true,
+          "isaacsim.core.experimental.prims": true,
+          "yaml": true,
+          "PIL": true
+        },
+        "usd_version": "0.25.11"
+      }
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "duration_s": 1.1,
+      "status": "PASS",
+      "metrics": {
+        "dof_names": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "link_names": [
+          "base_link",
+          "link_1",
+          "link_2",
+          "link_3",
+          "link_4",
+          "link_5",
+          "link_6"
+        ],
+        "usd_joints": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "max_limit_err_rad": 1.3355599470799007e-07,
+        "fixed_base": true,
+        "composition_errors": [],
+        "physx_masses_kg": {
+          "base_link": 1.2433199882507324,
+          "link_1": 0.543102502822876,
+          "link_2": 1.2093634605407715,
+          "link_3": 0.8980717658996582,
+          "link_4": 0.20935654640197754,
+          "link_5": 0.4881954789161682,
+          "link_6": 0.008590330369770527
+        },
+        "drives": 0,
+        "step_method": "omni.physx update_simulation(1/hz)",
+        "physics_setup": [
+          "USD write-back off (/physics/updateToUsd, /physics/updateVelocitiesToUsd; was {'/physics/updateToUsd': True, '/physics/updateVelocitiesToUsd': True})",
+          "physx simulation interface: ok -> <omni.physx.bindings._physx.IPhysxSimulation object at 0x738927470070>",
+          "get_attached_stage: ok -> 0",
+          "attach_stage(9223002): ok -> True",
+          "force_load_physics_from_usd: ok",
+          "start_simulation: ok",
+          "update_simulation(dt, 0): ok",
+          "create_simulation_view(numpy, stage_id): ok -> <omni.physics.tensors.api.SimulationView object at 0x73873b265d30>"
+        ]
+      },
+      "notes": [],
+      "summary": "6 DOFs ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']; limits max err 1.34e-07 rad; fixed base True; drives 0"
+    },
+    {
+      "id": "velocity_probe",
+      "kind": "velocity_limit_probe",
+      "duration_s": 3.7,
+      "status": "PASS",
+      "summary": "newton only -> newton:velocityLimit (rad/s); with physxJoint:maxJointVelocity also set -> physxJoint:maxJointVelocity (rad/s)",
+      "metrics": {
+        "A_newton_only": [
+          {
+            "joint": "joint_1",
+            "raw": 3.9269907474517822,
+            "newton_deg_s": 225.0,
+            "probe_deg_s": null,
+            "explained_by": "newton:velocityLimit (rad/s)"
+          },
+          {
+            "joint": "joint_2",
+            "raw": 3.9269907474517822,
+            "newton_deg_s": 225.0,
+            "probe_deg_s": null,
+            "explained_by": "newton:velocityLimit (rad/s)"
+          },
+          {
+            "joint": "joint_3",
+            "raw": 3.9269907474517822,
+            "newton_deg_s": 225.0,
+            "probe_deg_s": null,
+            "explained_by": "newton:velocityLimit (rad/s)"
+          },
+          {
+            "joint": "joint_4",
+            "raw": 6.108652114868164,
+            "newton_deg_s": 350.0,
+            "probe_deg_s": null,
+            "explained_by": "newton:velocityLimit (rad/s)"
+          },
+          {
+            "joint": "joint_5",
+            "raw": 6.108652114868164,
+            "newton_deg_s": 350.0,
+            "probe_deg_s": null,
+            "explained_by": "newton:velocityLimit (rad/s)"
+          },
+          {
+            "joint": "joint_6",
+            "raw": 8.726646423339844,
+            "newton_deg_s": 500.0,
+            "probe_deg_s": null,
+            "explained_by": "newton:velocityLimit (rad/s)"
+          }
+        ],
+        "B_newton_plus_physx_probe": [
+          {
+            "joint": "joint_1",
+            "raw": 1.9634953737258911,
+            "newton_deg_s": 225.0,
+            "probe_deg_s": 112.5,
+            "explained_by": "physxJoint:maxJointVelocity (rad/s)"
+          },
+          {
+            "joint": "joint_2",
+            "raw": 1.9634953737258911,
+            "newton_deg_s": 225.0,
+            "probe_deg_s": 112.5,
+            "explained_by": "physxJoint:maxJointVelocity (rad/s)"
+          },
+          {
+            "joint": "joint_3",
+            "raw": 1.9634953737258911,
+            "newton_deg_s": 225.0,
+            "probe_deg_s": 112.5,
+            "explained_by": "physxJoint:maxJointVelocity (rad/s)"
+          },
+          {
+            "joint": "joint_4",
+            "raw": 3.054326057434082,
+            "newton_deg_s": 350.0,
+            "probe_deg_s": 175.0,
+            "explained_by": "physxJoint:maxJointVelocity (rad/s)"
+          },
+          {
+            "joint": "joint_5",
+            "raw": 3.054326057434082,
+            "newton_deg_s": 350.0,
+            "probe_deg_s": 175.0,
+            "explained_by": "physxJoint:maxJointVelocity (rad/s)"
+          },
+          {
+            "joint": "joint_6",
+            "raw": 4.363323211669922,
+            "newton_deg_s": 500.0,
+            "probe_deg_s": 250.0,
+            "explained_by": "physxJoint:maxJointVelocity (rad/s)"
+          }
+        ]
+      },
+      "notes": [
+        "newton only -> newton:velocityLimit (rad/s); with physxJoint:maxJointVelocity also set -> physxJoint:maxJointVelocity (rad/s)",
+        "Use this to decide which attribute build_asset.py authors (audit warning, MISSING M9)."
+      ]
+    }
+  ],
+  "restarts": [
+    {
+      "utc": "2026-12-01T20:20:46Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 41.9,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T20:21:32Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 40.5,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    }
+  ]
+}

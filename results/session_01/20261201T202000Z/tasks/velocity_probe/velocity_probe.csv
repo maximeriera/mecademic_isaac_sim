@@ -1,0 +1,13 @@
+phase,joint,raw,newton_deg_s,probe_deg_s,explained_by
+A_newton_only,joint_1,3.9269907474517822,225.0,,newton:velocityLimit (rad/s)
+A_newton_only,joint_2,3.9269907474517822,225.0,,newton:velocityLimit (rad/s)
+A_newton_only,joint_3,3.9269907474517822,225.0,,newton:velocityLimit (rad/s)
+A_newton_only,joint_4,6.108652114868164,350.0,,newton:velocityLimit (rad/s)
+A_newton_only,joint_5,6.108652114868164,350.0,,newton:velocityLimit (rad/s)
+A_newton_only,joint_6,8.726646423339844,500.0,,newton:velocityLimit (rad/s)
+B_newton_plus_physx_probe,joint_1,1.9634953737258911,225.0,112.5,physxJoint:maxJointVelocity (rad/s)
+B_newton_plus_physx_probe,joint_2,1.9634953737258911,225.0,112.5,physxJoint:maxJointVelocity (rad/s)
+B_newton_plus_physx_probe,joint_3,1.9634953737258911,225.0,112.5,physxJoint:maxJointVelocity (rad/s)
+B_newton_plus_physx_probe,joint_4,3.054326057434082,350.0,175.0,physxJoint:maxJointVelocity (rad/s)
+B_newton_plus_physx_probe,joint_5,3.054326057434082,350.0,175.0,physxJoint:maxJointVelocity (rad/s)
+B_newton_plus_physx_probe,joint_6,4.363323211669922,500.0,250.0,physxJoint:maxJointVelocity (rad/s)
