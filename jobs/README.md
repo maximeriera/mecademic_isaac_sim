@@ -70,7 +70,7 @@ Read `results/session_01/<run id>/summary.md` first, then `run.json` (all metric
 | `velocity_probe` | Whether PhysX applies `newton:velocityLimit` (what the converter writes) or `physxJoint:maxJointVelocity`, and in which unit | which attribute `build_asset.py` authors; audit warning |
 | `kinematics` | PhysX link poses vs CPU FK at 100 configs (tolerance 0.1 mm / 0.01°) | confidence in the asset's joint frames |
 | `passive_drop` | 2 s under gravity, no drives: finite, base fixed. Smoke test only | session 2 drive tuning |
-| `stills` | RTX PNGs at three display poses + background; robot-visibility check | materials review (MISSING M15) |
+| `stills` | RTX PNGs at three display poses + background; robot-visibility check. `lighting/<preset>_<pose>.png`: each pose again under every preset in `lighting_variants` (`scene.LIGHTING`) | materials review (MISSING M15); which lighting preset becomes the default |
 | `sweep` | Each joint in turn, 30 fps → `sweep.mp4` (encoded on the host with ffmpeg) | demo / review |
 
 ## One process per task

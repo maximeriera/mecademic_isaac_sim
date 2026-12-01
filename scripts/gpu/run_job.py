@@ -868,19 +868,21 @@ def task_passive_drop(ctx: Ctx, tid, p):
         ctx.release(phys)
 
 
-def _render_stage(ctx: Ctx, configs, resolution):
+def _render_stage(ctx: Ctx, configs, p):
     from scene import add_render_scene, disable_physics, frame_camera
     stage = ctx.env.new_stage(ctx.asset_usd)
     chain = ctx.chain(stage)                      # read joints before they are disabled
     disable_physics(stage)
-    add_render_scene(stage)
-    cam = frame_camera(stage, chain, configs, resolution)
+    add_render_scene(stage, p["lighting"])
+    cam = frame_camera(stage, chain, configs, p["resolution"], fill=float(p["fill"]))
+    cam["lighting"] = p["lighting"]
     ctx.env.settle(2)
     return stage, chain, cam
 
 
 def task_render_poses(ctx: Ctx, tid, p):
-    from scene import image_stats, outside_limits, pose_error, pose_robot, set_robot_visible, write_png
+    from scene import (image_stats, outside_limits, pose_error, pose_robot, set_lighting, set_robot_visible,
+                       write_png)
     probe = ctx.chain(ctx.env.probe_stage(ctx.asset_usd))
     names = [j[0] for j in probe.movable]
     poses = {k: {n: math.radians(v) for n, v in zip(names, vals)} for k, vals in p["poses_deg"].items()}
@@ -889,7 +891,7 @@ def task_render_poses(ctx: Ctx, tid, p):
     bad = {k: v for k, v in bad.items() if v}
     if bad:
         return {"status": "FAIL", "summary": f"poses outside limits or wrong length: {bad}"}
-    stage, chain, cam = _render_stage(ctx, list(poses.values()), p["resolution"])
+    stage, chain, cam = _render_stage(ctx, list(poses.values()), p)
     d = ctx.task_dir(tid)
     rend = ctx.env.renderer(p["resolution"], stage, preview=True)
     shots, worst = {}, 0.0
@@ -914,12 +916,27 @@ def task_render_poses(ctx: Ctx, tid, p):
                 if ctx.env.dry:
                     row["points_in_frame"] = round(rend.in_frame, 4)
             shots[k] = row
+        variants = {}                             # look comparison: every pose under each lighting preset
+        for name in p["lighting_variants"]:
+            set_lighting(stage, name)             # also checks the preset name in a dry run
+            if not rend or ctx.env.dry:
+                continue
+            ctx.env.settle(1)
+            rend.warmup(5)
+            (d / "lighting").mkdir(exist_ok=True)
+            for k, q in poses.items():
+                pose_robot(stage, chain, q)
+                ctx.env.settle(1)
+                rgb = rend.capture(p["rt_subframes"])
+                write_png(d / "lighting" / f"{name}_{k}.png", rgb)
+                variants[f"{name}_{k}"] = {"mean": round(float(rgb.mean()), 2), "std": round(float(rgb.std()), 2)}
     finally:
         if rend:
             rend.close()
     (d / "camera.json").write_text(json.dumps(cam, indent=2) + "\n", encoding="utf-8")
     pose_ok = worst < 1e-6
-    metrics = {"camera": cam, "shots": shots, "empty_render_steps": getattr(rend, "empty_steps", 0)}
+    metrics = {"camera": cam, "shots": shots, "lighting_variants": variants,
+               "empty_render_steps": getattr(rend, "empty_steps", 0)}
     img_ok = all(s.get("ok") for s in shots.values())
     if ctx.env.dry:
         framed = all(s.get("points_in_frame", 0) > 0.999 for s in shots.values())
@@ -936,7 +953,7 @@ def task_render_sweep(ctx: Ctx, tid, p):
     from scene import image_stats, pose_error, pose_robot, set_robot_visible, sweep_configs, write_png
     probe = ctx.chain(ctx.env.probe_stage(ctx.asset_usd))
     frames = sweep_configs(probe, p["fps"], p["seconds_per_joint"], p["amplitude_frac"])
-    stage, chain, cam = _render_stage(ctx, frames[:: max(1, len(frames) // 60)], p["resolution"])
+    stage, chain, cam = _render_stage(ctx, frames[:: max(1, len(frames) // 60)], p)
     d = ctx.task_dir(tid)
     fdir = d / "frames"
     rend = ctx.env.renderer(p["resolution"])

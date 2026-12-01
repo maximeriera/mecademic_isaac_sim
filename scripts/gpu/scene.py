@@ -198,15 +198,68 @@ def robot_bbox(stage: Usd.Stage):
     return np.array(r.GetMin()), np.array(r.GetMax())
 
 
-def add_render_scene(stage: Usd.Stage):
-    """Ground, dome + key light. Scene choices for a neutral look, not data about the robot."""
-    dome = UsdLux.DomeLight.Define(stage, "/World/Lights/Dome")
-    dome.CreateIntensityAttr(600.0)
-    key = UsdLux.DistantLight.Define(stage, "/World/Lights/Key")
-    key.CreateIntensityAttr(2500.0)
-    key.CreateAngleAttr(2.0)
-    UsdGeom.Xformable(key).AddRotateXYZOp().Set(Gf.Vec3f(-45.0, 0.0, 35.0))
+LIGHTS = "/World/Lights"
+LOOK_AT = (0.0, 0.0, 0.25)                          # softboxes aim here: roughly the middle of a desktop arm
 
+# Scene lighting presets: look choices, not data about the robot. Metal (the aluminium links) shows what it
+# reflects, so a uniform bright dome renders it flat white (GPU session 1); "studio" gives it softboxes to
+# reflect against a dimmer dome. Each light: (kind, intensity, extra). Rect lights: (eye xyz, w, h).
+LIGHTING = {
+    "flat": [                                        # session 1 setup, kept for comparison
+        ("dome", 600.0, None),
+        ("distant", 2500.0, (-45.0, 0.0, 35.0)),
+    ],
+    "studio": [
+        ("dome", 150.0, None),
+        ("distant", 1200.0, (-45.0, 0.0, 35.0)),     # shadows on the ground
+        ("rect", 4000.0, ((0.4, -1.3, 1.1), 1.0, 0.6)),     # key softbox, camera side
+        ("rect", 2500.0, ((-1.1, 0.7, 0.9), 1.0, 0.6)),     # rim softbox, behind
+        ("rect", 1500.0, ((0.0, 0.0, 1.5), 1.2, 1.2)),      # top panel
+    ],
+    "studio_dark": [                                 # same softboxes, darker surroundings: more contrast
+        ("dome", 40.0, None),
+        ("distant", 800.0, (-45.0, 0.0, 35.0)),
+        ("rect", 4000.0, ((0.4, -1.3, 1.1), 1.0, 0.6)),
+        ("rect", 2500.0, ((-1.1, 0.7, 0.9), 1.0, 0.6)),
+        ("rect", 1500.0, ((0.0, 0.0, 1.5), 1.2, 1.2)),
+    ],
+}
+
+
+def _look_at(xf: UsdGeom.Xformable, eye, target):
+    """Point the prim's -Z axis (cameras and rect lights) from eye at target, Z up."""
+    view = Gf.Matrix4d().SetLookAt(Gf.Vec3d(*map(float, eye)), Gf.Vec3d(*map(float, target)), Gf.Vec3d(0, 0, 1))
+    xf.MakeMatrixXform().Set(view.GetInverse())
+
+
+def set_lighting(stage: Usd.Stage, preset: str):
+    """Replace every light under /World/Lights with the preset's."""
+    if preset not in LIGHTING:
+        raise ValueError(f"unknown lighting preset {preset!r}; known: {sorted(LIGHTING)}")
+    stage.RemovePrim(LIGHTS)
+    UsdGeom.Scope.Define(stage, LIGHTS)
+    for i, (kind, intensity, extra) in enumerate(LIGHTING[preset]):
+        path = f"{LIGHTS}/{kind}_{i}"
+        if kind == "dome":
+            light = UsdLux.DomeLight.Define(stage, path)
+        elif kind == "distant":
+            light = UsdLux.DistantLight.Define(stage, path)
+            light.CreateAngleAttr(2.0)
+            UsdGeom.Xformable(light).AddRotateXYZOp().Set(Gf.Vec3f(*extra))
+        else:
+            eye, w, h = extra
+            light = UsdLux.RectLight.Define(stage, path)
+            light.CreateWidthAttr(float(w))
+            light.CreateHeightAttr(float(h))
+            _look_at(UsdGeom.Xformable(light), eye, LOOK_AT)
+            # RTX: lit and reflected, but not drawn as a white card when one is in view
+            light.GetPrim().CreateAttribute("visibleInPrimaryRay", Sdf.ValueTypeNames.Bool).Set(False)
+        light.CreateIntensityAttr(float(intensity))
+
+
+def add_render_scene(stage: Usd.Stage, lighting: str = "studio"):
+    """Ground plus a lighting preset (see LIGHTING)."""
+    set_lighting(stage, lighting)
     s, z = 1.5, -1e-4                               # 3 x 3 m ground, just under the base
     ground = UsdGeom.Mesh.Define(stage, "/World/Ground")
     ground.CreatePointsAttr([(-s, -s, z), (s, -s, z), (s, s, z), (-s, s, z)])
@@ -224,31 +277,69 @@ def add_render_scene(stage: Usd.Stage):
     UsdShade.MaterialBindingAPI.Apply(ground.GetPrim()).Bind(mat)
 
 
-def frame_camera(stage: Usd.Stage, chain: UsdChain, configs: list[dict], resolution, direction=(1.0, -1.4, 0.7)):
-    """Fixed camera that keeps the robot in view for every config (union of posed bounding boxes)."""
-    lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
+def visual_points(stage: Usd.Stage, per_mesh=4000):
+    """(mesh prim, local vertices) for the robot's visual meshes, at most per_mesh vertices each."""
+    out = []
+    for q in robot_prims(stage):
+        if (q.IsA(UsdGeom.Mesh) and UsdGeom.Imageable(q).ComputePurpose() != UsdGeom.Tokens.guide
+                and not q.HasAPI(UsdPhysics.CollisionAPI)):
+            P = np.asarray(UsdGeom.Mesh(q).GetPointsAttr().Get() or [], float).reshape(-1, 3)
+            if len(P):
+                out.append((q, P[:: max(1, len(P) // per_mesh)]))
+    return out
+
+
+def frame_camera(stage: Usd.Stage, chain: UsdChain, configs: list[dict], resolution, direction=(1.0, -1.4, 0.7),
+                 fill=0.85):
+    """Fixed camera that keeps the robot in view for every config.
+
+    Fits the visual mesh vertices of every posed config in perspective: the tighter image axis spans `fill`
+    of the frame and the target is shifted so the robot is centred. (A bounding sphere left the robot at
+    ~40% of the frame height in session 1.)"""
+    meshes = visual_points(stage)
+    pts, lo, hi = [], np.full(3, np.inf), np.full(3, -np.inf)
     for q in configs:
         pose_robot(stage, chain, q)
+        cache = UsdGeom.XformCache()
+        for prim, L in meshes:
+            M = gf_to_np(cache.GetLocalToWorldTransform(prim))
+            pts.append(L @ M[:3, :3].T + M[:3, 3])
         a, b = robot_bbox(stage)
         lo, hi = np.minimum(lo, a), np.maximum(hi, b)
-    center = (lo + hi) / 2
-    radius = float(np.linalg.norm(hi - lo)) / 2
+    P = np.concatenate(pts) if pts else np.array([lo, hi])
     w, h = resolution
     focal, hap = 24.0, 20.955                        # mm, USD camera defaults for the aperture
     vap = hap * h / w
-    half_fov = min(math.atan(hap / 2 / focal), math.atan(vap / 2 / focal))
-    dist = radius / math.sin(half_fov) * 1.05
+    tan_u, tan_v = hap / 2 / focal * fill, vap / 2 / focal * fill
     d = np.asarray(direction, float)
-    eye = center + dist * d / np.linalg.norm(d)
+    d /= np.linalg.norm(d)                           # target -> eye
+    right = np.cross(-d, (0.0, 0.0, 1.0))
+    right /= np.linalg.norm(right)
+    up = np.cross(right, -d)
+    def fit(target):
+        R = P - target
+        u, v, s = R @ right, R @ up, R @ d           # s: how far each corner sits towards the camera
+        dist = float(np.max(s + np.maximum(np.abs(u) / tan_u, np.abs(v) / tan_v)))
+        xu, xv = u / (dist - s), v / (dist - s)      # tangent-plane image coordinates
+        return dist, (xu.max() + xu.min()) / 2, (xv.max() + xv.min()) / 2
+
+    target = (lo + hi) / 2
+    for _ in range(8):                               # re-centre in perspective; converges in a few passes
+        dist, mu, mv = fit(target)
+        if abs(mu) < 1e-4 * tan_u and abs(mv) < 1e-4 * tan_v:
+            break
+        target = target + right * mu * dist + up * mv * dist
+    dist = fit(target)[0]
+    eye = target + dist * d
     cam = UsdGeom.Camera.Define(stage, CAMERA)
     cam.CreateFocalLengthAttr(focal)
     cam.CreateHorizontalApertureAttr(hap)
     cam.CreateVerticalApertureAttr(vap)
     cam.CreateClippingRangeAttr(Gf.Vec2f(0.01, 100.0))
-    view = Gf.Matrix4d().SetLookAt(Gf.Vec3d(*eye), Gf.Vec3d(*center), Gf.Vec3d(0, 0, 1))
-    UsdGeom.Xformable(cam).MakeMatrixXform().Set(view.GetInverse())
-    return {"eye_m": [round(float(x), 4) for x in eye], "target_m": [round(float(x), 4) for x in center],
-            "radius_m": round(radius, 4), "bbox_min_m": lo.round(4).tolist(), "bbox_max_m": hi.round(4).tolist()}
+    _look_at(UsdGeom.Xformable(cam), eye, target)
+    return {"eye_m": [round(float(x), 4) for x in eye], "target_m": [round(float(x), 4) for x in target],
+            "distance_m": round(dist, 4), "fill": fill,
+            "bbox_min_m": lo.round(4).tolist(), "bbox_max_m": hi.round(4).tolist()}
 
 
 # ------------------------------------------------------------------ images

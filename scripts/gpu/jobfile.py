@@ -33,9 +33,10 @@ KINDS = {
     "kinematics_compare": {"samples": 100, "seed": 1, "limit_margin": 0.05, "physics_hz": 240,
                            "pos_tol_m": 1e-4, "rot_tol_deg": 0.01},
     "passive_drop": {"duration_s": 2.0, "physics_hz": 240, "record_every": 4},
-    "render_poses": {"resolution": [1280, 720], "warmup_frames": 30, "rt_subframes": 16, "poses_deg": REQUIRED},
+    "render_poses": {"resolution": [1280, 720], "warmup_frames": 30, "rt_subframes": 16, "poses_deg": REQUIRED,
+                     "lighting": "studio", "fill": 0.85, "lighting_variants": []},
     "render_sweep": {"resolution": [1280, 720], "warmup_frames": 30, "rt_subframes": 4, "fps": 30,
-                     "seconds_per_joint": 2.0, "amplitude_frac": 0.5},
+                     "seconds_per_joint": 2.0, "amplitude_frac": 0.5, "lighting": "studio", "fill": 0.85},
 }
 TOP = {"session": int, "name": str, "budget_min": (int, float), "container": dict, "host": dict,
        "timeouts_s": dict, "startup_timeout_s": (int, float), "asset": dict, "tasks": list}

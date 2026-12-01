@@ -140,6 +140,31 @@ def test_runner_rejects_pose_outside_limits(tmp_path):
     assert row["status"] == "FAIL" and "joint_2" in row["summary"]
 
 
+def test_lighting_presets_replace_the_lights():
+    from pxr import Usd, UsdLux
+    import scene
+    stage = Usd.Stage.CreateInMemory()
+    for name in ("flat", "studio", "flat"):                  # switching presets leaves only the current lights
+        scene.set_lighting(stage, name)
+        lights = [p for p in Usd.PrimRange(stage.GetPrimAtPath(scene.LIGHTS)) if p.HasAPI(UsdLux.LightAPI)]
+        assert len(lights) == len(scene.LIGHTING[name])
+    with pytest.raises(ValueError, match="unknown lighting preset"):
+        scene.set_lighting(stage, "sunset")
+
+
+def test_runner_rejects_unknown_lighting_variant(tmp_path):
+    job = jobfile.load(JOB)
+    stills = next(t for t in job["tasks"] if t["kind"] == "render_poses")
+    stills["params"]["lighting_variants"] = ["studio", "sunset"]
+    path = tmp_path / "job.yaml"
+    path.write_text(yaml.safe_dump(job))
+    r = subprocess.run([sys.executable, str(REPO / "scripts/gpu/run_job.py"), "--job", str(path), "--dry-run",
+                        "--out", str(tmp_path / "out"), "--only", stills["id"], "--repo", str(REPO)],
+                       capture_output=True, text=True, timeout=300)
+    row = json.loads((tmp_path / "out/run.json").read_text())["tasks"][0]
+    assert r.returncode == 1 and row["status"] == "ERROR" and "sunset" in row["error"]
+
+
 # ------------------------------------------------------------------ bootstrap.sh with fakes
 
 def find_bash():

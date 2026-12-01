@@ -80,6 +80,8 @@ tasks:
       resolution: [1280, 720]
       warmup_frames: 30
       rt_subframes: 16
+      lighting: studio            # scene look presets: scripts/gpu/scene.py LIGHTING
+      lighting_variants: [flat, studio, studio_dark]   # every pose again under each preset -> tasks/stills/lighting/
       poses_deg:                  # display poses only (checked against the joint limits before rendering)
         zero:  [0, 0, 0, 0, 0, 0]
         ready: [0, -20, 20, 0, 30, 0]
