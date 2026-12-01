@@ -1,0 +1,38 @@
+
+=== [21:01:15Z +0s] host checks
+GPU: NVIDIA L40S, 580.196.07, 46068 MiB
+
+=== [21:01:15Z +0s] clone git@github.com:maximeriera/mecademic_isaac_sim.git (main)
+commit e5211222d270affe5aa3a62526b9afc0d53673b2
+
+=== [21:01:18Z +3s] validate jobs/session_03.yaml
+job validate-asset -> session_03; image nvcr.io/nvidia/isaac-sim:6.2.0; budget 5100 s
+free disk at /var/lib/docker: 205 GB (need 60)
+
+=== [21:01:18Z +3s] pull nvcr.io/nvidia/isaac-sim:6.2.0 (timeout 1500s)
+image nvcr.io/nvidia/isaac-sim:6.2.0 nvcr.io/nvidia/isaac-sim@sha256:a025b65a7442d56806a1cc3f5eed081caf736c24b72d62dccf68ef66945d8690
+
+=== [21:01:19Z +4s] run job in container (timeout 3000s)
+
+=== [21:01:19Z +4s] process 1: next of 9 pending task(s)
+2026-12-01T21:01:20Z [Info] [carb] Logging to file: /isaac-sim/kit/logs/Kit/Isaac-Sim Python/6.2/kit_20261201_210120.log
+[0.071s] [ext: omni.assets.plugins-0.0.0] startup
+[0.072s] [ext: omni.blobkey-1.1.2] startup
+[0.072s] [ext: omni.kit.async_engine-0.0.5] startup
+[0.970s] [ext: omni.client.lib-1.1.1] startup
+[0.999s] [ext: omni.client-1.3.0] startup
+2026-12-01T21:01:21Z [1,028ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:21Z [1,099ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:21Z [1,181ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [1,273ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [1,374ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [1,486ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [1,608ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [1,740ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [1,881ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [2,033ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:22Z [2,194ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:23Z [2,366ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+2026-12-01T21:01:23Z [2,547ms] [Warning] [carb.omniclient.plugin]  110: OmniHub: ThreadId(03) Hub encountered error. Trying to reconnect to Hub. retry_reason="Hub failed to launch: Io(\"child exited with exit status: 1 without writing file \\\"/tmp/hub-isaac-sim-FBFDB9C3.config.json\\\"\")"
+
+=== [21:01:24Z +9s] finalize (exit code so far: 0)

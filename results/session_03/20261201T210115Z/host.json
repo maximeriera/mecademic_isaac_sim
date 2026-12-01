@@ -1,0 +1,13 @@
+{
+  "run_id": "20261201T210115Z",
+  "repo_url": "git@github.com:maximeriera/mecademic_isaac_sim.git",
+  "ref": "main",
+  "commit": "e5211222d270affe5aa3a62526b9afc0d53673b2",
+  "job": "jobs/session_03.yaml",
+  "image": "nvcr.io/nvidia/isaac-sim:6.2.0",
+  "digest": "nvcr.io/nvidia/isaac-sim@sha256:a025b65a7442d56806a1cc3f5eed081caf736c24b72d62dccf68ef66945d8690",
+  "gpu_line": "NVIDIA L40S, 580.196.07, 46068 MiB",
+  "run_rc": "0",
+  "elapsed_s": "9",
+  "host": "brev-k92d0iewl"
+}
