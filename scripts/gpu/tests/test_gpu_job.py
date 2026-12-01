@@ -254,6 +254,39 @@ def test_session_03_payload_and_asset_drives_on_fake_physx(tmp_path):
     assert rows["step_payload"]["metrics"]["payload"]["payload_kg"] == 0.5
 
 
+def test_session_04_is_valid():
+    assert jobfile.validate(jobfile.load(REPO / "jobs/session_04.yaml")) == []
+
+
+def test_session_04_replays_physics_into_frames_on_fake_isaac(tmp_path):
+    """tracking (physics, rendering off) then render_replay (rendering on) in separate processes, as bootstrap runs
+    them: frames, video.json for the encoder, the payload carried over from the source task, error_gain."""
+    job = jobfile.load(REPO / "jobs/session_04.yaml")
+    for t in job["tasks"]:
+        p = t.setdefault("params", {})
+        if t["kind"] == "trajectory_tracking":
+            p["sequence"], p["pause_s"] = ["zero", "ready", "zero"], 0.05
+        if t["kind"] == "render_replay":
+            p["resolution"], p["warmup_frames"] = [64, 36], 1
+    path = tmp_path / "job.yaml"
+    path.write_text(yaml.safe_dump(job))
+    out = tmp_path / "out"
+    for tid in ("tracking_payload", "video_payload"):       # one process per task, like bootstrap
+        r = subprocess.run([sys.executable, str(REPO / "scripts/gpu/tests/fake_isaac.py"), "--job", str(path),
+                            "--out", str(out), "--only", tid, "--repo", str(REPO)] + (["--resume"] if tid[0] == "v" else []),
+                           capture_output=True, text=True, timeout=600)
+    run = json.loads((out / "run.json").read_text())
+    rows = {t["id"]: t for t in run["tasks"]}
+    assert set(rows) == {"tracking_payload", "video_payload"}, r.stdout[-2000:] + r.stderr[-2000:]
+    v = rows["video_payload"]
+    assert v["status"] == "PASS", v
+    assert run["restarts"][-1]["startup"]["rendering"] == "on (render task)"
+    assert v["metrics"]["payload"]["payload_kg"] == 0.5 and v["metrics"]["slow_motion"] == 2.0
+    video = json.loads((out / "tasks/video_payload/video.json").read_text())
+    n = len(list((out / "tasks/video_payload/frames").glob("*.png")))
+    assert video["mp4"] == "video_payload.mp4" and n == v["metrics"]["frames"] > 10
+
+
 def test_lighting_presets_replace_the_lights():
     from pxr import Usd, UsdLux
     import scene

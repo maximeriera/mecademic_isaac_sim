@@ -330,6 +330,26 @@ def add_payload(stage: Usd.Stage, chain: UsdChain, mass: float, offset_m=(0.0, 0
             "inertia_diag_kgm2": [float(f"{x:.6g}") for x in w]}
 
 
+def add_payload_visual(stage: Usd.Stage, chain: UsdChain, offset_m, radius_m, height_m, path_name="Payload"):
+    """A dark cylinder on the flange axis where add_payload puts the mass (render only; no physics)."""
+    if not radius_m or not height_m:
+        return None
+    cyl = UsdGeom.Cylinder.Define(stage, chain.frame.GetPath().AppendChild(path_name))
+    cyl.CreateAxisAttr("Z")
+    cyl.CreateRadiusAttr(float(radius_m))
+    cyl.CreateHeightAttr(float(height_m))
+    cyl.CreateExtentAttr([(-radius_m, -radius_m, -height_m / 2), (radius_m, radius_m, height_m / 2)])
+    UsdGeom.Xformable(cyl).AddTranslateOp().Set(Gf.Vec3d(*map(float, offset_m)))
+    mat = UsdShade.Material.Define(stage, "/World/Looks/Payload")
+    sh = UsdShade.Shader.Define(stage, "/World/Looks/Payload/Shader")
+    sh.CreateIdAttr("UsdPreviewSurface")
+    sh.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(0.08, 0.09, 0.1))
+    sh.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.5)
+    mat.CreateSurfaceOutput().ConnectToSource(sh.ConnectableAPI(), "surface")
+    UsdShade.MaterialBindingAPI.Apply(cyl.GetPrim()).Bind(mat)
+    return cyl.GetPrim()
+
+
 def set_gravity_enabled(stage: Usd.Stage, enabled: bool):
     """Per-body gravity switch (PhysxRigidBodyAPI disableGravity) on every robot body."""
     for p in robot_prims(stage):

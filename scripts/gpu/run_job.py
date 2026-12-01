@@ -608,7 +608,7 @@ class DryRenderer:
         pass
 
 
-RENDER_KINDS = {"render_poses", "render_sweep"}
+RENDER_KINDS = {"render_poses", "render_sweep", "render_replay"}
 MATERIAL_SYNC = ("/rtx/materialDb/syncLoads", "/rtx/hydra/materialSyncLoads")
 
 
@@ -991,11 +991,14 @@ def task_passive_drop(ctx: Ctx, tid, p):
         ctx.release(phys)
 
 
-def _render_stage(ctx: Ctx, configs, p):
-    from scene import add_render_scene, disable_physics, frame_camera
+def _render_stage(ctx: Ctx, configs, p, payload=None):
+    from scene import add_payload_visual, add_render_scene, disable_physics, frame_camera
     stage = ctx.env.new_stage(ctx.asset_usd)
     chain = ctx.chain(stage)                      # read joints before they are disabled
     disable_physics(stage)
+    if payload:                                   # before framing: the camera keeps the payload in view too
+        add_payload_visual(stage, chain, payload.get("payload_offset_m") or (0, 0, 0),
+                           payload.get("payload_radius_m"), payload.get("payload_height_m"))
     add_render_scene(stage, p["lighting"])
     cam = frame_camera(stage, chain, configs, p["resolution"], fill=float(p["fill"]))
     cam["lighting"] = p["lighting"]
@@ -1116,6 +1119,75 @@ def task_render_sweep(ctx: Ctx, tid, p):
     return {"status": "PASS" if ok else "FAIL", "metrics": metrics | {"blank_frames_of_checked": [blank, checked]},
             "summary": f"{len(frames)} frames at {p['fps']} fps ({blank}/{checked} sampled frames blank); "
                        f"bootstrap encodes {tid}.mp4"}
+
+
+def task_render_replay(ctx: Ctx, tid, p):
+    """Render the joint motion a trajectory_tracking task recorded (tracking.csv in this run) to an MP4: PhysX in
+    one process, RTX in another (render processes compile shaders; physics-only ones must not). Frames are the
+    recorded joint angles resampled to fps; error_gain > 1 exaggerates the deviation from the command
+    (shown = target + gain * (actual - target)) so sub-millimetre errors become visible."""
+    from scene import image_stats, pose_robot, set_robot_visible, write_png
+    src = ctx.out / "tasks" / p["source"] / "tracking.csv"
+    if not src.is_file():
+        return {"status": "FAIL", "summary": f"no {src.relative_to(ctx.out)}: run the source task first"}
+    with src.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    frac = float(p["speed_frac"])
+    rows = [r for r in rows if abs(float(r["speed_frac"]) - frac) < 1e-9]
+    if not rows:
+        return {"status": "FAIL", "summary": f"{p['source']}: no rows at speed_frac {frac}"}
+    probe = ctx.chain(ctx.env.probe_stage(ctx.asset_usd))
+    names = [j[0] for j in probe.movable]
+    t = np.array([float(r["t_s"]) for r in rows])
+    q = np.radians([[float(r[f"{n}_deg"]) for n in names] for r in rows])
+    qt = np.radians([[float(r[f"{n}_target_deg"]) for n in names] for r in rows])
+    g = float(p["error_gain"])
+    shown = qt + g * (q - qt)
+    n_frames = int(math.floor((t[-1] - t[0]) * p["fps"] * float(p["slow_motion"]))) + 1
+    ts = t[0] + np.arange(n_frames) / (p["fps"] * float(p["slow_motion"]))
+    frames = [dict(zip(names, (float(np.interp(x, t, shown[:, k])) for k in range(len(names))))) for x in ts]
+    payload = ((ctx.previous(p["source"]) or {}).get("metrics") or {}).get("payload") or {}
+    stage, chain, cam = _render_stage(ctx, frames[:: max(1, len(frames) // 60)], p, payload)
+    d = ctx.task_dir(tid)
+    fdir = d / "frames"
+    rend = ctx.env.renderer(p["resolution"])
+    blank, checked = 0, 0
+    try:
+        if rend:
+            fdir.mkdir(exist_ok=True)
+            rend.warmup(int(p["warmup_frames"]))
+            set_robot_visible(stage, False)
+            ctx.env.settle(1)
+            bg = rend.capture(p["rt_subframes"])
+            set_robot_visible(stage, True)
+        for i, qf in enumerate(frames):
+            pose_robot(stage, chain, qf)
+            ctx.env.settle(1)
+            if rend:
+                rgb = rend.capture(p["rt_subframes"])
+                write_png(fdir / f"{i:05d}.png", rgb)
+                if i % 30 == 0:
+                    checked += 1
+                    blank += 0 if image_stats(rgb, bg)["ok"] else 1
+                if i == len(frames) // 2:
+                    write_png(d / "poster.png", rgb)
+    finally:
+        if rend:
+            rend.close()
+    (d / "camera.json").write_text(json.dumps(cam, indent=2) + "\n", encoding="utf-8")
+    err = np.degrees(np.abs(q - qt)).max(axis=0)
+    metrics = {"source": p["source"], "speed_frac": frac, "frames": n_frames, "fps": p["fps"],
+               "slow_motion": float(p["slow_motion"]), "error_gain": g, "sim_duration_s": round(float(t[-1] - t[0]), 3),
+               "max_joint_err_deg": dict(zip(names, np.round(err, 4).tolist())), "payload": payload, "camera": cam,
+               "empty_render_steps": getattr(rend, "empty_steps", 0)}
+    label = (f"{p['source']} at {frac:g} x speed" + (f", deviation x{g:g}" if g != 1 else "")
+             + (f", {float(p['slow_motion']):g}x slow motion" if float(p["slow_motion"]) != 1 else ""))
+    if ctx.env.dry:
+        return {"status": "DRY", "metrics": metrics, "summary": f"{n_frames} frames posed from {label} (no render)"}
+    (d / "video.json").write_text(json.dumps({"fps": p["fps"], "frames": "frames/%05d.png", "mp4": f"{tid}.mp4",
+                                              "label": label}) + "\n")
+    return {"status": "PASS" if blank == 0 else "FAIL", "metrics": metrics | {"blank_frames_of_checked": [blank, checked]},
+            "summary": f"{n_frames} frames: {label}; bootstrap encodes {tid}.mp4"}
 
 
 # ------------------------------------------------------------------ session 2: dynamics and drives
@@ -1465,6 +1537,7 @@ TASKS = {
     "passive_drop": task_passive_drop,
     "render_poses": task_render_poses,
     "render_sweep": task_render_sweep,
+    "render_replay": task_render_replay,
     "dynamics_compare": task_dynamics_compare,
     "joint_range_probe": task_joint_range_probe,
     "drive_step_response": task_drive_step_response,

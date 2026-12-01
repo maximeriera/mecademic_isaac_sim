@@ -162,6 +162,35 @@ class SimulationApp:
 VIEWPORT = types.SimpleNamespace(updates_enabled=True)
 
 
+class Annotator:
+    """rgb annotator: a grey frame, with a dark block where the robot is when /World/Robot is visible."""
+    def __init__(self): self.res = (64, 36)
+    def attach(self, rps): self.res = rps[0].res
+    def detach(self): pass
+
+    def get_data(self):
+        from pxr import UsdGeom
+        w, h = self.res
+        img = np.full((h, w, 4), 200, dtype=np.uint8)
+        robot = STATE["stage"].GetPrimAtPath("/World/Robot")
+        if UsdGeom.Imageable(robot).ComputeVisibility() != UsdGeom.Tokens.invisible:
+            img[h // 4: 3 * h // 4, w // 3: 2 * w // 3, :3] = 40
+        return img
+
+
+class RenderProduct:
+    def __init__(self, camera, res): self.res = res
+    def destroy(self): pass
+
+
+def replicator():
+    ann = Annotator()
+    return dict(create=types.SimpleNamespace(render_product=lambda cam, res: RenderProduct(cam, res)),
+                AnnotatorRegistry=types.SimpleNamespace(get_annotator=lambda name: ann),
+                orchestrator=types.SimpleNamespace(step=lambda rt_subframes=1: None,
+                                                   set_capture_on_play=lambda v: None))
+
+
 def install():
     mod("omni")
     mod("omni.kit")
@@ -175,6 +204,8 @@ def install():
     mod("carb")
     mod("carb.settings", get_settings=lambda: Settings())
     mod("isaacsim", SimulationApp=SimulationApp)
+    mod("omni.replicator")
+    mod("omni.replicator.core", **replicator())
 
 
 CTX = Ctx()

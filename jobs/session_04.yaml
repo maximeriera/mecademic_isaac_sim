@@ -1,0 +1,101 @@
+# GPU session 4: visual feedback. DRAFT, not run yet.
+#
+# MP4s of the arm as PhysX actually moves it, with the drives authored in the asset:
+#   video_tracking      gravity + velocity feedforward (the controller model; sub-mm error, so the deviation from
+#                       the command is also shown x20 in video_tracking_x20)
+#   video_noff          plain PD, no feedforward: the arm sags and lags (several degrees)
+#   video_payload       rated 0.5 kg payload (dark cylinder on the flange) with the bare-flange gains: expected to
+#                       ring on the wrist; at half speed so the oscillation is visible
+# Each video_* task replays the joint angles a tracking_* task recorded in this run (tasks/<source>/tracking.csv):
+# physics runs in its own process without rendering, RTX in another. The tracking tasks report INFO only.
+
+session: 4
+name: visual-tracking
+budget_min: 115                   # worst case: 300 s clone + pull 1500 + run 4800 + push 180 = 113 min.
+                                  # Expected: ~15 min pull + ~8 x 35 s starts + ~3 min tracking + ~20 min renders.
+
+container:
+  image: nvcr.io/nvidia/isaac-sim
+  tag: "6.2.0"
+  python: /isaac-sim/python.sh
+
+host:
+  min_free_disk_gb: 60
+  reject_gpus: [A100, H100, H200, B200, GB200]
+  min_driver: null
+
+timeouts_s:
+  pull: 1500
+  run: 4800                       # all task processes together; must cover startup_timeout_s + every task timeout_s
+  push: 180
+
+startup_timeout_s: 720
+
+asset:
+  name: meca500
+  spec: sources/meca500/spec.yaml
+
+tasks:
+  - id: env
+    kind: env_report
+    timeout_s: 60
+
+  - id: tracking
+    kind: trajectory_tracking
+    timeout_s: 240
+    params: &moves
+      gains_from: asset
+      poses_deg:
+        zero:  [0, 0, 0, 0, 0, 0]
+        ready: [0, -20, 20, 0, 30, 0]
+        reach: [45, 30, -10, 60, -45, 90]
+        wrist: [0, -20, 20, 160, 90, 720]   # joint_4 10 deg short of its limit, joint_6 two turns
+      sequence: [zero, ready, reach, wrist, zero]
+      speed_frac: [1.0]
+      gravity_feedforward: true
+      velocity_feedforward: true
+      flange_tol_mm: null         # visual run: report only
+
+  - id: tracking_noff
+    kind: trajectory_tracking
+    timeout_s: 240
+    params:
+      <<: *moves
+      gravity_feedforward: false
+      velocity_feedforward: false
+
+  - id: tracking_payload
+    kind: trajectory_tracking
+    timeout_s: 240
+    params:
+      <<: *moves
+      payload_kg: 0.5             # manual rated payload; the cylinder is a test shape, not a spec
+      payload_offset_m: [0.0, 0.0, 0.02]
+      payload_radius_m: 0.03
+      payload_height_m: 0.04
+
+  - id: video_tracking
+    kind: render_replay
+    timeout_s: 720
+    params:
+      source: tracking
+
+  - id: video_tracking_x20
+    kind: render_replay
+    timeout_s: 720
+    params:
+      source: tracking
+      error_gain: 20              # deviation from the command exaggerated 20x (labelled in run.json)
+
+  - id: video_noff
+    kind: render_replay
+    timeout_s: 720
+    params:
+      source: tracking_noff
+
+  - id: video_payload
+    kind: render_replay
+    timeout_s: 900
+    params:
+      source: tracking_payload
+      slow_motion: 2.0            # half speed: the wrist oscillation is a few Hz
