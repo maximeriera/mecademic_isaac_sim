@@ -1,0 +1,389 @@
+{
+  "job": "pipeline-check",
+  "session": 1,
+  "dry_run": false,
+  "started_utc": "2026-12-01T19:43:47Z",
+  "finished_utc": "2026-12-01T20:07:08Z",
+  "exit_code": 1,
+  "startup": {
+    "status": "PASS",
+    "duration_s": 31.8
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "duration_s": 0.0,
+      "status": "INFO",
+      "summary": "Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11",
+      "metrics": {
+        "python": "3.12.14",
+        "platform": "Linux-6.11.0-1016-nvidia-x86_64-with-glibc2.39",
+        "dry_run": false,
+        "isaac_sim_version": [
+          "6.2.0",
+          "rc.14",
+          "6",
+          "2",
+          "0",
+          "rc",
+          "14",
+          "release.52805.02189a84.gl"
+        ],
+        "isaac_sim_version_file": "6.2.0-rc.14+release.52805.02189a84.gl",
+        "kit_version": "110.4.0+feature.386251.187cf21b.gl",
+        "renderer": null,
+        "nvidia_smi": "NVIDIA L40S, 580.196.07, 46068 MiB",
+        "modules": {
+          "pxr": true,
+          "omni.physics.tensors": true,
+          "omni.physx": true,
+          "omni.replicator.core": true,
+          "omni.timeline": true,
+          "isaacsim.core.api": true,
+          "isaacsim.core.prims": true,
+          "isaacsim.core.experimental.prims": true,
+          "yaml": true,
+          "PIL": true
+        },
+        "usd_version": "0.25.11"
+      }
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "duration_s": 1.4,
+      "status": "PASS",
+      "metrics": {
+        "dof_names": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "link_names": [
+          "base_link",
+          "link_1",
+          "link_2",
+          "link_3",
+          "link_4",
+          "link_5",
+          "link_6"
+        ],
+        "usd_joints": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "max_limit_err_rad": 8.349030355958575e-08,
+        "fixed_base": true,
+        "composition_errors": [],
+        "physx_masses_kg": {
+          "base_link": 1.2889811992645264,
+          "link_1": 0.543102502822876,
+          "link_2": 1.2093634605407715,
+          "link_3": 0.8980717658996582,
+          "link_4": 0.20935654640197754,
+          "link_5": 0.4881954789161682,
+          "link_6": 0.014137165620923042
+        },
+        "drives": 0,
+        "step_method": "omni.physx update_simulation(1/hz)",
+        "physics_setup": [
+          "USD write-back off (/physics/updateToUsd, /physics/updateVelocitiesToUsd; was {'/physics/updateToUsd': True, '/physics/updateVelocitiesToUsd': True})",
+          "physx simulation interface: ok -> <omni.physx.bindings._physx.IPhysxSimulation object at 0x7b74bf1687b0>",
+          "get_attached_stage: ok -> 0",
+          "attach_stage(9223002): ok -> True",
+          "force_load_physics_from_usd: ok",
+          "start_simulation: ok",
+          "update_simulation(dt, 0): ok",
+          "create_simulation_view(numpy, stage_id): ok -> <omni.physics.tensors.api.SimulationView object at 0x7b7297f419d0>"
+        ]
+      },
+      "notes": [
+        "bodies without sourced mass (PhysX picks a default): base_link, link_6"
+      ],
+      "summary": "6 DOFs ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']; limits max err 8.35e-08 rad; fixed base True; drives 0"
+    },
+    {
+      "id": "velocity_probe",
+      "kind": "velocity_limit_probe",
+      "attempt": 2,
+      "previous_attempt": {
+        "id": "velocity_probe",
+        "kind": "velocity_limit_probe",
+        "status": "TIMEOUT",
+        "error": "watchdog: velocity_probe exceeded its timeout after 120 s",
+        "stack": "  File \"/work/scripts/gpu/run_job.py\", line 1125, in <module>\n    main()\n  File \"/work/scripts/gpu/run_job.py\", line 1093, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n  File \"/work/scripts/gpu/run_job.py\", line 757, in task_velocity_limit_probe\n    phys.stop()                # phase B runs in this process: always tear down between the phases\n  File \"/work/scripts/gpu/run_job.py\", line 350, in stop\n    step(\"update after detach\", self.app.update)\n  File \"/work/scripts/gpu/run_job.py\", line 336, in step\n    fn()\n  File \"/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py\", line 771, in update\n    self._app.update()\n"
+      },
+      "status": "TIMEOUT",
+      "error": "watchdog: velocity_probe exceeded its timeout after 120 s",
+      "stack": "  File \"/work/scripts/gpu/run_job.py\", line 1125, in <module>\n    main()\n  File \"/work/scripts/gpu/run_job.py\", line 1093, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n  File \"/work/scripts/gpu/run_job.py\", line 757, in task_velocity_limit_probe\n    phys.stop()                # phase B runs in this process: always tear down between the phases\n  File \"/work/scripts/gpu/run_job.py\", line 350, in stop\n    step(\"update after detach\", self.app.update)\n  File \"/work/scripts/gpu/run_job.py\", line 336, in step\n    fn()\n  File \"/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py\", line 771, in update\n    self._app.update()\n"
+    },
+    {
+      "id": "kinematics",
+      "kind": "kinematics_compare",
+      "duration_s": 3.1,
+      "attempt": 2,
+      "previous_attempt": {
+        "id": "kinematics",
+        "kind": "kinematics_compare",
+        "status": "TIMEOUT",
+        "error": "watchdog: kinematics exceeded its timeout after 90 s",
+        "stack": "  File \"/work/scripts/gpu/run_job.py\", line 1125, in <module>\n    main()\n  File \"/work/scripts/gpu/run_job.py\", line 1093, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n  File \"/work/scripts/gpu/run_job.py\", line 785, in task_kinematics_compare\n    phys = ctx.env.physics(stage, chain, p[\"physics_hz\"])\n  File \"/work/scripts/gpu/run_job.py\", line 586, in physics\n    return IsaacPhysics(self.app, str(root.GetPath()), hz)\n  File \"/work/scripts/gpu/run_job.py\", line 207, in __init__\n    self._init(root_path)\n  File \"/work/scripts/gpu/run_job.py\", line 227, in _init\n    app.update()\n  File \"/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py\", line 771, in update\n    self._app.update()\n"
+      },
+      "status": "PASS",
+      "metrics": {
+        "samples": 100,
+        "max_link_pos_err_m": 1.4454766536199034e-07,
+        "max_link_rot_err_deg": 7.08580692374909e-05,
+        "max_q_drift_deg": 1.365749991259434e-05,
+        "fk_method": "SimulationView.update_articulations_kinematic()",
+        "physics_setup": [
+          "USD write-back off (/physics/updateToUsd, /physics/updateVelocitiesToUsd; was {'/physics/updateToUsd': True, '/physics/updateVelocitiesToUsd': True})",
+          "physx simulation interface: ok -> <omni.physx.bindings._physx.IPhysxSimulation object at 0x7ad2c2e92fb0>",
+          "get_attached_stage: ok -> 0",
+          "attach_stage(9223002): ok -> True",
+          "force_load_physics_from_usd: ok",
+          "start_simulation: ok",
+          "update_simulation(dt, 0): ok",
+          "create_simulation_view(numpy, stage_id): ok -> <omni.physics.tensors.api.SimulationView object at 0x7ad0a39a6840>"
+        ],
+        "matched_links": [
+          "base_link",
+          "link_1",
+          "link_2",
+          "link_3",
+          "link_4",
+          "link_5",
+          "link_6"
+        ]
+      },
+      "summary": "100 configs: max link error 0.14 um, 7.09e-05 deg (tol 100 um, 0.01 deg); q drift 1.37e-05 deg"
+    },
+    {
+      "id": "passive_drop",
+      "kind": "passive_drop",
+      "duration_s": 3.9,
+      "attempt": 2,
+      "previous_attempt": {
+        "id": "passive_drop",
+        "kind": "passive_drop",
+        "status": "TIMEOUT",
+        "error": "watchdog: passive_drop exceeded its timeout after 90 s",
+        "stack": "  File \"/work/scripts/gpu/run_job.py\", line 1125, in <module>\n    main()\n  File \"/work/scripts/gpu/run_job.py\", line 1093, in main\n    row = TASKS[kind](ctx, tid, task[\"params\"])\n  File \"/work/scripts/gpu/run_job.py\", line 829, in task_passive_drop\n    ctx.env.settle(2)\n  File \"/work/scripts/gpu/run_job.py\", line 579, in settle\n    self.app.update()\n  File \"/isaac-sim/exts/isaacsim.simulation_app/isaacsim/simulation_app/simulation_app.py\", line 771, in update\n    self._app.update()\n"
+      },
+      "status": "PASS",
+      "metrics": {
+        "steps": 480,
+        "finite": true,
+        "base_drift_m": 0.0,
+        "max_limit_overshoot_deg": 0.0,
+        "final_q_deg": [
+          -0.1809,
+          18.3627,
+          67.6416,
+          -49.9143,
+          7.54,
+          61.5613
+        ],
+        "step_method": "omni.physx update_simulation(1/hz)",
+        "physics_setup": [
+          "USD write-back off (/physics/updateToUsd, /physics/updateVelocitiesToUsd; was {'/physics/updateToUsd': True, '/physics/updateVelocitiesToUsd': True})",
+          "physx simulation interface: ok -> <omni.physx.bindings._physx.IPhysxSimulation object at 0x79db51f34670>",
+          "get_attached_stage: ok -> 0",
+          "attach_stage(9223002): ok -> True",
+          "force_load_physics_from_usd: ok",
+          "start_simulation: ok",
+          "update_simulation(dt, 0): ok",
+          "create_simulation_view(numpy, stage_id): ok -> <omni.physics.tensors.api.SimulationView object at 0x79d92e012db0>"
+        ]
+      },
+      "summary": "2.0 s under gravity, no drives: finite=True, base drift 0.00e+00 m, limit overshoot 0.000 deg",
+      "notes": [
+        "Stability smoke test only: base_link/link_6 masses are PhysX defaults (MISSING M4/M5); the motion itself is not meaningful yet."
+      ]
+    },
+    {
+      "id": "stills",
+      "kind": "render_poses",
+      "duration_s": 268.7,
+      "status": "PASS",
+      "metrics": {
+        "camera": {
+          "eye_m": [
+            0.6725,
+            -0.8027,
+            0.5944
+          ],
+          "target_m": [
+            0.0593,
+            0.0557,
+            0.1653
+          ],
+          "radius_m": 0.2587,
+          "bbox_min_m": [
+            -0.0932,
+            -0.0721,
+            -0.0
+          ],
+          "bbox_max_m": [
+            0.2118,
+            0.1835,
+            0.3305
+          ]
+        },
+        "shots": {
+          "zero": {
+            "pose_err_m": 1.1102230246251565e-16,
+            "pose_err_deg": 0.0,
+            "mean": 214.23,
+            "std": 28.84,
+            "robot_frac": 0.0951,
+            "ok": true
+          },
+          "ready": {
+            "pose_err_m": 1.1102230246251565e-16,
+            "pose_err_deg": 0.0,
+            "mean": 214.35,
+            "std": 28.52,
+            "robot_frac": 0.0937,
+            "ok": true
+          },
+          "reach": {
+            "pose_err_m": 7.850462293418876e-17,
+            "pose_err_deg": 0.0,
+            "mean": 214.06,
+            "std": 28.06,
+            "robot_frac": 0.0966,
+            "ok": true
+          }
+        },
+        "empty_render_steps": 0
+      },
+      "summary": "3 PNG; blank-frame check ok; pose error 1.1e-16 m",
+      "notes": [
+        "Check the PNGs by eye against the real robot's finish (MISSING M15)."
+      ]
+    },
+    {
+      "id": "sweep",
+      "kind": "render_sweep",
+      "duration_s": 358.1,
+      "status": "PASS",
+      "metrics": {
+        "frames": 360,
+        "fps": 30,
+        "max_pose_err_m": 1.1527756336890508e-16,
+        "camera": {
+          "eye_m": [
+            0.8927,
+            -1.1555,
+            0.7897
+          ],
+          "target_m": [
+            0.0677,
+            -0.0005,
+            0.2122
+          ],
+          "radius_m": 0.348,
+          "bbox_min_m": [
+            -0.1302,
+            -0.1926,
+            -0.0
+          ],
+          "bbox_max_m": [
+            0.2657,
+            0.1916,
+            0.4245
+          ]
+        },
+        "empty_render_steps": 0,
+        "blank_frames_of_checked": [
+          0,
+          12
+        ]
+      },
+      "summary": "360 frames at 30 fps (0/12 sampled frames blank); bootstrap encodes sweep.mp4"
+    }
+  ],
+  "restarts": [
+    {
+      "utc": "2026-12-01T19:44:22Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.1
+      }
+    },
+    {
+      "utc": "2026-12-01T19:44:58Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.0
+      }
+    },
+    {
+      "utc": "2026-12-01T19:47:33Z",
+      "after_exit_code": 3,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.1
+      }
+    },
+    {
+      "utc": "2026-12-01T19:50:07Z",
+      "after_exit_code": 3,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.0
+      }
+    },
+    {
+      "utc": "2026-12-01T19:52:12Z",
+      "after_exit_code": 3,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.1
+      }
+    },
+    {
+      "utc": "2026-12-01T19:52:51Z",
+      "after_exit_code": 1,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.8
+      }
+    },
+    {
+      "utc": "2026-12-01T19:54:56Z",
+      "after_exit_code": 3,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.2
+      }
+    },
+    {
+      "utc": "2026-12-01T19:55:35Z",
+      "after_exit_code": 1,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.2
+      }
+    },
+    {
+      "utc": "2026-12-01T20:00:38Z",
+      "after_exit_code": 1,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.8
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "session": 1,
+  "name": "pipeline-check",
+  "budget_min": 75,
+  "container": {
+    "image": "nvcr.io/nvidia/isaac-sim",
+    "tag": "6.2.0",
+    "python": "/isaac-sim/python.sh"
+  },
+  "host": {
+    "min_free_disk_gb": 60,
+    "reject_gpus": [
+      "A100",
+      "H100",
+      "H200",
+      "B200",
+      "GB200"
+    ],
+    "min_driver": null
+  },
+  "timeouts_s": {
+    "pull": 1500,
+    "run": 2400,
+    "push": 180
+  },
+  "startup_timeout_s": 720,
+  "asset": {
+    "name": "meca500",
+    "spec": "sources/meca500/spec.yaml",
+    "usd": "usd/meca500/meca500.usda",
+    "expected_joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+    ],
+    "fk_frame": "flange"
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "timeout_s": 60,
+      "params": {}
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "timeout_s": 120,
+      "params": {}
+    },
+    {
+      "id": "velocity_probe",
+      "kind": "velocity_limit_probe",
+      "timeout_s": 120,
+      "params": {
+        "probe_scale": 0.5
+      }
+    },
+    {
+      "id": "kinematics",
+      "kind": "kinematics_compare",
+      "timeout_s": 90,
+      "params": {
+        "samples": 100,
+        "seed": 1,
+        "limit_margin": 0.05,
+        "physics_hz": 240,
+        "pos_tol_m": 0.0001,
+        "rot_tol_deg": 0.01
+      }
+    },
+    {
+      "id": "passive_drop",
+      "kind": "passive_drop",
+      "timeout_s": 90,
+      "params": {
+        "duration_s": 2.0,
+        "physics_hz": 240,
+        "record_every": 4
+      }
+    },
+    {
+      "id": "stills",
+      "kind": "render_poses",
+      "timeout_s": 300,
+      "params": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "warmup_frames": 30,
+        "rt_subframes": 16,
+        "poses_deg": {
+          "zero": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ready": [
+            0,
+            -20,
+            20,
+            0,
+            30,
+            0
+          ],
+          "reach": [
+            45,
+            30,
+            -10,
+            60,
+            -45,
+            90
+          ]
+        }
+      }
+    },
+    {
+      "id": "sweep",
+      "kind": "render_sweep",
+      "timeout_s": 600,
+      "params": {
+        "resolution": [
+          1280,
+          720
+        ],
+        "warmup_frames": 30,
+        "rt_subframes": 4,
+        "fps": 30,
+        "seconds_per_joint": 2.0,
+        "amplitude_frac": 0.5
+      }
+    }
+  ],
+  "session_dir": "session_01"
+}
