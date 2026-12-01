@@ -1,0 +1,1065 @@
+{
+  "job": "drives-and-dynamics",
+  "session": 2,
+  "dry_run": false,
+  "started_utc": "2026-12-01T20:34:37Z",
+  "finished_utc": "2026-12-01T20:40:00Z",
+  "exit_code": 1,
+  "startup": {
+    "status": "PASS",
+    "duration_s": 32.2,
+    "rendering": [
+      "SimulationApp sync_loads=False",
+      "viewport updates_enabled=False",
+      "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "duration_s": 0.0,
+      "status": "INFO",
+      "summary": "Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11",
+      "metrics": {
+        "python": "3.12.14",
+        "platform": "Linux-6.11.0-1016-nvidia-x86_64-with-glibc2.39",
+        "dry_run": false,
+        "isaac_sim_version": [
+          "6.2.0",
+          "rc.14",
+          "6",
+          "2",
+          "0",
+          "rc",
+          "14",
+          "release.52805.02189a84.gl"
+        ],
+        "isaac_sim_version_file": "6.2.0-rc.14+release.52805.02189a84.gl",
+        "kit_version": "110.4.0+feature.386251.187cf21b.gl",
+        "renderer": null,
+        "nvidia_smi": "NVIDIA L40S, 580.196.07, 46068 MiB",
+        "modules": {
+          "pxr": true,
+          "omni.physics.tensors": true,
+          "omni.physx": true,
+          "omni.replicator.core": true,
+          "omni.timeline": true,
+          "isaacsim.core.api": true,
+          "isaacsim.core.prims": true,
+          "isaacsim.core.experimental.prims": true,
+          "yaml": true,
+          "PIL": true
+        },
+        "usd_version": "0.25.11"
+      }
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "duration_s": 2.3,
+      "status": "PASS",
+      "metrics": {
+        "dof_names": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "link_names": [
+          "base_link",
+          "link_1",
+          "link_2",
+          "link_3",
+          "link_4",
+          "link_5",
+          "link_6"
+        ],
+        "usd_joints": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "max_limit_err_rad": 1.3355599470799007e-07,
+        "fixed_base": true,
+        "composition_errors": [],
+        "physx_masses_kg": {
+          "base_link": 1.2433199882507324,
+          "link_1": 0.543102502822876,
+          "link_2": 1.2093634605407715,
+          "link_3": 0.8980717658996582,
+          "link_4": 0.20935654640197754,
+          "link_5": 0.4881954789161682,
+          "link_6": 0.008590330369770527
+        },
+        "drives": 0,
+        "step_method": "omni.physx update_simulation(1/hz)",
+        "physics_setup": [
+          "USD write-back off (/physics/updateToUsd, /physics/updateVelocitiesToUsd; was {'/physics/updateToUsd': True, '/physics/updateVelocitiesToUsd': True})",
+          "physx simulation interface: ok -> <omni.physx.bindings._physx.IPhysxSimulation object at 0x7d3a3861d770>",
+          "get_attached_stage: ok -> 0",
+          "attach_stage(9223002): ok -> True",
+          "force_load_physics_from_usd: ok",
+          "start_simulation: ok",
+          "update_simulation(dt, 0): ok",
+          "create_simulation_view(numpy, stage_id): ok -> <omni.physics.tensors.api.SimulationView object at 0x7d3804973d70>"
+        ]
+      },
+      "notes": [],
+      "summary": "6 DOFs ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']; limits max err 1.34e-07 rad; fixed base True; drives 0"
+    },
+    {
+      "id": "dynamics",
+      "kind": "dynamics_compare",
+      "duration_s": 2.9,
+      "status": "PASS",
+      "metrics": {
+        "samples": 50,
+        "max_hold_err_Nm": 1.389989576772166e-06,
+        "max_inertia_rel_err": 1.1047108813326387e-06,
+        "physx_gravity_forces_are": "holding torque (counteracts gravity)",
+        "max_hold_Nm": {
+          "joint_1": 0.0,
+          "joint_2": 3.5342,
+          "joint_3": 1.0351,
+          "joint_4": 0.1032,
+          "joint_5": 0.1116,
+          "joint_6": 0.0
+        },
+        "continuous_torque_Nm": {
+          "joint_1": 8.3,
+          "joint_2": 8.3,
+          "joint_3": 8.3,
+          "joint_4": 1.25,
+          "joint_5": 1.25,
+          "joint_6": 0.75
+        },
+        "continuous_over_max_hold": {
+          "joint_1": null,
+          "joint_2": 2.35,
+          "joint_3": 8.02,
+          "joint_4": 12.11,
+          "joint_5": 11.2,
+          "joint_6": 1267079.76
+        }
+      },
+      "notes": [],
+      "summary": "50 configs: hold torque err 1.39e-06 N m, inertia rel err 1.10e-06; PhysX reports the holding torque (counteracts gravity); continuous/hold margin {'joint_1': None, 'joint_2': 2.35, 'joint_3': 8.02, 'joint_4': 12.11, 'joint_5': 11.2, 'joint_6': 1267079.76}"
+    },
+    {
+      "id": "j6_range",
+      "kind": "joint_range_probe",
+      "duration_s": 5.4,
+      "status": "PASS",
+      "metrics": {
+        "joint": "joint_6",
+        "authored_deg": [
+          -36000,
+          36000
+        ],
+        "physx_limits_deg": [
+          -36000.001,
+          36000.001
+        ],
+        "drive": [
+          {
+            "target_deg": 400,
+            "reached_deg": 399.985
+          },
+          {
+            "target_deg": 1000,
+            "reached_deg": 999.986
+          },
+          {
+            "target_deg": -1000,
+            "reached_deg": -999.986
+          }
+        ],
+        "set_q_readback_deg": -1000.0,
+        "gain_units": {
+          "usd_per_deg": 1.0,
+          "tensor_read": [
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766
+          ],
+          "ratio": 57.295780181884766
+        }
+      },
+      "summary": "joint_6: PhysX limits [-36000.001, 36000.001] deg (authored -36000..36000); drive reached [399.985, 999.986, -999.986] for targets [400, 1000, -1000]; set_q readback -1000.0 deg",
+      "notes": [
+        "PASS: the asset can carry the manual's range (MISSING M8)."
+      ]
+    },
+    {
+      "id": "step",
+      "kind": "drive_step_response",
+      "duration_s": 24.6,
+      "status": "PASS",
+      "metrics": {
+        "pose_deg": [
+          0,
+          -20,
+          20,
+          0,
+          30,
+          0
+        ],
+        "step_deg": 1.0,
+        "gravity": false,
+        "results": {
+          "joint_1": {
+            "5": {
+              "rise_s": 0.108,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.183,
+              "final_err_pct": 0.018,
+              "peak_torque_Nm": 0.1691,
+              "predicted_peak_Nm": 0.1813,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.1829,
+              "K_per_rad": 10.38590206248018,
+              "D_per_rad": 0.6611870606848126,
+              "inertia_kgm2": 0.01052311890163889,
+              "torque_limited": false
+            },
+            "10": {
+              "rise_s": 0.054,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.092,
+              "final_err_pct": 0.004,
+              "peak_torque_Nm": 0.6305,
+              "predicted_peak_Nm": 0.7251,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.1827,
+              "K_per_rad": 41.54360824992072,
+              "D_per_rad": 1.3223741213696252,
+              "inertia_kgm2": 0.01052311890163889,
+              "torque_limited": false
+            },
+            "20": {
+              "rise_s": 0.027,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.046,
+              "final_err_pct": 0.002,
+              "peak_torque_Nm": 2.188,
+              "predicted_peak_Nm": 2.9003,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.1823,
+              "K_per_rad": 166.1744329996829,
+              "D_per_rad": 2.6447482427392504,
+              "inertia_kgm2": 0.01052311890163889,
+              "torque_limited": false
+            },
+            "40": {
+              "rise_s": 0.013,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.023,
+              "final_err_pct": 0.001,
+              "peak_torque_Nm": 6.5219,
+              "predicted_peak_Nm": 11.6012,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.1816,
+              "K_per_rad": 664.6977319987316,
+              "D_per_rad": 5.289496485478501,
+              "inertia_kgm2": 0.01052311890163889,
+              "torque_limited": false
+            },
+            "80": {
+              "rise_s": 0.007,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.012,
+              "final_err_pct": 0.0,
+              "peak_torque_Nm": 25.5188,
+              "predicted_peak_Nm": 46.4047,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.1668,
+              "K_per_rad": 2658.7909279949263,
+              "D_per_rad": 10.578992970957001,
+              "inertia_kgm2": 0.01052311890163889,
+              "torque_limited": true
+            }
+          },
+          "joint_2": {
+            "5": {
+              "rise_s": 0.11,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.179,
+              "final_err_pct": 0.077,
+              "peak_torque_Nm": 0.7692,
+              "predicted_peak_Nm": 0.8447,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.141,
+              "K_per_rad": 48.397258560394086,
+              "D_per_rad": 3.081065172793306,
+              "inertia_kgm2": 0.04903667522383393,
+              "torque_limited": false
+            },
+            "10": {
+              "rise_s": 0.055,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.09,
+              "final_err_pct": 0.064,
+              "peak_torque_Nm": 2.812,
+              "predicted_peak_Nm": 3.3788,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.1407,
+              "K_per_rad": 193.58903424157634,
+              "D_per_rad": 6.162130345586612,
+              "inertia_kgm2": 0.04903667522383393,
+              "torque_limited": false
+            },
+            "20": {
+              "rise_s": 0.028,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.045,
+              "final_err_pct": 0.041,
+              "peak_torque_Nm": 9.4781,
+              "predicted_peak_Nm": 13.5151,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.1401,
+              "K_per_rad": 774.3561369663054,
+              "D_per_rad": 12.324260691173224,
+              "inertia_kgm2": 0.04903667522383393,
+              "torque_limited": false
+            },
+            "40": {
+              "rise_s": 0.014,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.024,
+              "final_err_pct": 0.015,
+              "peak_torque_Nm": 42.9744,
+              "predicted_peak_Nm": 54.0603,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.129,
+              "K_per_rad": 3097.4245478652215,
+              "D_per_rad": 24.64852138234645,
+              "inertia_kgm2": 0.04903667522383393,
+              "torque_limited": true
+            },
+            "80": {
+              "rise_s": 0.009,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.015,
+              "final_err_pct": 0.004,
+              "peak_torque_Nm": 193.8381,
+              "predicted_peak_Nm": 216.241,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.0701,
+              "K_per_rad": 12389.698191460886,
+              "D_per_rad": 49.2970427646929,
+              "inertia_kgm2": 0.04903667522383393,
+              "torque_limited": true
+            }
+          },
+          "joint_3": {
+            "5": {
+              "rise_s": 0.112,
+              "overshoot_pct": 0.081,
+              "settle_s": 0.174,
+              "final_err_pct": 0.087,
+              "peak_torque_Nm": 0.2109,
+              "predicted_peak_Nm": 0.2402,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.2839,
+              "K_per_rad": 13.763838434102645,
+              "D_per_rad": 0.8762331690822593,
+              "inertia_kgm2": 0.013945684016051809,
+              "torque_limited": false
+            },
+            "10": {
+              "rise_s": 0.056,
+              "overshoot_pct": 0.088,
+              "settle_s": 0.087,
+              "final_err_pct": 0.087,
+              "peak_torque_Nm": 0.7459,
+              "predicted_peak_Nm": 0.9609,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.2836,
+              "K_per_rad": 55.05535373641058,
+              "D_per_rad": 1.7524663381645187,
+              "inertia_kgm2": 0.013945684016051809,
+              "torque_limited": false
+            },
+            "20": {
+              "rise_s": 0.028,
+              "overshoot_pct": 0.093,
+              "settle_s": 0.044,
+              "final_err_pct": 0.033,
+              "peak_torque_Nm": 2.3819,
+              "predicted_peak_Nm": 3.8436,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.2829,
+              "K_per_rad": 220.22141494564232,
+              "D_per_rad": 3.5049326763290374,
+              "inertia_kgm2": 0.013945684016051809,
+              "torque_limited": false
+            },
+            "40": {
+              "rise_s": 0.014,
+              "overshoot_pct": 0.109,
+              "settle_s": 0.022,
+              "final_err_pct": 0.011,
+              "peak_torque_Nm": 6.5386,
+              "predicted_peak_Nm": 15.3744,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.2793,
+              "K_per_rad": 880.8856597825693,
+              "D_per_rad": 7.009865352658075,
+              "inertia_kgm2": 0.013945684016051809,
+              "torque_limited": false
+            },
+            "80": {
+              "rise_s": 0.007,
+              "overshoot_pct": 0.124,
+              "settle_s": 0.012,
+              "final_err_pct": 0.004,
+              "peak_torque_Nm": 36.6717,
+              "predicted_peak_Nm": 61.4974,
+              "max_force_Nm": 16.6,
+              "coupling_deg": 0.256,
+              "K_per_rad": 3523.542639130277,
+              "D_per_rad": 14.01973070531615,
+              "inertia_kgm2": 0.013945684016051809,
+              "torque_limited": true
+            }
+          },
+          "joint_4": {
+            "5": {
+              "rise_s": 0.108,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.184,
+              "final_err_pct": 0.017,
+              "peak_torque_Nm": 0.0074,
+              "predicted_peak_Nm": 0.008,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.1127,
+              "K_per_rad": 0.45780040995811655,
+              "D_per_rad": 0.029144479277732158,
+              "inertia_kgm2": 0.00046384879408903844,
+              "torque_limited": false
+            },
+            "10": {
+              "rise_s": 0.054,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.092,
+              "final_err_pct": 0.004,
+              "peak_torque_Nm": 0.0278,
+              "predicted_peak_Nm": 0.032,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.1125,
+              "K_per_rad": 1.8312016398324662,
+              "D_per_rad": 0.058288958555464315,
+              "inertia_kgm2": 0.00046384879408903844,
+              "torque_limited": false
+            },
+            "20": {
+              "rise_s": 0.027,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.046,
+              "final_err_pct": 0.002,
+              "peak_torque_Nm": 0.0962,
+              "predicted_peak_Nm": 0.1278,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.1123,
+              "K_per_rad": 7.324806559329865,
+              "D_per_rad": 0.11657791711092863,
+              "inertia_kgm2": 0.00046384879408903844,
+              "torque_limited": false
+            },
+            "40": {
+              "rise_s": 0.013,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.023,
+              "final_err_pct": 0.001,
+              "peak_torque_Nm": 0.2862,
+              "predicted_peak_Nm": 0.5114,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.1119,
+              "K_per_rad": 29.29922623731946,
+              "D_per_rad": 0.23315583422185726,
+              "inertia_kgm2": 0.00046384879408903844,
+              "torque_limited": false
+            },
+            "80": {
+              "rise_s": 0.006,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.012,
+              "final_err_pct": 0.0,
+              "peak_torque_Nm": 0.5922,
+              "predicted_peak_Nm": 2.0455,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.1066,
+              "K_per_rad": 117.19690494927784,
+              "D_per_rad": 0.4663116684437145,
+              "inertia_kgm2": 0.00046384879408903844,
+              "torque_limited": false
+            }
+          },
+          "joint_5": {
+            "5": {
+              "rise_s": 0.11,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.179,
+              "final_err_pct": 0.139,
+              "peak_torque_Nm": 0.0107,
+              "predicted_peak_Nm": 0.0118,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.0139,
+              "K_per_rad": 0.6732932985135173,
+              "D_per_rad": 0.04286318264362934,
+              "inertia_kgm2": 0.0006821887394384343,
+              "torque_limited": false
+            },
+            "10": {
+              "rise_s": 0.055,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.09,
+              "final_err_pct": 0.088,
+              "peak_torque_Nm": 0.0391,
+              "predicted_peak_Nm": 0.047,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.0139,
+              "K_per_rad": 2.693173194054069,
+              "D_per_rad": 0.08572636528725867,
+              "inertia_kgm2": 0.0006821887394384343,
+              "torque_limited": false
+            },
+            "20": {
+              "rise_s": 0.028,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.045,
+              "final_err_pct": 0.075,
+              "peak_torque_Nm": 0.1315,
+              "predicted_peak_Nm": 0.188,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.014,
+              "K_per_rad": 10.772692776216276,
+              "D_per_rad": 0.17145273057451735,
+              "inertia_kgm2": 0.0006821887394384343,
+              "torque_limited": false
+            },
+            "40": {
+              "rise_s": 0.014,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.023,
+              "final_err_pct": 0.037,
+              "peak_torque_Nm": 0.3804,
+              "predicted_peak_Nm": 0.7521,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.014,
+              "K_per_rad": 43.090771104865105,
+              "D_per_rad": 0.3429054611490347,
+              "inertia_kgm2": 0.0006821887394384343,
+              "torque_limited": false
+            },
+            "80": {
+              "rise_s": 0.007,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.012,
+              "final_err_pct": 0.013,
+              "peak_torque_Nm": 0.8105,
+              "predicted_peak_Nm": 3.0083,
+              "max_force_Nm": 2.5,
+              "coupling_deg": 0.0143,
+              "K_per_rad": 172.36308441946042,
+              "D_per_rad": 0.6858109222980694,
+              "inertia_kgm2": 0.0006821887394384343,
+              "torque_limited": true
+            }
+          },
+          "joint_6": {
+            "5": {
+              "rise_s": 0.107,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.187,
+              "final_err_pct": 0.005,
+              "peak_torque_Nm": 0.0,
+              "predicted_peak_Nm": 0.0,
+              "max_force_Nm": 1.5,
+              "coupling_deg": 0.0001,
+              "K_per_rad": 0.00043516213107938043,
+              "D_per_rad": 2.7703281683074675e-05,
+              "inertia_kgm2": 4.4091142197284965e-07,
+              "torque_limited": false
+            },
+            "10": {
+              "rise_s": 0.053,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.093,
+              "final_err_pct": 0.002,
+              "peak_torque_Nm": 0.0,
+              "predicted_peak_Nm": 0.0,
+              "max_force_Nm": 1.5,
+              "coupling_deg": 0.0001,
+              "K_per_rad": 0.0017406485243175217,
+              "D_per_rad": 5.540656336614935e-05,
+              "inertia_kgm2": 4.4091142197284965e-07,
+              "torque_limited": false
+            },
+            "20": {
+              "rise_s": 0.027,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.047,
+              "final_err_pct": 0.001,
+              "peak_torque_Nm": 0.0001,
+              "predicted_peak_Nm": 0.0001,
+              "max_force_Nm": 1.5,
+              "coupling_deg": 0.0001,
+              "K_per_rad": 0.006962594097270087,
+              "D_per_rad": 0.0001108131267322987,
+              "inertia_kgm2": 4.4091142197284965e-07,
+              "torque_limited": false
+            },
+            "40": {
+              "rise_s": 0.013,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.024,
+              "final_err_pct": 0.001,
+              "peak_torque_Nm": 0.0003,
+              "predicted_peak_Nm": 0.0005,
+              "max_force_Nm": 1.5,
+              "coupling_deg": 0.0001,
+              "K_per_rad": 0.027850376389080347,
+              "D_per_rad": 0.0002216262534645974,
+              "inertia_kgm2": 4.4091142197284965e-07,
+              "torque_limited": false
+            },
+            "80": {
+              "rise_s": 0.006,
+              "overshoot_pct": 0.0,
+              "settle_s": 0.012,
+              "final_err_pct": 0.0,
+              "peak_torque_Nm": 0.0006,
+              "predicted_peak_Nm": 0.0019,
+              "max_force_Nm": 1.5,
+              "coupling_deg": 0.0001,
+              "K_per_rad": 0.11140150555632139,
+              "D_per_rad": 0.0004432525069291948,
+              "inertia_kgm2": 4.4091142197284965e-07,
+              "torque_limited": false
+            }
+          }
+        },
+        "recommended": {
+          "joint_1": {
+            "natural_freq_hz": 40.0,
+            "damping_ratio": 1.0,
+            "K_per_rad": 664.6977319987316,
+            "D_per_rad": 5.289496485478501,
+            "inertia_kgm2": 0.01052311890163889,
+            "at_grid_max": false
+          },
+          "joint_2": {
+            "natural_freq_hz": 20.0,
+            "damping_ratio": 1.0,
+            "K_per_rad": 774.3561369663054,
+            "D_per_rad": 12.324260691173224,
+            "inertia_kgm2": 0.04903667522383393,
+            "at_grid_max": false
+          },
+          "joint_3": {
+            "natural_freq_hz": 40.0,
+            "damping_ratio": 1.0,
+            "K_per_rad": 880.8856597825693,
+            "D_per_rad": 7.009865352658075,
+            "inertia_kgm2": 0.013945684016051809,
+            "at_grid_max": false
+          },
+          "joint_4": {
+            "natural_freq_hz": 80.0,
+            "damping_ratio": 1.0,
+            "K_per_rad": 117.19690494927784,
+            "D_per_rad": 0.4663116684437145,
+            "inertia_kgm2": 0.00046384879408903844,
+            "at_grid_max": true
+          },
+          "joint_5": {
+            "natural_freq_hz": 40.0,
+            "damping_ratio": 1.0,
+            "K_per_rad": 43.090771104865105,
+            "D_per_rad": 0.3429054611490347,
+            "inertia_kgm2": 0.0006821887394384343,
+            "at_grid_max": false
+          },
+          "joint_6": {
+            "natural_freq_hz": 80.0,
+            "damping_ratio": 1.0,
+            "K_per_rad": 0.11140150555632139,
+            "D_per_rad": 0.0004432525069291948,
+            "inertia_kgm2": 4.4091142197284965e-07,
+            "at_grid_max": true
+          }
+        },
+        "gain_units": {
+          "usd_per_deg": 1.0,
+          "tensor_read": [
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766
+          ],
+          "ratio": 57.295780181884766
+        },
+        "max_force_Nm": {
+          "joint_1": 16.6,
+          "joint_2": 16.6,
+          "joint_3": 16.6,
+          "joint_4": 2.5,
+          "joint_5": 2.5,
+          "joint_6": 1.5
+        }
+      },
+      "summary": "recommended natural frequency (Hz; >= : grid maximum, could go higher): joint_1 40, joint_2 20, joint_3 40, joint_4 >=80, joint_5 40, joint_6 >=80",
+      "notes": [
+        "Gains are per rad (K N m/rad, D N m s/rad) at the step pose; the inertia changes with the pose, so trajectory_tracking checks them along real moves."
+      ]
+    },
+    {
+      "id": "tracking_ff",
+      "kind": "trajectory_tracking",
+      "duration_s": 22.1,
+      "status": "PASS",
+      "metrics": {
+        "gains_source": "step (recommended)",
+        "K_per_rad": [
+          664.6977319987316,
+          774.3561369663054,
+          880.8856597825693,
+          117.19690494927784,
+          43.090771104865105,
+          0.11140150555632139
+        ],
+        "D_per_rad": [
+          5.289496485478501,
+          12.324260691173224,
+          7.009865352658075,
+          0.4663116684437145,
+          0.3429054611490347,
+          0.0004432525069291948
+        ],
+        "gravity_feedforward": true,
+        "velocity_feedforward": true,
+        "gravity_forces_sign": 1.0,
+        "runs": {
+          "0.25": {
+            "duration_s": 4.734,
+            "max_err_deg": [
+              0.0051,
+              0.0688,
+              0.0605,
+              0.0097,
+              0.1475,
+              0.0011
+            ],
+            "rms_err_deg": [
+              0.002,
+              0.0052,
+              0.0023,
+              0.0004,
+              0.0064,
+              0.0006
+            ],
+            "max_flange_err_mm": 0.363,
+            "peak_drive_torque_Nm": {
+              "joint_1": 0.0596,
+              "joint_2": 0.9111,
+              "joint_3": 0.5189,
+              "joint_4": 0.0087,
+              "joint_5": 0.0923,
+              "joint_6": 0.0
+            }
+          },
+          "0.5": {
+            "duration_s": 2.818,
+            "max_err_deg": [
+              0.0204,
+              0.0411,
+              0.0066,
+              0.003,
+              0.0445,
+              0.0045
+            ],
+            "rms_err_deg": [
+              0.0073,
+              0.0147,
+              0.0032,
+              0.0011,
+              0.0135,
+              0.0021
+            ],
+            "max_flange_err_mm": 0.1857,
+            "peak_drive_torque_Nm": {
+              "joint_1": 0.2399,
+              "joint_2": 0.5991,
+              "joint_3": 0.0989,
+              "joint_4": 0.0061,
+              "joint_5": 0.033,
+              "joint_6": 0.0
+            }
+          },
+          "1": {
+            "duration_s": 1.859,
+            "max_err_deg": [
+              0.0825,
+              0.156,
+              0.0266,
+              0.0119,
+              0.173,
+              0.0182
+            ],
+            "rms_err_deg": [
+              0.0254,
+              0.0501,
+              0.0112,
+              0.0039,
+              0.0466,
+              0.0072
+            ],
+            "max_flange_err_mm": 0.7398,
+            "peak_drive_torque_Nm": {
+              "joint_1": 0.9797,
+              "joint_2": 2.5642,
+              "joint_3": 0.4032,
+              "joint_4": 0.0245,
+              "joint_5": 0.1332,
+              "joint_6": 0.0
+            }
+          }
+        },
+        "gain_units": {
+          "usd_per_deg": 1.0,
+          "tensor_read": [
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766
+          ],
+          "ratio": 57.295780181884766
+        }
+      },
+      "notes": [],
+      "summary": "max flange error 0.740 mm over speed fractions [0.25, 0.5, 1.0]; gains from step (recommended); gravity ff True"
+    },
+    {
+      "id": "tracking_noff",
+      "kind": "trajectory_tracking",
+      "duration_s": 20.6,
+      "status": "FAIL",
+      "metrics": {
+        "gains_source": "step (recommended)",
+        "K_per_rad": [
+          664.6977319987316,
+          774.3561369663054,
+          880.8856597825693,
+          117.19690494927784,
+          43.090771104865105,
+          0.11140150555632139
+        ],
+        "D_per_rad": [
+          5.289496485478501,
+          12.324260691173224,
+          7.009865352658075,
+          0.4663116684437145,
+          0.3429054611490347,
+          0.0004432525069291948
+        ],
+        "gravity_feedforward": false,
+        "velocity_feedforward": false,
+        "gravity_forces_sign": 1.0,
+        "runs": {
+          "0.25": {
+            "duration_s": 4.734,
+            "max_err_deg": [
+              0.4181,
+              0.9037,
+              0.3572,
+              0.2644,
+              0.7564,
+              0.3929
+            ],
+            "rms_err_deg": [
+              0.2079,
+              0.4553,
+              0.1572,
+              0.1322,
+              0.3399,
+              0.1944
+            ],
+            "max_flange_err_mm": 3.4715,
+            "peak_drive_torque_Nm": {
+              "joint_1": 0.3249,
+              "joint_2": 2.3192,
+              "joint_3": 1.0257,
+              "joint_4": 0.0672,
+              "joint_5": 0.1488,
+              "joint_6": 0.0001
+            }
+          },
+          "0.5": {
+            "duration_s": 2.818,
+            "max_err_deg": [
+              0.832,
+              1.76,
+              0.7741,
+              0.5268,
+              1.3735,
+              0.7865
+            ],
+            "rms_err_deg": [
+              0.3811,
+              0.8165,
+              0.2688,
+              0.24,
+              0.5953,
+              0.3565
+            ],
+            "max_flange_err_mm": 6.0352,
+            "peak_drive_torque_Nm": {
+              "joint_1": 0.7059,
+              "joint_2": 2.6925,
+              "joint_3": 1.3661,
+              "joint_4": 0.1073,
+              "joint_5": 0.1893,
+              "joint_6": 0.0002
+            }
+          },
+          "1": {
+            "duration_s": 1.859,
+            "max_err_deg": [
+              1.6501,
+              3.3962,
+              1.5808,
+              1.0526,
+              2.5763,
+              1.5746
+            ],
+            "rms_err_deg": [
+              0.664,
+              1.4055,
+              0.4536,
+              0.4161,
+              1.019,
+              0.6208
+            ],
+            "max_flange_err_mm": 11.3101,
+            "peak_drive_torque_Nm": {
+              "joint_1": 1.697,
+              "joint_2": 3.963,
+              "joint_3": 2.1812,
+              "joint_4": 0.2093,
+              "joint_5": 0.3144,
+              "joint_6": 0.0004
+            }
+          }
+        },
+        "gain_units": {
+          "usd_per_deg": 1.0,
+          "tensor_read": [
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766,
+            57.295780181884766
+          ],
+          "ratio": 57.295780181884766
+        }
+      },
+      "notes": [],
+      "summary": "max flange error 11.310 mm over speed fractions [0.25, 0.5, 1.0]; gains from step (recommended); gravity ff False"
+    }
+  ],
+  "restarts": [
+    {
+      "utc": "2026-12-01T20:35:12Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.0,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T20:35:50Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.9,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T20:36:28Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.4,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T20:37:10Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.6,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T20:38:10Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 31.9,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T20:39:08Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 32.0,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    }
+  ]
+}
