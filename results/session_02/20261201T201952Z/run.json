@@ -1,0 +1,183 @@
+{
+  "job": "drives-and-dynamics",
+  "session": 2,
+  "dry_run": false,
+  "started_utc": "2026-12-01T20:20:00Z",
+  "finished_utc": "2026-12-01T20:22:01Z",
+  "exit_code": 0,
+  "startup": {
+    "status": "PASS",
+    "duration_s": 36.0,
+    "rendering": [
+      "SimulationApp sync_loads=False",
+      "viewport updates_enabled=False",
+      "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "duration_s": 0.1,
+      "status": "INFO",
+      "summary": "Isaac Sim ('6.2.0', 'rc.14', '6', '2', '0', 'rc', '14', 'release.52805.02189a84.gl'), USD 0.25.11",
+      "metrics": {
+        "python": "3.12.14",
+        "platform": "Linux-6.11.0-1016-nvidia-x86_64-with-glibc2.39",
+        "dry_run": false,
+        "isaac_sim_version": [
+          "6.2.0",
+          "rc.14",
+          "6",
+          "2",
+          "0",
+          "rc",
+          "14",
+          "release.52805.02189a84.gl"
+        ],
+        "isaac_sim_version_file": "6.2.0-rc.14+release.52805.02189a84.gl",
+        "kit_version": "110.4.0+feature.386251.187cf21b.gl",
+        "renderer": null,
+        "nvidia_smi": "NVIDIA L40S, 580.196.07, 46068 MiB",
+        "modules": {
+          "pxr": true,
+          "omni.physics.tensors": true,
+          "omni.physx": true,
+          "omni.replicator.core": true,
+          "omni.timeline": true,
+          "isaacsim.core.api": true,
+          "isaacsim.core.prims": true,
+          "isaacsim.core.experimental.prims": true,
+          "yaml": true,
+          "PIL": true
+        },
+        "usd_version": "0.25.11"
+      }
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "duration_s": 3.7,
+      "status": "PASS",
+      "metrics": {
+        "dof_names": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "link_names": [
+          "base_link",
+          "link_1",
+          "link_2",
+          "link_3",
+          "link_4",
+          "link_5",
+          "link_6"
+        ],
+        "usd_joints": [
+          "joint_1",
+          "joint_2",
+          "joint_3",
+          "joint_4",
+          "joint_5",
+          "joint_6"
+        ],
+        "max_limit_err_rad": 1.3355599470799007e-07,
+        "fixed_base": true,
+        "composition_errors": [],
+        "physx_masses_kg": {
+          "base_link": 1.2433199882507324,
+          "link_1": 0.543102502822876,
+          "link_2": 1.2093634605407715,
+          "link_3": 0.8980717658996582,
+          "link_4": 0.20935654640197754,
+          "link_5": 0.4881954789161682,
+          "link_6": 0.008590330369770527
+        },
+        "drives": 0,
+        "step_method": "omni.physx update_simulation(1/hz)",
+        "physics_setup": [
+          "USD write-back off (/physics/updateToUsd, /physics/updateVelocitiesToUsd; was {'/physics/updateToUsd': True, '/physics/updateVelocitiesToUsd': True})",
+          "physx simulation interface: ok -> <omni.physx.bindings._physx.IPhysxSimulation object at 0x7a10ddbada30>",
+          "get_attached_stage: ok -> 0",
+          "attach_stage(9223002): ok -> True",
+          "force_load_physics_from_usd: ok",
+          "start_simulation: ok",
+          "update_simulation(dt, 0): ok",
+          "create_simulation_view(numpy, stage_id): ok -> <omni.physics.tensors.api.SimulationView object at 0x7a0ebc24a630>"
+        ]
+      },
+      "notes": [],
+      "summary": "6 DOFs ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']; limits max err 1.34e-07 rad; fixed base True; drives 0"
+    },
+    {
+      "id": "dynamics",
+      "kind": "dynamics_compare",
+      "duration_s": 2.0,
+      "status": "PASS",
+      "metrics": {
+        "samples": 50,
+        "max_hold_err_Nm": 1.389989576772166e-06,
+        "max_inertia_rel_err": 1.1047108813326387e-06,
+        "physx_gravity_forces_are": "holding torque (counteracts gravity)",
+        "max_hold_Nm": {
+          "joint_1": 0.0,
+          "joint_2": 3.5342,
+          "joint_3": 1.0351,
+          "joint_4": 0.1032,
+          "joint_5": 0.1116,
+          "joint_6": 0.0
+        },
+        "continuous_torque_Nm": {
+          "joint_1": 8.3,
+          "joint_2": 8.3,
+          "joint_3": 8.3,
+          "joint_4": 1.25,
+          "joint_5": 1.25,
+          "joint_6": 0.75
+        },
+        "continuous_over_max_hold": {
+          "joint_1": null,
+          "joint_2": 2.35,
+          "joint_3": 8.02,
+          "joint_4": 12.11,
+          "joint_5": 11.2,
+          "joint_6": 1267079.76
+        }
+      },
+      "notes": [],
+      "summary": "50 configs: hold torque err 1.39e-06 N m, inertia rel err 1.10e-06; PhysX reports the holding torque (counteracts gravity); continuous/hold margin {'joint_1': None, 'joint_2': 2.35, 'joint_3': 8.02, 'joint_4': 12.11, 'joint_5': 11.2, 'joint_6': 1267079.76}"
+    }
+  ],
+  "restarts": [
+    {
+      "utc": "2026-12-01T20:20:40Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 35.3,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-01T20:21:24Z",
+      "after_exit_code": 0,
+      "startup": {
+        "status": "PASS",
+        "duration_s": 35.0,
+        "rendering": [
+          "SimulationApp sync_loads=False",
+          "viewport updates_enabled=False",
+          "/rtx/materialDb/syncLoads, /rtx/hydra/materialSyncLoads = False"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "session": 2,
+  "name": "drives-and-dynamics",
+  "budget_min": 80,
+  "container": {
+    "image": "nvcr.io/nvidia/isaac-sim",
+    "tag": "6.2.0",
+    "python": "/isaac-sim/python.sh"
+  },
+  "host": {
+    "min_free_disk_gb": 60,
+    "reject_gpus": [
+      "A100",
+      "H100",
+      "H200",
+      "B200",
+      "GB200"
+    ],
+    "min_driver": null
+  },
+  "timeouts_s": {
+    "pull": 1500,
+    "run": 2700,
+    "push": 180
+  },
+  "startup_timeout_s": 720,
+  "asset": {
+    "name": "meca500",
+    "spec": "sources/meca500/spec.yaml",
+    "usd": "usd/meca500/meca500.usda",
+    "expected_joints": [
+      "joint_1",
+      "joint_2",
+      "joint_3",
+      "joint_4",
+      "joint_5",
+      "joint_6"
+    ],
+    "fk_frame": "flange",
+    "joint_limits_table": "sources/meca500/joint_limits.yaml"
+  },
+  "tasks": [
+    {
+      "id": "env",
+      "kind": "env_report",
+      "timeout_s": 60,
+      "params": {}
+    },
+    {
+      "id": "load",
+      "kind": "load_asset",
+      "timeout_s": 120,
+      "params": {}
+    },
+    {
+      "id": "dynamics",
+      "kind": "dynamics_compare",
+      "timeout_s": 120,
+      "params": {
+        "samples": 50,
+        "seed": 2,
+        "limit_margin": 0.05,
+        "physics_hz": 240,
+        "hold_tol_Nm": 0.01,
+        "inertia_tol_rel": 0.02
+      }
+    },
+    {
+      "id": "j6_range",
+      "kind": "joint_range_probe",
+      "timeout_s": 120,
+      "params": {
+        "targets_deg": [
+          400,
+          1000,
+          -1000
+        ],
+        "physics_hz": 240,
+        "natural_freq_hz": 4.0,
+        "settle_s": 6.0,
+        "reach_tol_deg": 1.0,
+        "joint": "joint_6",
+        "range_deg": [
+          -36000,
+          36000
+        ]
+      }
+    },
+    {
+      "id": "step",
+      "kind": "drive_step_response",
+      "timeout_s": 600,
+      "params": {
+        "step_deg": 1.0,
+        "natural_freq_hz": [
+          5,
+          10,
+          20,
+          40,
+          80
+        ],
+        "damping_ratio": 1.0,
+        "physics_hz": 1000,
+        "hold_s": 0.2,
+        "record_s": 0.5,
+        "gravity": false,
+        "overshoot_max_pct": 5.0,
+        "settle_band_pct": 2.0,
+        "pose_deg": [
+          0,
+          -20,
+          20,
+          0,
+          30,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tracking_ff",
+      "kind": "trajectory_tracking",
+      "timeout_s": 300,
+      "params": {
+        "gains_from": "step",
+        "natural_freq_hz": 10.0,
+        "speed_frac": [
+          0.25,
+          0.5,
+          1.0
+        ],
+        "physics_hz": 1000,
+        "gravity_feedforward": true,
+        "velocity_feedforward": true,
+        "pause_s": 0.3,
+        "flange_every": 10,
+        "flange_tol_mm": 1.0,
+        "poses_deg": {
+          "zero": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ready": [
+            0,
+            -20,
+            20,
+            0,
+            30,
+            0
+          ],
+          "reach": [
+            45,
+            30,
+            -10,
+            60,
+            -45,
+            90
+          ]
+        },
+        "sequence": [
+          "zero",
+          "ready",
+          "reach",
+          "zero"
+        ]
+      }
+    },
+    {
+      "id": "tracking_noff",
+      "kind": "trajectory_tracking",
+      "timeout_s": 300,
+      "params": {
+        "gains_from": "step",
+        "natural_freq_hz": 10.0,
+        "speed_frac": [
+          0.25,
+          0.5,
+          1.0
+        ],
+        "physics_hz": 1000,
+        "gravity_feedforward": false,
+        "velocity_feedforward": false,
+        "pause_s": 0.3,
+        "flange_every": 10,
+        "flange_tol_mm": 1.0,
+        "poses_deg": {
+          "zero": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ready": [
+            0,
+            -20,
+            20,
+            0,
+            30,
+            0
+          ],
+          "reach": [
+            45,
+            30,
+            -10,
+            60,
+            -45,
+            90
+          ]
+        },
+        "sequence": [
+          "zero",
+          "ready",
+          "reach",
+          "zero"
+        ]
+      }
+    }
+  ],
+  "session_dir": "session_02"
+}
