@@ -193,6 +193,7 @@ class IsaacPhysics:
         self.app, self.dt, self.t = app, 1.0 / hz, 0.0
         self.setup = []                    # how the simulation view was obtained; differs between Isaac Sim versions
         self._attached, self._sim, self._physx, self.view = False, None, None, None
+        self._started = False              # start_simulation() succeeded: stop() must reset_simulation()
         self._saved_settings = {}
         self.timeline = omni.timeline.get_timeline_interface()
         try:
@@ -235,6 +236,7 @@ class IsaacPhysics:
         if self._physx is not None:
             self._try("force_load_physics_from_usd", self._physx.force_load_physics_from_usd)
             self._try("start_simulation", self._physx.start_simulation)
+            self._started = self._ok
             self._try("update_simulation(dt, 0)", lambda: self._physx.update_simulation(self.dt, 0.0))
             if self._ok:
                 self.t = self.dt
@@ -315,33 +317,37 @@ class IsaacPhysics:
         return np.asarray(getattr(self.art, name)(), dtype=float)[0]
 
     def stop(self):
-        """Safe on a partly built object (called from __init__ on failure) and more than once."""
+        """Tear down in the reverse order of setup; safe on a partly built object and more than once.
+
+        Session 1 runs 3 and 4: the first app.update() after the next task opened a new stage hung, after a
+        teardown that never reset the simulation started with start_simulation(). Each step is logged before
+        it runs, so if one blocks, the log's last teardown line and the watchdog stack name it."""
+        def step(label, fn):
+            print(f"[{utc()}] physics teardown: {label}", flush=True)
+            try:
+                fn()
+            except Exception as e:
+                print(f"[{utc()}] physics teardown: {label} failed: {e!r}", flush=True)
+
         if self.view is not None:
-            try:
-                self.view.invalidate()
-            except Exception:
-                pass
+            step("invalidate simulation view", self.view.invalidate)
             self.view = None
+        step("timeline stop + update", lambda: (self.timeline.stop(), self.app.update()))
+        if self._started and self._physx is not None:
+            step("reset_simulation", self._physx.reset_simulation)
+            self._started = False
         if self._attached:                 # the next task opens a new stage and attaches that one
-            try:
-                self._sim.detach_stage()
-            except Exception:
-                pass
+            step("detach_stage", self._sim.detach_stage)
             self._attached = False
-        try:
-            self.timeline.stop()
-            self.app.update()
-        except Exception:
-            pass
+            step("update after detach", self.app.update)
         if self._saved_settings:
-            try:
+            def restore():
                 import carb.settings
-                s = carb.settings.get_settings()
+                st = carb.settings.get_settings()
                 for key, was in self._saved_settings.items():
                     if was is not None:
-                        s.set_bool(key, bool(was))
-            except Exception:
-                pass
+                        st.set_bool(key, bool(was))
+            step("restore USD write-back settings", restore)
             self._saved_settings = {}
 
 
