@@ -14,6 +14,129 @@ over "Meca500" (
     }
 )
 {
+    over "Physics"
+    {
+        over "joint_1" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+            customData = {
+                dictionary limits = {
+                    dictionary position = {
+                        string source = "manual"
+                    }
+                    dictionary velocity = {
+                        string source = "manual"
+                    }
+                }
+            }
+        )
+        {
+            float newton:velocityLimit = 225
+            float physics:lowerLimit = -175
+            float physics:upperLimit = 175
+            custom float physxJoint:maxJointVelocity = 225
+        }
+
+        over "joint_2" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+            customData = {
+                dictionary limits = {
+                    dictionary position = {
+                        string source = "manual"
+                    }
+                    dictionary velocity = {
+                        string source = "manual"
+                    }
+                }
+            }
+        )
+        {
+            float newton:velocityLimit = 225
+            float physics:lowerLimit = -70
+            float physics:upperLimit = 90
+            custom float physxJoint:maxJointVelocity = 225
+        }
+
+        over "joint_3" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+            customData = {
+                dictionary limits = {
+                    dictionary position = {
+                        string source = "manual"
+                    }
+                    dictionary velocity = {
+                        string source = "manual"
+                    }
+                }
+            }
+        )
+        {
+            float newton:velocityLimit = 225
+            float physics:lowerLimit = -135
+            float physics:upperLimit = 70
+            custom float physxJoint:maxJointVelocity = 225
+        }
+
+        over "joint_4" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+            customData = {
+                dictionary limits = {
+                    dictionary position = {
+                        string source = "manual"
+                    }
+                    dictionary velocity = {
+                        string source = "manual"
+                    }
+                }
+            }
+        )
+        {
+            float newton:velocityLimit = 350
+            float physics:lowerLimit = -170
+            float physics:upperLimit = 170
+            custom float physxJoint:maxJointVelocity = 350
+        }
+
+        over "joint_5" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+            customData = {
+                dictionary limits = {
+                    dictionary position = {
+                        string source = "manual"
+                    }
+                    dictionary velocity = {
+                        string source = "manual"
+                    }
+                }
+            }
+        )
+        {
+            float newton:velocityLimit = 350
+            float physics:lowerLimit = -115
+            float physics:upperLimit = 115
+            custom float physxJoint:maxJointVelocity = 350
+        }
+
+        over "joint_6" (
+            prepend apiSchemas = ["PhysxJointAPI"]
+            customData = {
+                dictionary limits = {
+                    dictionary position = {
+                        string source = "ros_urdf"
+                    }
+                    dictionary velocity = {
+                        string source = "manual"
+                    }
+                }
+            }
+        )
+        {
+            float newton:velocityLimit = 500
+            float physics:lowerLimit = -359.8175
+            float physics:upperLimit = 359.8175
+            custom float physxJoint:maxJointVelocity = 500
+        }
+    }
+
     over "Geometry"
     {
         over "world"

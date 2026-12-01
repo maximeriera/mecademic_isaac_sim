@@ -53,7 +53,7 @@
   "urdf": {
     "status": "PASS",
     "configs": 200,
-    "max_pos_err_m": 1.6195274829842554e-08,
+    "max_pos_err_m": 1.622203589492676e-08,
     "max_rot_err_deg": 2.699869328381916e-06
   },
   "logs": {

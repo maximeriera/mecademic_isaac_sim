@@ -1,0 +1,16 @@
+# Meca500 R4 joint specifications, transcribed from the user manual (the robot in the demo cell is an R4:
+# user statement 2026-12-01, MISSING M1). Units as printed in the manual. Read by
+# scripts/convert/meca500_limits.py as the `manual` source.
+source: >-
+  Meca500 user manual MC-UM-MECA500 (latest, accessed 2026-12-01), section 3 "Technical specifications",
+  Table 7 "Technical specifications for the Meca500 robot arm (R3 and R4)", R4 column where values differ.
+  https://resources.mecademic.com/en/doc/MC-UM-MECA500/latest/manual/technical-specifications.html
+revision: R4
+joints:                                  # range_deg: [lower, upper]; speed_deg_s: maximum joint speed (R4)
+  joint_1: {range_deg: [-175, 175], speed_deg_s: 225, accel_torque_Nm: 16.6}
+  joint_2: {range_deg: [-70, 90], speed_deg_s: 225, accel_torque_Nm: 16.6}
+  joint_3: {range_deg: [-135, 70], speed_deg_s: 225, accel_torque_Nm: 16.6}
+  joint_4: {range_deg: [-170, 170], speed_deg_s: 350, accel_torque_Nm: 2.5}
+  joint_5: {range_deg: [-115, 115], speed_deg_s: 350, accel_torque_Nm: 2.5}
+  joint_6: {range_deg: [-36000, 36000], speed_deg_s: 500, accel_torque_Nm: 1.5}
+continuous_torque_fraction: 0.5          # "Maximum continuous torque for each joint: 50% of the acceleration torque value"

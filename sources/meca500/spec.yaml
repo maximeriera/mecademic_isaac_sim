@@ -7,8 +7,8 @@ usd: usd/meca500/meca500.usda   # built by scripts/convert/build_asset.py --asse
 preliminary_usd: sources/meca500/preliminary_usd/Meca500_R4.usda   # audited 2026-11-23, kept for reference
 
 revision:
-  value: null
-  source: "TODO(source): confirm hardware revision. Brief says Meca500 R3; preliminary USD/URDF are named Meca500_R4."
+  value: R4
+  source: "User statement 2026-12-01: the demo-cell robot is an R4 (the brief said R3; the source URDF is named Meca500_R4)."
 
 datasheet:
   total_mass_kg:

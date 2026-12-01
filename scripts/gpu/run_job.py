@@ -738,6 +738,9 @@ def task_velocity_limit_probe(ctx: Ctx, tid, p):
         for name in [j[0] for j in chain.movable]:
             prim, v = joint_attr(stage, name, "newton:velocityLimit")
             newton[name] = v
+            own = prim.GetAttribute("physxJoint:maxJointVelocity")
+            if phase.startswith("A") and own and own.HasAuthoredValue():
+                own.Block()                # the asset authors both attributes: phase A must see Newton's alone
             if phase.startswith("B") and v is not None:
                 probe[name] = float(v) * float(p["probe_scale"])
                 prim.AddAppliedSchema("PhysxJointAPI")

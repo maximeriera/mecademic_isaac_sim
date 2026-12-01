@@ -18,12 +18,6 @@
       "severity": "WARN",
       "check": "limits",
       "prim": "/Meca500/Physics/joint_1",
-      "message": "velocity limit only as newton:velocityLimit = 224.9 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_1",
       "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
     },
     {
@@ -36,12 +30,6 @@
       "severity": "WARN",
       "check": "limits",
       "prim": "/Meca500/Physics/joint_2",
-      "message": "velocity limit only as newton:velocityLimit = 224.9 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_2",
       "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
     },
     {
@@ -49,12 +37,6 @@
       "check": "drive",
       "prim": "/Meca500/Physics/joint_3",
       "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_3",
-      "message": "velocity limit only as newton:velocityLimit = 224.9 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
     },
     {
       "severity": "WARN",
@@ -67,12 +49,6 @@
       "check": "drive",
       "prim": "/Meca500/Physics/joint_4",
       "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_4",
-      "message": "velocity limit only as newton:velocityLimit = 350 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
     },
     {
       "severity": "WARN",
@@ -90,12 +66,6 @@
       "severity": "WARN",
       "check": "limits",
       "prim": "/Meca500/Physics/joint_5",
-      "message": "velocity limit only as newton:velocityLimit = 350 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_5",
       "message": "effort limit only as urdf:limit:effort = 1.25; not applied until a drive maxForce is set"
     },
     {
@@ -103,12 +73,6 @@
       "check": "drive",
       "prim": "/Meca500/Physics/joint_6",
       "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_6",
-      "message": "velocity limit only as newton:velocityLimit = 500 deg/s (NewtonJointAPI); physxJoint:maxJointVelocity not set. Verify in GPU session 1 which one Isaac Sim 6.2 applies"
     },
     {
       "severity": "WARN",
@@ -258,12 +222,12 @@
       "body0": "/Meca500/Geometry/world/base_link",
       "body1": "/Meca500/Geometry/world/base_link/link_1",
       "axis": "Z",
-      "lower": -174.7521209716797,
-      "upper": 174.7521209716797,
+      "lower": -175.0,
+      "upper": 175.0,
       "unit": "deg",
       "drive": false,
-      "max_velocity": 224.9432373046875,
-      "max_velocity_attr": "newton:velocityLimit",
+      "max_velocity": 225.0,
+      "max_velocity_attr": "physxJoint:maxJointVelocity",
       "max_effort": 8.399999618530273,
       "max_effort_attr": "urdf:limit:effort"
     },
@@ -274,12 +238,12 @@
       "body0": "/Meca500/Geometry/world/base_link/link_1",
       "body1": "/Meca500/Geometry/world/base_link/link_1/link_2",
       "axis": "Y",
-      "lower": -69.90084838867188,
-      "upper": 89.95437622070312,
+      "lower": -70.0,
+      "upper": 90.0,
       "unit": "deg",
       "drive": false,
-      "max_velocity": 224.9432373046875,
-      "max_velocity_attr": "newton:velocityLimit",
+      "max_velocity": 225.0,
+      "max_velocity_attr": "physxJoint:maxJointVelocity",
       "max_effort": 8.399999618530273,
       "max_effort_attr": "urdf:limit:effort"
     },
@@ -290,12 +254,12 @@
       "body0": "/Meca500/Geometry/world/base_link/link_1/link_2",
       "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3",
       "axis": "Y",
-      "lower": -134.64508056640625,
-      "upper": 69.90084838867188,
+      "lower": -135.0,
+      "upper": 70.0,
       "unit": "deg",
       "drive": false,
-      "max_velocity": 224.9432373046875,
-      "max_velocity_attr": "newton:velocityLimit",
+      "max_velocity": 225.0,
+      "max_velocity_attr": "physxJoint:maxJointVelocity",
       "max_effort": 8.399999618530273,
       "max_effort_attr": "urdf:limit:effort"
     },
@@ -306,12 +270,12 @@
       "body0": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3",
       "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4",
       "axis": "Z",
-      "lower": -169.5955047607422,
-      "upper": 169.5955047607422,
+      "lower": -170.0,
+      "upper": 170.0,
       "unit": "deg",
       "drive": false,
-      "max_velocity": 349.9626159667969,
-      "max_velocity_attr": "newton:velocityLimit",
+      "max_velocity": 350.0,
+      "max_velocity_attr": "physxJoint:maxJointVelocity",
       "max_effort": 1.25,
       "max_effort_attr": "urdf:limit:effort"
     },
@@ -322,12 +286,12 @@
       "body0": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4",
       "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5",
       "axis": "Y",
-      "lower": -114.59156036376953,
-      "upper": 114.59156036376953,
+      "lower": -115.0,
+      "upper": 115.0,
       "unit": "deg",
       "drive": false,
-      "max_velocity": 349.9626159667969,
-      "max_velocity_attr": "newton:velocityLimit",
+      "max_velocity": 350.0,
+      "max_velocity_attr": "physxJoint:maxJointVelocity",
       "max_effort": 1.25,
       "max_effort_attr": "urdf:limit:effort"
     },
@@ -342,8 +306,8 @@
       "upper": 359.8175048828125,
       "unit": "deg",
       "drive": false,
-      "max_velocity": 499.9629821777344,
-      "max_velocity_attr": "newton:velocityLimit",
+      "max_velocity": 500.0,
+      "max_velocity_attr": "physxJoint:maxJointVelocity",
       "max_effort": 0.75,
       "max_effort_attr": "urdf:limit:effort"
     }
