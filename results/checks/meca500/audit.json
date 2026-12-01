@@ -9,78 +9,6 @@
       "message": "body0 /Meca500 is not a rigid body (fixed to world)"
     },
     {
-      "severity": "WARN",
-      "check": "drive",
-      "prim": "/Meca500/Physics/joint_1",
-      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_1",
-      "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
-    },
-    {
-      "severity": "WARN",
-      "check": "drive",
-      "prim": "/Meca500/Physics/joint_2",
-      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_2",
-      "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
-    },
-    {
-      "severity": "WARN",
-      "check": "drive",
-      "prim": "/Meca500/Physics/joint_3",
-      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_3",
-      "message": "effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set"
-    },
-    {
-      "severity": "WARN",
-      "check": "drive",
-      "prim": "/Meca500/Physics/joint_4",
-      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_4",
-      "message": "effort limit only as urdf:limit:effort = 1.25; not applied until a drive maxForce is set"
-    },
-    {
-      "severity": "WARN",
-      "check": "drive",
-      "prim": "/Meca500/Physics/joint_5",
-      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_5",
-      "message": "effort limit only as urdf:limit:effort = 1.25; not applied until a drive maxForce is set"
-    },
-    {
-      "severity": "WARN",
-      "check": "drive",
-      "prim": "/Meca500/Physics/joint_6",
-      "message": "no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)"
-    },
-    {
-      "severity": "WARN",
-      "check": "limits",
-      "prim": "/Meca500/Physics/joint_6",
-      "message": "effort limit only as urdf:limit:effort = 0.75; not applied until a drive maxForce is set"
-    },
-    {
       "severity": "INFO",
       "check": "datasheet",
       "prim": "total_mass_kg",
@@ -225,11 +153,11 @@
       "lower": -175.0,
       "upper": 175.0,
       "unit": "deg",
-      "drive": false,
+      "drive": true,
       "max_velocity": 225.0,
       "max_velocity_attr": "physxJoint:maxJointVelocity",
-      "max_effort": 8.399999618530273,
-      "max_effort_attr": "urdf:limit:effort"
+      "max_effort": 16.600000381469727,
+      "max_effort_attr": "drive:angular:physics:maxForce"
     },
     {
       "path": "/Meca500/Physics/joint_2",
@@ -241,11 +169,11 @@
       "lower": -70.0,
       "upper": 90.0,
       "unit": "deg",
-      "drive": false,
+      "drive": true,
       "max_velocity": 225.0,
       "max_velocity_attr": "physxJoint:maxJointVelocity",
-      "max_effort": 8.399999618530273,
-      "max_effort_attr": "urdf:limit:effort"
+      "max_effort": 16.600000381469727,
+      "max_effort_attr": "drive:angular:physics:maxForce"
     },
     {
       "path": "/Meca500/Physics/joint_3",
@@ -257,11 +185,11 @@
       "lower": -135.0,
       "upper": 70.0,
       "unit": "deg",
-      "drive": false,
+      "drive": true,
       "max_velocity": 225.0,
       "max_velocity_attr": "physxJoint:maxJointVelocity",
-      "max_effort": 8.399999618530273,
-      "max_effort_attr": "urdf:limit:effort"
+      "max_effort": 16.600000381469727,
+      "max_effort_attr": "drive:angular:physics:maxForce"
     },
     {
       "path": "/Meca500/Physics/joint_4",
@@ -273,11 +201,11 @@
       "lower": -170.0,
       "upper": 170.0,
       "unit": "deg",
-      "drive": false,
+      "drive": true,
       "max_velocity": 350.0,
       "max_velocity_attr": "physxJoint:maxJointVelocity",
-      "max_effort": 1.25,
-      "max_effort_attr": "urdf:limit:effort"
+      "max_effort": 2.5,
+      "max_effort_attr": "drive:angular:physics:maxForce"
     },
     {
       "path": "/Meca500/Physics/joint_5",
@@ -289,11 +217,11 @@
       "lower": -115.0,
       "upper": 115.0,
       "unit": "deg",
-      "drive": false,
+      "drive": true,
       "max_velocity": 350.0,
       "max_velocity_attr": "physxJoint:maxJointVelocity",
-      "max_effort": 1.25,
-      "max_effort_attr": "urdf:limit:effort"
+      "max_effort": 2.5,
+      "max_effort_attr": "drive:angular:physics:maxForce"
     },
     {
       "path": "/Meca500/Physics/joint_6",
@@ -302,14 +230,14 @@
       "body0": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5",
       "body1": "/Meca500/Geometry/world/base_link/link_1/link_2/link_3/link_4/link_5/link_6",
       "axis": "Z",
-      "lower": -359.8175048828125,
-      "upper": 359.8175048828125,
+      "lower": -36000.0,
+      "upper": 36000.0,
       "unit": "deg",
-      "drive": false,
+      "drive": true,
       "max_velocity": 500.0,
       "max_velocity_attr": "physxJoint:maxJointVelocity",
-      "max_effort": 0.75,
-      "max_effort_attr": "urdf:limit:effort"
+      "max_effort": 1.5,
+      "max_effort_attr": "drive:angular:physics:maxForce"
     }
   ],
   "summary": {

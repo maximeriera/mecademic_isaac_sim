@@ -112,4 +112,4 @@ tasks:
       speed_frac: [0.25, 0.5, 1.0]
       gravity_feedforward: false  # plain PD against gravity: shows what the feedforward buys
       velocity_feedforward: false
-      flange_tol_mm: 1.0
+      flange_tol_mm: null         # comparison only: reported as INFO (session 2: 11.3 mm at full speed)

@@ -51,3 +51,4 @@ build:                                 # scripts/convert/build_asset.py --asset 
       convention to confirm against the Meca500 manual (sources/MISSING.md M13).
     source: "CAD: sources/meca500/step/Link_6.stp via step_frames.yaml"
   joint_limits_table: sources/meca500/joint_limits.yaml   # `apply` picks the source per quantity
+  drives: sources/meca500/drives.yaml   # joint drive gains (GPU session 2); maxForce from the limits table

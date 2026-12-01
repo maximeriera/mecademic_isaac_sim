@@ -158,9 +158,14 @@ def test_session_02_isaac_paths_on_fake_physx(tmp_path):
             p["natural_freq_hz"], p["record_s"], p["hold_s"] = [10, 80], 0.15, 0.05
         if t["kind"] == "trajectory_tracking":
             p["speed_frac"], p["pause_s"] = [1.0], 0.05
+    ff = next(t for t in job["tasks"] if t["id"] == "tracking_ff")
+    job["tasks"].append({"id": "tracking_asset", "kind": "trajectory_tracking", "timeout_s": 300,
+                         "params": dict(ff["params"], gains_from="asset")})
+    job["timeouts_s"]["run"] += 300
+    job["budget_min"] += 5
     path = tmp_path / "job.yaml"
     path.write_text(yaml.safe_dump(job))
-    ids = "dynamics,j6_range,step,tracking_ff,tracking_noff"
+    ids = "dynamics,j6_range,step,tracking_ff,tracking_noff,tracking_asset"
     r = subprocess.run([sys.executable, str(REPO / "scripts/gpu/tests/fake_isaac.py"), "--job", str(path),
                         "--out", str(tmp_path / "out"), "--only", ids, "--repo", str(REPO)],
                        capture_output=True, text=True, timeout=600)
@@ -181,6 +186,13 @@ def test_session_02_isaac_paths_on_fake_physx(tmp_path):
     ff = rows["tracking_ff"]["metrics"]["runs"]["1"]["max_flange_err_mm"]
     noff = rows["tracking_noff"]["metrics"]["runs"]["1"]["max_flange_err_mm"]
     assert ff < noff                                         # gravity feedforward helps even on the toy model
+    assert rows["tracking_noff"]["status"] == "INFO"         # comparison run: flange_tol_mm null
+    # the asset's own drives (sources/meca500/drives.yaml, per rad) reach the tracking task unchanged
+    drives = yaml.safe_load((REPO / "sources/meca500/drives.yaml").read_text())["joints"]
+    m = rows["tracking_asset"]["metrics"]
+    assert m["gains_source"] == "asset drives"
+    for k, n in enumerate(f"joint_{i}" for i in range(1, 7)):
+        assert abs(m["K_per_rad"][k] / drives[n]["stiffness_Nm_per_rad"] - 1) < 1e-5
 
 
 def test_lighting_presets_replace_the_lights():

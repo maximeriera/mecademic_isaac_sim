@@ -79,7 +79,7 @@ Session 2 (`session_02.yaml`):
 |---|---|---|
 | `dynamics` | PhysX gravity torques and joint inertias vs a CPU model of the USD inertials (`scene.joint_dynamics`), 50 configs; worst holding torque per joint vs the continuous rating; which sign PhysX's gravity forces use | confidence in the inertials (M4–M6) |
 | `j6_range` | Whether PhysX takes joint_6 limits of ±36,000° and drives past ±360° without wrapping | MISSING M8: whether the asset carries the manual range |
-| `step` | Per joint, step response at each natural frequency (critically damped, K = I·ωn², D = 2ζωn·I); recommended gains: the fastest within the overshoot limit that does not saturate for a 1° error. `>=` marks the grid maximum | drive gains baked into the asset (session 3) |
+| `step` | Per joint, step response at each natural frequency (critically damped, K = I·ωn², D = 2ζωn·I); recommended gains: the fastest within the overshoot limit that does not saturate for a 1° error. `>=` marks the grid maximum | `sources/meca500/drives.yaml` → drives in the asset (`build_asset.py`); `gains_from: asset` tracks with them |
 | `tracking_ff` / `tracking_noff` | Joint and flange error on quintic moves at 25/50/100 % of the R4 speeds, with and without gravity + velocity feedforward; drive torque vs maxForce | controller model for the demo app |
 
 `scripts/gpu/tests/fake_isaac.py` runs these tasks' Isaac code paths on the CPU against a fake PhysX (implicit PD

@@ -156,6 +156,7 @@ def author_materials(a: Asset, stage, layer):
 def author_physics(a: Asset, stage, layer):
     stage.SetEditTarget(Usd.EditTarget(layer))
     n = 0
+    efforts = {}                                     # joint -> (N m, source): the drives' maxForce
     table = a.b.get("joint_limits_table")
     if table:
         lim = yaml.safe_load((REPO / table).read_text())["joints"]
@@ -177,7 +178,10 @@ def author_physics(a: Asset, stage, layer):
                 prim.CreateAttribute("newton:velocityLimit", Sdf.ValueTypeNames.Float).Set(v_deg)
                 prim.SetCustomDataByKey("limits:velocity:source", vel["apply"])
                 n += 1
-            # effort is applied with the drives (maxForce), which are set up for GPU session 1.
+            eff = row.get("effort_Nm") or {}
+            if eff.get("apply"):
+                efforts[jname] = (float(eff["values"][eff["apply"]]), eff["apply"])
+    n += author_drives(a, stage, efforts)
     if a.b.get("unknown_effort"):
         for prim in stage.Traverse():
             attr = prim.GetAttribute("urdf:limit:effort")
@@ -188,6 +192,29 @@ def author_physics(a: Asset, stage, layer):
     for b0, b1 in a.b.get("filtered_pairs") or []:
         p0, p1 = find_prim(stage, b0, is_body), find_prim(stage, b1, is_body)
         UsdPhysics.FilteredPairsAPI.Apply(p0).CreateFilteredPairsRel().AddTarget(p1.GetPath())
+        n += 1
+    return n
+
+
+def author_drives(a: Asset, stage, efforts: dict) -> int:
+    """PhysicsDriveAPI:angular (force type, target 0) on every joint in build.drives, with the gains given per
+    rad in that file converted to USD's per-degree units, and maxForce from the limits table's applied effort."""
+    path = a.b.get("drives")
+    if not path:
+        return 0
+    spec = yaml.safe_load((REPO / path).read_text(encoding="utf-8"))
+    n = 0
+    for jname, g in spec["joints"].items():
+        prim = find_prim(stage, jname, lambda p: p.IsA(UsdPhysics.RevoluteJoint))
+        d = UsdPhysics.DriveAPI.Apply(prim, "angular")
+        d.CreateTypeAttr("force")
+        d.CreateTargetPositionAttr(0.0)
+        d.CreateStiffnessAttr(float(g["stiffness_Nm_per_rad"]) * math.pi / 180)   # USD: N m / deg
+        d.CreateDampingAttr(float(g["damping_Nms_per_rad"]) * math.pi / 180)       # USD: N m s / deg
+        prim.SetCustomDataByKey("drive:gains:source", f"{path} ({spec['source']})")
+        if jname in efforts:
+            d.CreateMaxForceAttr(efforts[jname][0])
+            prim.SetCustomDataByKey("drive:maxForce:source", efforts[jname][1])
         n += 1
     return n
 

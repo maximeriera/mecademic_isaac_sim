@@ -2,7 +2,7 @@
 
 USD: `C:\Users\mriera\dev_ws\mecademic_isaac_sim\usd\meca500\meca500.usda`
 
-**0 errors, 13 warnings, 2 info**
+**0 errors, 1 warnings, 2 info**
 
 ## Summary
 
@@ -43,27 +43,15 @@ USD: `C:\Users\mriera\dev_ws\mecademic_isaac_sim\usd\meca500\meca500.usda`
 | Joint | Type | Axis | Lower | Upper | Unit | Max vel | Max effort | Drive |
 |---|---|---|---|---|---|---|---|---|
 | world_to_base_link | FixedJoint | — | — | — | — | — | — | — |
-| joint_1 | RevoluteJoint | Z | -175 | 175 | deg | 225 | 8.4 | no |
-| joint_2 | RevoluteJoint | Y | -70 | 90 | deg | 225 | 8.4 | no |
-| joint_3 | RevoluteJoint | Y | -135 | 70 | deg | 225 | 8.4 | no |
-| joint_4 | RevoluteJoint | Z | -170 | 170 | deg | 350 | 1.25 | no |
-| joint_5 | RevoluteJoint | Y | -115 | 115 | deg | 350 | 1.25 | no |
-| joint_6 | RevoluteJoint | Z | -359.8 | 359.8 | deg | 500 | 0.75 | no |
+| joint_1 | RevoluteJoint | Z | -175 | 175 | deg | 225 | 16.6 | yes |
+| joint_2 | RevoluteJoint | Y | -70 | 90 | deg | 225 | 16.6 | yes |
+| joint_3 | RevoluteJoint | Y | -135 | 70 | deg | 225 | 16.6 | yes |
+| joint_4 | RevoluteJoint | Z | -170 | 170 | deg | 350 | 2.5 | yes |
+| joint_5 | RevoluteJoint | Y | -115 | 115 | deg | 350 | 2.5 | yes |
+| joint_6 | RevoluteJoint | Z | -3.6e+04 | 3.6e+04 | deg | 500 | 1.5 | yes |
 
-## WARN (13)
+## WARN (1)
 
-- **drive** `/Meca500/Physics/joint_1`: no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)
-- **limits** `/Meca500/Physics/joint_1`: effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set
-- **drive** `/Meca500/Physics/joint_2`: no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)
-- **limits** `/Meca500/Physics/joint_2`: effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set
-- **drive** `/Meca500/Physics/joint_3`: no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)
-- **limits** `/Meca500/Physics/joint_3`: effort limit only as urdf:limit:effort = 8.4; not applied until a drive maxForce is set
-- **drive** `/Meca500/Physics/joint_4`: no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)
-- **limits** `/Meca500/Physics/joint_4`: effort limit only as urdf:limit:effort = 1.25; not applied until a drive maxForce is set
-- **drive** `/Meca500/Physics/joint_5`: no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)
-- **limits** `/Meca500/Physics/joint_5`: effort limit only as urdf:limit:effort = 1.25; not applied until a drive maxForce is set
-- **drive** `/Meca500/Physics/joint_6`: no PhysicsDriveAPI:angular (stiffness/damping/maxForce untuned)
-- **limits** `/Meca500/Physics/joint_6`: effort limit only as urdf:limit:effort = 0.75; not applied until a drive maxForce is set
 - **datasheet** `bbox_m`: no sourced datasheet size; skipped. TODO(source): overall dimensions at zero position from the Meca500 dimensional drawing.
 
 ## INFO (2)

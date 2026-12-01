@@ -17,8 +17,16 @@ over "Meca500" (
     over "Physics"
     {
         over "joint_1" (
-            prepend apiSchemas = ["PhysxJointAPI"]
+            prepend apiSchemas = ["PhysxJointAPI", "PhysicsDriveAPI:angular"]
             customData = {
+                dictionary drive = {
+                    dictionary gains = {
+                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                    }
+                    dictionary maxForce = {
+                        string source = "manual"
+                    }
+                }
                 dictionary limits = {
                     dictionary position = {
                         string source = "manual"
@@ -30,6 +38,11 @@ over "Meca500" (
             }
         )
         {
+            float drive:angular:physics:damping = 0.09231919
+            float drive:angular:physics:maxForce = 16.6
+            float drive:angular:physics:stiffness = 11.601169
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 225
             float physics:lowerLimit = -175
             float physics:upperLimit = 175
@@ -37,8 +50,16 @@ over "Meca500" (
         }
 
         over "joint_2" (
-            prepend apiSchemas = ["PhysxJointAPI"]
+            prepend apiSchemas = ["PhysxJointAPI", "PhysicsDriveAPI:angular"]
             customData = {
+                dictionary drive = {
+                    dictionary gains = {
+                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                    }
+                    dictionary maxForce = {
+                        string source = "manual"
+                    }
+                }
                 dictionary limits = {
                     dictionary position = {
                         string source = "manual"
@@ -50,6 +71,11 @@ over "Meca500" (
             }
         )
         {
+            float drive:angular:physics:damping = 0.21509962
+            float drive:angular:physics:maxForce = 16.6
+            float drive:angular:physics:stiffness = 13.515061
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 225
             float physics:lowerLimit = -70
             float physics:upperLimit = 90
@@ -57,8 +83,16 @@ over "Meca500" (
         }
 
         over "joint_3" (
-            prepend apiSchemas = ["PhysxJointAPI"]
+            prepend apiSchemas = ["PhysxJointAPI", "PhysicsDriveAPI:angular"]
             customData = {
+                dictionary drive = {
+                    dictionary gains = {
+                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                    }
+                    dictionary maxForce = {
+                        string source = "manual"
+                    }
+                }
                 dictionary limits = {
                     dictionary position = {
                         string source = "manual"
@@ -70,6 +104,11 @@ over "Meca500" (
             }
         )
         {
+            float drive:angular:physics:damping = 0.12234531
+            float drive:angular:physics:maxForce = 16.6
+            float drive:angular:physics:stiffness = 15.374361
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 225
             float physics:lowerLimit = -135
             float physics:upperLimit = 70
@@ -77,8 +116,16 @@ over "Meca500" (
         }
 
         over "joint_4" (
-            prepend apiSchemas = ["PhysxJointAPI"]
+            prepend apiSchemas = ["PhysxJointAPI", "PhysicsDriveAPI:angular"]
             customData = {
+                dictionary drive = {
+                    dictionary gains = {
+                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                    }
+                    dictionary maxForce = {
+                        string source = "manual"
+                    }
+                }
                 dictionary limits = {
                     dictionary position = {
                         string source = "manual"
@@ -90,6 +137,11 @@ over "Meca500" (
             }
         )
         {
+            float drive:angular:physics:damping = 0.00813868
+            float drive:angular:physics:maxForce = 2.5
+            float drive:angular:physics:stiffness = 2.0454736
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 350
             float physics:lowerLimit = -170
             float physics:upperLimit = 170
@@ -97,8 +149,16 @@ over "Meca500" (
         }
 
         over "joint_5" (
-            prepend apiSchemas = ["PhysxJointAPI"]
+            prepend apiSchemas = ["PhysxJointAPI", "PhysicsDriveAPI:angular"]
             customData = {
+                dictionary drive = {
+                    dictionary gains = {
+                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                    }
+                    dictionary maxForce = {
+                        string source = "manual"
+                    }
+                }
                 dictionary limits = {
                     dictionary position = {
                         string source = "manual"
@@ -110,6 +170,11 @@ over "Meca500" (
             }
         )
         {
+            float drive:angular:physics:damping = 0.0059848214
+            float drive:angular:physics:maxForce = 2.5
+            float drive:angular:physics:stiffness = 0.7520763
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 350
             float physics:lowerLimit = -115
             float physics:upperLimit = 115
@@ -117,11 +182,19 @@ over "Meca500" (
         }
 
         over "joint_6" (
-            prepend apiSchemas = ["PhysxJointAPI"]
+            prepend apiSchemas = ["PhysxJointAPI", "PhysicsDriveAPI:angular"]
             customData = {
+                dictionary drive = {
+                    dictionary gains = {
+                        string source = "sources/meca500/drives.yaml (results/session_02-20261201T203432Z (task step, recommended))"
+                    }
+                    dictionary maxForce = {
+                        string source = "manual"
+                    }
+                }
                 dictionary limits = {
                     dictionary position = {
-                        string source = "ros_urdf"
+                        string source = "manual"
                     }
                     dictionary velocity = {
                         string source = "manual"
@@ -130,9 +203,14 @@ over "Meca500" (
             }
         )
         {
+            float drive:angular:physics:damping = 0.000007736225
+            float drive:angular:physics:maxForce = 1.5
+            float drive:angular:physics:stiffness = 0.0019443317
+            float drive:angular:physics:targetPosition = 0
+            uniform token drive:angular:physics:type = "force"
             float newton:velocityLimit = 500
-            float physics:lowerLimit = -359.8175
-            float physics:upperLimit = 359.8175
+            float physics:lowerLimit = -36000
+            float physics:upperLimit = 36000
             custom float physxJoint:maxJointVelocity = 500
         }
     }

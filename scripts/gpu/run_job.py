@@ -704,6 +704,7 @@ class Ctx:
         self.asset_usd = str((repo / job["asset"]["usd"]).resolve()).replace("\\", "/")
         self.frame = job["asset"]["fk_frame"]
         self.one_task = False              # set by --one-task: this process ends after the task
+        self.asset_gains = {}              # {joint: (K, D) per rad} of the asset's drives, read by _drive_stage
 
     def release(self, phys):
         """End-of-task physics teardown. Skipped when the process ends after this task (--one-task): in Isaac Sim
@@ -943,9 +944,10 @@ def task_kinematics_compare(ctx: Ctx, tid, p):
 
 
 def task_passive_drop(ctx: Ctx, tid, p):
-    from scene import add_physics_scene
+    from scene import add_physics_scene, zero_drives
     stage = ctx.env.new_stage(ctx.asset_usd)
     add_physics_scene(stage, p["physics_hz"], 9.81)
+    zero_drives(stage)                                   # the asset's drives would hold the arm: no drives here
     ctx.env.settle(2)
     chain = ctx.chain(stage)
     phys = ctx.env.physics(stage, chain, p["physics_hz"])
@@ -1124,8 +1126,9 @@ def _deg(v):
 def _drive_stage(ctx: Ctx, hz, gravity: bool, edit=None):
     """Stage with a physics scene, drives on every joint (torque limits from the asset's table), no self-collision.
     `edit(stage)` runs before the chain is read (e.g. to change joint limits)."""
-    from scene import add_drives, add_physics_scene, set_gravity_enabled, set_self_collisions
+    from scene import add_drives, add_physics_scene, drive_gains, set_gravity_enabled, set_self_collisions
     stage = ctx.env.new_stage(ctx.asset_usd)
+    ctx.asset_gains = drive_gains(stage)             # per rad; trajectory_tracking can use them (gains_from: asset)
     add_physics_scene(stage, hz, 9.81)
     set_self_collisions(stage, False)
     set_gravity_enabled(stage, gravity)
@@ -1363,16 +1366,21 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
     try:
         names = phys.dof_names
         scale = phys.gain_scale(1.0)
-        prev = ctx.previous(p["gains_from"]) if p.get("gains_from") else None
-        rec = ((prev or {}).get("metrics") or {}).get("recommended") or {}
+        if p.get("gains_from") == "asset":            # the drives authored in the asset (sources/<asset>/drives.yaml)
+            rec = {n: {"K_per_rad": k, "D_per_rad": d} for n, (k, d) in ctx.asset_gains.items()}
+        else:
+            prev = ctx.previous(p["gains_from"]) if p.get("gains_from") else None
+            rec = ((prev or {}).get("metrics") or {}).get("recommended") or {}
         q_home = np.zeros(len(names))
         I, hold0 = _inertia_at(stage, chain, names, q_home)
         wn_default = 2 * math.pi * float(p["natural_freq_hz"])
         K = np.array([rec[n]["K_per_rad"] if n in rec else I[k] * wn_default ** 2 for k, n in enumerate(names)])
         D = np.array([rec[n]["D_per_rad"] if n in rec else 2 * wn_default * I[k] for k, n in enumerate(names)])
         missing = [n for n in names if n not in rec]
-        gains_source = (f"{p['gains_from']} (recommended)" if not missing
-                        else f"natural_freq_hz {p['natural_freq_hz']} for {missing}")
+        if missing:
+            gains_source = f"natural_freq_hz {p['natural_freq_hz']} for {missing}"
+        else:
+            gains_source = "asset drives" if p["gains_from"] == "asset" else f"{p['gains_from']} (recommended)"
         phys.set_gains(K, D, scale)
         vmax = np.radians([joint_attr(stage, n, "physxJoint:maxJointVelocity")[1]
                            or joint_attr(stage, n, "newton:velocityLimit")[1] for n in names])
@@ -1385,7 +1393,10 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
         for frac in p["speed_frac"]:
             phys.set_q(seq[0])
             phys.set_targets(seq[0])
-            phys.step(pause)
+            for _ in range(pause):                       # hold the start pose as the moves do (session 2: without
+                if ff:                                   # feedforward here the arm sagged before the first move)
+                    phys.set_efforts(sign * phys.gravity_forces())
+                phys.step(1)
             t_run, n_s, flange_err = 0.0, 0, 0.0
             err_max, err_sq, peak = (np.zeros(len(names)) for _ in range(3))
             for a, b in zip(seq[:-1], seq[1:]):
@@ -1426,9 +1437,12 @@ def task_trajectory_tracking(ctx: Ctx, tid, p):
         if ctx.env.dry:
             return {"status": "DRY", "metrics": metrics, "summary": "trajectories and FK only (ideal tracking): "
                     f"{sum(r['duration_s'] for r in runs.values()):.1f} s of motion"}
-        ok = worst_mm <= float(p["flange_tol_mm"]) and not over
         notes = [f"drive torque estimate above maxForce on {over} (the drive clips it)"] if over else []
-        return {"status": "PASS" if ok else "FAIL", "metrics": metrics, "notes": notes,
+        if p["flange_tol_mm"] is None:                   # a comparison run (e.g. without feedforward), not a test
+            status = "INFO"
+        else:
+            status = "PASS" if worst_mm <= float(p["flange_tol_mm"]) and not over else "FAIL"
+        return {"status": status, "metrics": metrics, "notes": notes,
                 "summary": f"max flange error {worst_mm:.3f} mm over speed fractions {p['speed_frac']}; gains "
                            f"from {gains_source}; gravity ff {bool(p['gravity_feedforward'])}"}
     finally:

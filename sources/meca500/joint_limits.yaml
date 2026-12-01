@@ -179,7 +179,7 @@ joints:
         manual:
         - -628.318530717959
         - 628.318530717959
-      apply: ros_urdf
+      apply: manual
     velocity_rad_s:
       values:
         ros_urdf: 8.726

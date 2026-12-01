@@ -125,13 +125,19 @@ def limits(chain: UsdChain):
     return [(name, lo, hi) for name, *_, lo, hi in chain.movable]
 
 
+def working_range(chain: UsdChain, cap=math.pi):
+    """Joint ranges for sampling and sweeps, capped at +-cap: joint_6 spans +-36,000 deg (100 turns), and
+    beyond one turn a sample shows nothing new."""
+    return [(name, max(lo, -cap), min(hi, cap)) for name, lo, hi in limits(chain)]
+
+
 def sample_configs(chain: UsdChain, n: int, seed: int, margin: float) -> list[dict]:
     """q = 0 first, then uniform samples in the inner (1 - 2*margin) of each range (rad)."""
     rng = np.random.default_rng(seed)
     out = [{name: 0.0 for name, _, _ in limits(chain)}]
     for _ in range(n - 1):
         q = {}
-        for name, lo, hi in limits(chain):
+        for name, lo, hi in working_range(chain):
             pad = (hi - lo) * margin
             q[name] = float(rng.uniform(lo + pad, hi - pad))
         out.append(q)
@@ -143,7 +149,7 @@ def sweep_configs(chain: UsdChain, fps: float, seconds_per_joint: float, amplitu
     n = max(2, int(round(fps * seconds_per_joint)))
     zero = {name: 0.0 for name, _, _ in limits(chain)}
     frames = []
-    for name, lo, hi in limits(chain):
+    for name, lo, hi in working_range(chain):
         a = amplitude_frac * min(abs(lo), abs(hi))
         for k in range(n):
             q = dict(zero)
@@ -244,6 +250,29 @@ def add_drives(stage: Usd.Stage, max_force: dict | None = None, stiffness_per_de
                 d.CreateMaxForceAttr(float(max_force[p.GetName()]))
             names.append(p.GetName())
     return names
+
+
+def drive_gains(stage: Usd.Stage) -> dict:
+    """{joint: (stiffness, damping)} per rad from the angular drives authored on the stage (USD is per degree)."""
+    out = {}
+    for p in robot_prims(stage):
+        if p.IsA(UsdPhysics.RevoluteJoint) and p.HasAPI(UsdPhysics.DriveAPI, "angular"):
+            d = UsdPhysics.DriveAPI(p, "angular")
+            out[p.GetName()] = ((d.GetStiffnessAttr().Get() or 0.0) * 180 / math.pi,
+                                (d.GetDampingAttr().Get() or 0.0) * 180 / math.pi)
+    return out
+
+
+def zero_drives(stage: Usd.Stage) -> int:
+    """Stiffness and damping 0 on every authored drive: the joints move freely (passive tests)."""
+    n = 0
+    for p in robot_prims(stage):
+        if p.IsA(UsdPhysics.Joint) and p.HasAPI(UsdPhysics.DriveAPI, "angular"):
+            d = UsdPhysics.DriveAPI(p, "angular")
+            d.CreateStiffnessAttr(0.0)
+            d.CreateDampingAttr(0.0)
+            n += 1
+    return n
 
 
 def set_gravity_enabled(stage: Usd.Stage, enabled: bool):

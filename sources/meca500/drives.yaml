@@ -1,0 +1,20 @@
+# Meca500 joint drives (PhysicsDriveAPI:angular, force type) authored by scripts/convert/build_asset.py.
+# A modelling choice for a commanded robot, not data about the Meca500 controller: the gains make each joint a
+# critically damped PD loop at the natural frequency below, at the inertia the joint sees in the step pose.
+# maxForce comes from the joint-limits table (effort_Nm, manual acceleration torque), not from here.
+#
+# Source: GPU session 2, results/session_02-20261201T203432Z, task `step` (drive_step_response):
+#   1 deg steps at 5/10/20/40/80 Hz from the ready pose [0, -20, 20, 0, 30, 0] deg, gravity off; per joint the
+#   fastest frequency with overshoot <= 5 % that does not saturate maxForce. joint_4 and joint_6 were at the grid
+#   maximum (could go higher). With gravity + velocity feedforward these gains tracked quintic moves at the R4
+#   joint speeds within 0.74 mm at the flange (task tracking_ff); without feedforward 11.3 mm (tracking_noff).
+# Units: per rad as measured (tensor API); build_asset converts to USD's per-degree stiffness and damping.
+source: results/session_02-20261201T203432Z (task step, recommended)
+pose_deg: [0, -20, 20, 0, 30, 0]
+joints:
+  joint_1: {natural_freq_hz: 40, damping_ratio: 1, stiffness_Nm_per_rad: 664.698, damping_Nms_per_rad: 5.2895, inertia_kgm2: 0.0105231}
+  joint_2: {natural_freq_hz: 20, damping_ratio: 1, stiffness_Nm_per_rad: 774.356, damping_Nms_per_rad: 12.3243, inertia_kgm2: 0.0490367}
+  joint_3: {natural_freq_hz: 40, damping_ratio: 1, stiffness_Nm_per_rad: 880.886, damping_Nms_per_rad: 7.00987, inertia_kgm2: 0.0139457}
+  joint_4: {natural_freq_hz: 80, damping_ratio: 1, stiffness_Nm_per_rad: 117.197, damping_Nms_per_rad: 0.466312, inertia_kgm2: 0.000463849, at_grid_max: true}
+  joint_5: {natural_freq_hz: 40, damping_ratio: 1, stiffness_Nm_per_rad: 43.0908, damping_Nms_per_rad: 0.342905, inertia_kgm2: 0.000682189}
+  joint_6: {natural_freq_hz: 80, damping_ratio: 1, stiffness_Nm_per_rad: 0.111402, damping_Nms_per_rad: 0.000443253, inertia_kgm2: 4.40911e-07, at_grid_max: true}
