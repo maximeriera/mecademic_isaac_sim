@@ -75,7 +75,7 @@ tasks:
 
   - id: stills
     kind: render_poses
-    timeout_s: 300                # first RTX frames compile the asset's material shaders
+    timeout_s: 420                # RTX compiles the material shaders first (~2 min); run 8 took 287 s
     params:
       resolution: [1280, 720]
       warmup_frames: 30
